@@ -1,24 +1,29 @@
 package com.yungsamd17.singlenote.ui
 
+import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.yungsamd17.singlenote.backup.AutoBackupManager
 import com.yungsamd17.singlenote.data.BackupStore
 import com.yungsamd17.singlenote.data.Note
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_DAILY
+import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
 import com.yungsamd17.singlenote.util.BackupPayload
 import com.yungsamd17.singlenote.util.BackupSelection
 import com.yungsamd17.singlenote.util.BackupSnapshot
+import com.yungsamd17.singlenote.util.ImportFilterResult
 import com.yungsamd17.singlenote.util.RestoreResult
 import com.yungsamd17.singlenote.util.RestoreSelection
 import com.yungsamd17.singlenote.util.buildArchiveJson
 import com.yungsamd17.singlenote.util.buildArchiveText
-import com.yungsamd17.singlenote.util.ImportFilterResult
 import com.yungsamd17.singlenote.util.buildBackupJson
 import com.yungsamd17.singlenote.util.filterDuplicateNotes
 import com.yungsamd17.singlenote.util.parseBackupFile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /** Counts shown on the Backup screen so the toggles say what is there. */
@@ -32,13 +37,56 @@ data class BackupPreview(
     val loaded: Boolean = false,
 )
 
-class BackupViewModel(private val store: BackupStore) : ViewModel() {
+/** State of the scheduled backups shown on the Backup screen. */
+data class AutoBackupState(
+    val enabled: Boolean = false,
+    val folderUri: String? = null,
+    val folderLabel: String? = null,
+    val frequency: String = AUTO_BACKUP_DAILY,
+    val customValue: Int = 1,
+    val customUnit: String = AUTO_UNIT_DAYS,
+    val lastAt: Long = 0L,
+    val loaded: Boolean = false,
+)
+
+class BackupViewModel(
+    private val store: BackupStore,
+    private val autoBackup: AutoBackupManager? = null,
+) : ViewModel() {
 
     /** Serialized backup kept across the SAF picker without a Bundle. */
     var pendingExport: String? = null
 
     private val _preview = MutableStateFlow(BackupPreview())
     val preview: StateFlow<BackupPreview> = _preview.asStateFlow()
+
+    private val _auto = MutableStateFlow(AutoBackupState())
+    val auto: StateFlow<AutoBackupState> = _auto.asStateFlow()
+
+    init {
+        if (autoBackup != null) {
+            viewModelScope.launch {
+                combine(
+                    autoBackup.folder,
+                    autoBackup.enabled,
+                    autoBackup.frequency,
+                    autoBackup.customValue,
+                    autoBackup.customUnit,
+                ) { folder, enabled, frequency, value, unit ->
+                    AutoBackupState(
+                        enabled = enabled,
+                        folderUri = folder,
+                        folderLabel = autoBackup.folderLabel(folder?.let(Uri::parse)),
+                        frequency = frequency,
+                        customValue = value,
+                        customUnit = unit,
+                    )
+                }.combine(autoBackup.lastAt) { state, lastAt ->
+                    state.copy(lastAt = lastAt, loaded = true)
+                }.collect { _auto.value = it }
+            }
+        }
+    }
 
     /** Refresh the counts when the screen opens (notes can change elsewhere). */
     fun refresh() {
@@ -149,11 +197,29 @@ class BackupViewModel(private val store: BackupStore) : ViewModel() {
         return RestoreResult(archivedAdded = filtered.accepted.size, archivedSkipped = filtered.skipped)
     }
 
+    /** Persists a persisted SAF tree URI (or clears it) and reschedules work. */
+    fun setAutoFolder(uri: String?) {
+        viewModelScope.launch { autoBackup?.setFolder(uri) }
+    }
+
+    fun setAutoFrequency(frequency: String) {
+        viewModelScope.launch { autoBackup?.setFrequency(frequency) }
+    }
+
+    fun setAutoEnabled(enabled: Boolean) {
+        viewModelScope.launch { autoBackup?.setEnabled(enabled) }
+    }
+
+    fun setAutoSchedule(frequency: String, customValue: Int, customUnit: String) {
+        viewModelScope.launch { autoBackup?.setSchedule(frequency, customValue, customUnit) }
+    }
+
     companion object {
-        fun factory(store: BackupStore) = object : ViewModelProvider.Factory {
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                BackupViewModel(store) as T
-        }
+        fun factory(store: BackupStore, autoBackup: AutoBackupManager? = null) =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T =
+                    BackupViewModel(store, autoBackup) as T
+            }
     }
 }

@@ -1,6 +1,7 @@
 package com.yungsamd17.singlenote.data
 
 import androidx.test.core.app.ApplicationProvider
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_WEEKLY
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -124,6 +125,41 @@ class NotePreferencesTest {
         // Restore replaces the store: a preference absent from the backup
         // goes back to its default instead of lingering on the device.
         assertEquals(false, prefs.pinned.first())
+    }
+
+    @Test
+    fun automaticBackupSettingsSurviveARestore() = runBlocking {
+        val prefs = preferences
+        val folder = "content://com.example.provider/tree/root"
+
+        prefs.setAutoBackupFolder(folder)
+        prefs.setAutoBackupFrequency(AUTO_BACKUP_WEEKLY)
+        prefs.setAutoBackupEnabled(true)
+        prefs.setAutoBackupCustom(12, "hours")
+        prefs.setAutoBackupLastAt(1234L)
+
+        prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT))
+
+        assertEquals(folder, prefs.autoBackupFolder.first())
+        assertEquals(AUTO_BACKUP_WEEKLY, prefs.autoBackupFrequency.first())
+        assertEquals(true, prefs.autoBackupEnabled.first())
+        assertEquals(12, prefs.autoBackupCustomValue.first())
+        assertEquals("hours", prefs.autoBackupCustomUnit.first())
+        assertEquals(1234L, prefs.autoBackupLastAt.first())
+
+        prefs.setAutoBackupFolder(null)
+        assertEquals(null, prefs.autoBackupFolder.first())
+    }
+
+    @Test
+    fun legacyFrequencyEnablesScheduledBackups() = runBlocking {
+        val prefs = preferences
+        prefs.setAutoBackupFrequency(AUTO_BACKUP_WEEKLY)
+        assertEquals(true, prefs.autoBackupEnabled.first())
+
+        prefs.setAutoBackupEnabled(false)
+        assertEquals(false, prefs.autoBackupEnabled.first())
+        assertEquals(AUTO_BACKUP_WEEKLY, prefs.autoBackupFrequency.first())
     }
 
     @Test

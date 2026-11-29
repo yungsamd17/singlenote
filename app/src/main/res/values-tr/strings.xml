@@ -111,7 +111,7 @@
     <string name="about_title">Uygulama hakkında</string>
     <string name="about_subtitle">Sürüm, koşullar, gizlilik ve daha fazlası</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote çevrimdışı önceliklidir. Notunuz cihazınızdan asla ayrılmaz; hesap yok, analiz yok, izleme yok. Notlar ve ayarlar uygulamanın özel alanında şifrelenmeden saklanır. Ayarlar, Yedekleme ve geri yükleme yerel bir kopya kaydedebilir.</string>
+    <string name="about_privacy_blurb">Singlenote, bir aktif not ve arşivi olan gizli, çevrimdışı bir not uygulaması. Notlar cihazınızda şifresiz kalır; isteğe bağlı yedekler seçtiğiniz bir klasöre kaydedilir. Hesap veya takip yok.</string>
     <string name="about_license">Lisans</string>
     <string name="license_short">MIT Lisansı</string>
     <string name="license_components_title">Açık kaynak bileşenler</string>
@@ -129,11 +129,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Yenilikler yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.</string>
     <string name="changelog_empty_notes">Bu sürüm için not yok.</string>
-    <string name="cd_check_updates">Güncellemeleri denetle</string>
-    <string name="update_available">Yeni sürüm %1$s kullanılabilir</string>
     <string name="action_download">İndir</string>
-    <string name="update_uptodate">Güncelsiniz</string>
-    <string name="update_check_failed">Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.</string>
     <string name="update_prompt_title">Yeni sürüm mevcut</string>
     <string name="update_prompt_message">%1$s sürümü GitHub\'da mevcut.</string>
     <string name="update_prompt_later">Sonra</string>
@@ -141,7 +137,6 @@
     <string name="update_test_body">Bu, güncelleme iletişim kutusunun bir **testidir**. Düğme gerçek sürümler sayfasını açar.</string>
     <string name="update_prompt_dont_show">Bu iletişim kutusunu tekrar gösterme</string>
     <string name="settings_section_updates">Güncellemeler</string>
-    <string name="updates_check_now_desc">GitHub\'da yeni sürüm ara</string>
     <string name="settings_updates_summary">Güncelleme kontrolü ve sürüm notları</string>
     <string name="settings_update_checks">Açılışta güncellemeleri kontrol et</string>
     <string name="settings_update_checks_desc">Her açılışta yeni bir sürüm ara</string>
@@ -162,7 +157,10 @@ Notunuz cihazınızdan asla ayrılmaz. Hesap, analiz ve izleme yoktur.
 SORUMLULUK
 Uygulama olduğu gibi, hiçbir garanti olmaksızın sunulur. Geliştirici, kullanımdan doğan kayıp veya zararlardan sorumlu değildir.
 
-Tam koşullar: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+Tam koşullar: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+OTOMATİK YEDEKLER
+Tam yedekleri seçtiğiniz bir klasöre planlayabilirsiniz; bu dosyalardan siz sorumlusunuz.</string>
     <string name="privacy_body">Singlenote çevrimdışı önceliklidir ve hiçbir veri toplamaz.
 
 TOPLANAN VERİLER
@@ -178,7 +176,10 @@ Kopyala, düz metni sistem panosuna koyar; sistem bir önizleme gösterebilir ve
 Bildirimler (isteğe bağlı): yalnızca notunuzu sabitleyip görünür tutmak için. Ön plan servisi (yalnızca bir not sabitlenmişken): arka plan işlerini durduran cihazlarda bile bildirimi ve kilit ekranı güncellemelerini etkin tutar. Açılış alıcısı: yeniden başlatmadan sonra sabitlenmiş notu geri getirir. Konum, kamera veya mikrofon erişimi yoktur.
 
 AĞ
-Güncelleme denetimi, "Başlatma sırasında güncellemeleri denetle" açıksa (varsayılan) başlatmada bir kez, ayrıca sürüm notlarını açtığınızda veya Ayarlar → Güncellemeler bölümünde "Güncellemeleri denetle"ye dokunduğunuzda GitHub ile iletişim kurar. Başlatmadaki denetimi oradan kapatabilirsiniz. Hesap yok, analiz yok, başka hiçbir şey hiçbir yere gönderilmez.\n\nDOSYA ERİŞİMİ VE PAYLAŞMA\nYedekler ve Singlenote ile paylaşılan metin isteğe bağlı işlemlerdir, uygulama izinleri değildir. Dosya seçici yalnızca seçtiğiniz dosyayı açar; uygulamaya paylaşım dosya erişimi gerektirmez.\nYedekler, siz silene kadar kaydettiğiniz yerde kalır.</string>
+Güncelleme denetimi, "Başlatma sırasında güncellemeleri denetle" açıksa (varsayılan) başlatmada bir kez, ayrıca sürüm notlarını açtığınızda veya Ayarlar → Güncellemeler bölümünde "Güncellemeleri denetle"ye dokunduğunuzda GitHub ile iletişim kurar. Başlatmadaki denetimi oradan kapatabilirsiniz. Hesap yok, analiz yok, başka hiçbir şey hiçbir yere gönderilmez.\n\nDOSYA ERİŞİMİ VE PAYLAŞMA\nYedekler ve Singlenote ile paylaşılan metin isteğe bağlı işlemlerdir, uygulama izinleri değildir. Dosya seçici yalnızca seçtiğiniz dosyayı açar; uygulamaya paylaşım dosya erişimi gerektirmez.\nYedekler, siz silene kadar kaydettiğiniz yerde kalır.
+
+OTOMATİK YEDEKLER
+Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılır; son yedi otomatik yedek saklanır. Elle yapılan dışa aktarımlar asla silinmez. Zamanlama, yerel bir iş zamanlayıcı olan WorkManager\'ı kullanır; hiçbir Google servisine başvurulmaz.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -362,4 +363,23 @@ Tam gizlilik politikası: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVA
     <string name="backup_notes_import_short">Singlenote dosyasından not ekle</string>
     <string name="backup_nothing_restored">Hiçbir şey geri yüklenmedi</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Otomatik yedekler</string>
+    <string name="backup_auto_folder">Klasör</string>
+    <string name="backup_auto_folder_unset">Ayarlanmadı</string>
+    <string name="backup_auto_frequency">Zamanlama</string>
+    <string name="backup_auto_frequency_daily">Günlük</string>
+    <string name="backup_auto_frequency_weekly">Haftalık</string>
+    <string name="backup_auto_frequency_monthly">Aylık</string>
+    <string name="backup_auto_picker_failed">Bu klasör kullanılamadı</string>
+    <string name="backup_auto_title">Planlanan yedek</string>
+    <string name="backup_auto_status_never">Henüz yedek alınmadı</string>
+    <string name="backup_auto_status_done">Son yedek: %1$s</string>
+    <string name="backup_auto_schedule_message">Tam yedeğin ne sıklıkla kaydedileceğini seçin.</string>
+    <string name="backup_auto_frequency_custom">Özel</string>
+    <string name="backup_auto_interval">Aralık</string>
+    <string name="backup_auto_save">Kaydet</string>
+    <string name="backup_auto_unit_hours">Saat</string>
+    <string name="backup_auto_unit_days">Gün</string>
+    <string name="backup_auto_unit_weeks">Hafta</string>
+    <string name="backup_auto_unit_months">Ay</string>
 </resources>

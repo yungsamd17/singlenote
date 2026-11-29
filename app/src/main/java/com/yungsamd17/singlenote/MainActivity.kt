@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
@@ -37,6 +38,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.yungsamd17.singlenote.BuildConfig
+import com.yungsamd17.singlenote.backup.AutoBackupManager
 import com.yungsamd17.singlenote.data.BackupRepository
 import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.notify.PinNotification
@@ -354,6 +356,20 @@ class MainActivity : ComponentActivity() {
                     // Flushes the editor's debounced save before notes are
                     // replaced, so a restore can't be overwritten by a stale
                     // write that was still in flight.
+                    val autoBackup =
+                        remember {
+                            AutoBackupManager(applicationContext, NotePreferences.get(applicationContext), repository)
+                        }
+                    // WorkManager jobs survive reboots, but re-enqueue here so
+                    // the schedule also follows a restored/changed preference.
+                    LaunchedEffect(Unit) {
+                        autoBackup.configure(
+                            autoBackup.frequency(),
+                            autoBackup.enabled.first(),
+                            autoBackup.customValue.first(),
+                            autoBackup.customUnit.first(),
+                        )
+                    }
                     val backupViewModel: BackupViewModel =
                         viewModel(
                             factory = BackupViewModel.factory(
@@ -362,7 +378,8 @@ class MainActivity : ComponentActivity() {
                                     repository,
                                     NotePreferences.get(applicationContext),
                                     flushNotes = { noteViewModel.flushSaveAndAwait() },
-                                )
+                                ),
+                                autoBackup,
                             )
                         )
                     LaunchedEffect(openFromNotification) {

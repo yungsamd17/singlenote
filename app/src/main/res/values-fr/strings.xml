@@ -132,7 +132,7 @@
     <string name="about_title">À propos de l\'application</string>
     <string name="about_subtitle">Version, conditions, confidentialité et plus</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote fonctionne hors-ligne d\'abord. Votre note ne quitte jamais votre appareil; pas de comptes, pas d\'analyses, pas de suivi. Notes et paramètres sont stockés non chiffrés dans le stockage privé de l\'application. Paramètres, Sauvegarde et restauration permet d\'enregistrer une copie locale.</string>
+    <string name="about_privacy_blurb">Singlenote est une application de notes privée et hors ligne, avec une note active et des archives. Vos notes restent non chiffrées sur l\'appareil ; les sauvegardes facultatives vont dans un dossier choisi. Sans comptes ni suivi.</string>
     <string name="about_license">Licence</string>
     <string name="license_short">Licence MIT</string>
     <string name="license_components_title">Composants open-source</string>
@@ -150,11 +150,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Impossible de charger le journal des modifications. Vérifiez votre connexion et réessayez.</string>
     <string name="changelog_empty_notes">Aucune note pour cette version.</string>
-    <string name="cd_check_updates">Vérifier les mises à jour</string>
-    <string name="update_available">Nouvelle version %1$s disponible</string>
     <string name="action_download">Télécharger</string>
-    <string name="update_uptodate">Vous êtes à jour</string>
-    <string name="update_check_failed">Impossible de vérifier les mises à jour. Réessayez plus tard.</string>
     <string name="update_prompt_title">Nouvelle version disponible</string>
     <string name="update_prompt_message">La version %1$s est disponible sur GitHub.</string>
     <string name="update_prompt_later">Plus tard</string>
@@ -162,7 +158,6 @@
     <string name="update_test_body">Ceci est un **test** de la boîte de dialogue de mise à jour. Le bouton ouvre la page des versions réelles.</string>
     <string name="update_prompt_dont_show">Ne plus afficher cette boîte de dialogue</string>
     <string name="settings_section_updates">Mises à jour</string>
-    <string name="updates_check_now_desc">Rechercher une nouvelle version sur GitHub</string>
     <string name="settings_updates_summary">Vérification des mises à jour et notes</string>
     <string name="settings_update_checks">Vérifier les mises à jour au lancement</string>
     <string name="settings_update_checks_desc">Rechercher une nouvelle version à chaque lancement</string>
@@ -172,8 +167,14 @@
     <string name="email_title">E-mail</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Politique de confidentialité</string>
-    <string name="terms_body">Singlenote est une application de notes minimaliste, hors-ligne, par yungsamd17, fournie gratuitement.\n\nUTILISATION\nVous pouvez utiliser, copier, modifier, fusionner, publier et distribuer l\'application selon les termes de sa licence MIT. Vous ne devez pas faussement représenter l\'origine de l\'application ou utiliser son nom pour endosser des produits dérivés.\n\nVOS NOTES\nVotre note ne quitte jamais votre appareil. Il n\'y a pas de comptes, pas d\'analyses et pas de suivi.\n\nRESPONSABILITÉ\nL\'application est fournie telle quelle, sans garantie d\'aucune sorte. L\'auteur n\'est pas responsable de toute perte ou dommage découlant de son utilisation.\n\nConditions complètes : [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
-    <string name="privacy_body">Singlenote est hors-ligne et ne collecte rien.\n\nDONNÉES COLLECTÉES\nAucune. Pas de comptes, pas d\'analyses, pas de publicités, pas d\'identifiants de suivi.\n\nSUR VOTRE APPAREIL\nVotre note et vos paramètres restent dans le stockage privé de l\'application sur votre appareil. Ils sont stockés non chiffrés (base de données et préférences en texte brut) : quiconque a accès à votre appareil déverrouillé peut les lire. La sauvegarde automatique est désactivée, donc rien n\'est copié sur votre compte Google; désinstaller l\'application supprime tout.\n\nCOPIER ET PARTAGER\nCopier met du texte brut dans le presse-papiers système; le système peut afficher un aperçu, et il peut rester dans l\'historique du clavier. Partager envoie du texte brut à l\'application que vous choisissez.\n\nPERMISSIONS\nNotifications (optionnel) : uniquement pour épingler votre note afin qu\'elle reste visible. Service de premier plan (uniquement lorsqu\'une note est épinglée) : maintient la notification et ses mises à jour sur l\'écran verrouillé actives même sur les appareils qui arrêtent les tâches en arrière-plan. Récepteur au démarrage : réaffiche la note épinglée après un redémarrage. Aucun accès à la position, à l\'appareil photo ni au micro.\n\nRÉSEAU\nLa vérification des mises à jour contacte GitHub une fois au lancement si « Vérifier les mises à jour au lancement » est activé (par défaut), ainsi que lorsque vous ouvrez les notes de version ou appuyez sur « Vérifier les mises à jour » dans Paramètres → Mises à jour. Vous pouvez désactiver la vérification au lancement à cet endroit. Pas de comptes, pas d\'analyses, rien d\'autre n\'est jamais envoyé nulle part.\n\nACCÈS AUX FICHIERS ET PARTAGE\nLes sauvegardes et le texte partagé avec Singlenote sont des actions facultatives, pas des autorisations de l\'application. Le sélecteur n\'ouvre que le fichier choisi ; le partage vers l\'application ne nécessite aucun accès aux fichiers.\nLes sauvegardes restent là où vous les enregistrez jusqu\'à ce que vous les supprimiez.</string>
+    <string name="terms_body">Singlenote est une application de notes minimaliste, hors-ligne, par yungsamd17, fournie gratuitement.\n\nUTILISATION\nVous pouvez utiliser, copier, modifier, fusionner, publier et distribuer l\'application selon les termes de sa licence MIT. Vous ne devez pas faussement représenter l\'origine de l\'application ou utiliser son nom pour endosser des produits dérivés.\n\nVOS NOTES\nVotre note ne quitte jamais votre appareil. Il n\'y a pas de comptes, pas d\'analyses et pas de suivi.\n\nRESPONSABILITÉ\nL\'application est fournie telle quelle, sans garantie d\'aucune sorte. L\'auteur n\'est pas responsable de toute perte ou dommage découlant de son utilisation.\n\nConditions complètes : [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+SAUVEGARDES AUTOMATIQUES
+Vous pouvez planifier des sauvegardes complètes dans un dossier de votre choix ; vous êtes responsable de ces fichiers.</string>
+    <string name="privacy_body">Singlenote est hors-ligne et ne collecte rien.\n\nDONNÉES COLLECTÉES\nAucune. Pas de comptes, pas d\'analyses, pas de publicités, pas d\'identifiants de suivi.\n\nSUR VOTRE APPAREIL\nVotre note et vos paramètres restent dans le stockage privé de l\'application sur votre appareil. Ils sont stockés non chiffrés (base de données et préférences en texte brut) : quiconque a accès à votre appareil déverrouillé peut les lire. La sauvegarde automatique est désactivée, donc rien n\'est copié sur votre compte Google; désinstaller l\'application supprime tout.\n\nCOPIER ET PARTAGER\nCopier met du texte brut dans le presse-papiers système; le système peut afficher un aperçu, et il peut rester dans l\'historique du clavier. Partager envoie du texte brut à l\'application que vous choisissez.\n\nPERMISSIONS\nNotifications (optionnel) : uniquement pour épingler votre note afin qu\'elle reste visible. Service de premier plan (uniquement lorsqu\'une note est épinglée) : maintient la notification et ses mises à jour sur l\'écran verrouillé actives même sur les appareils qui arrêtent les tâches en arrière-plan. Récepteur au démarrage : réaffiche la note épinglée après un redémarrage. Aucun accès à la position, à l\'appareil photo ni au micro.\n\nRÉSEAU\nLa vérification des mises à jour contacte GitHub une fois au lancement si « Vérifier les mises à jour au lancement » est activé (par défaut), ainsi que lorsque vous ouvrez les notes de version ou appuyez sur « Vérifier les mises à jour » dans Paramètres → Mises à jour. Vous pouvez désactiver la vérification au lancement à cet endroit. Pas de comptes, pas d\'analyses, rien d\'autre n\'est jamais envoyé nulle part.\n\nACCÈS AUX FICHIERS ET PARTAGE\nLes sauvegardes et le texte partagé avec Singlenote sont des actions facultatives, pas des autorisations de l\'application. Le sélecteur n\'ouvre que le fichier choisi ; le partage vers l\'application ne nécessite aucun accès aux fichiers.\nLes sauvegardes restent là où vous les enregistrez jusqu\'à ce que vous les supprimiez.
+
+SAUVEGARDES AUTOMATIQUES
+Si vous les activez, une sauvegarde complète est écrite selon la fréquence choisie dans le dossier sélectionné ; les sept dernières sauvegardes automatiques sont conservées. Vos exports manuels ne sont jamais supprimés. La planification utilise WorkManager, un ordonnanceur local ; aucun service Google n\'est contacté.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -333,4 +334,23 @@
     <string name="backup_notes_import_short">Ajouter des notes depuis un fichier Singlenote</string>
     <string name="backup_nothing_restored">Rien n\'a été restauré</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Sauvegardes automatiques</string>
+    <string name="backup_auto_folder">Dossier</string>
+    <string name="backup_auto_folder_unset">Non défini</string>
+    <string name="backup_auto_frequency">Fréquence</string>
+    <string name="backup_auto_frequency_daily">Quotidienne</string>
+    <string name="backup_auto_frequency_weekly">Hebdomadaire</string>
+    <string name="backup_auto_frequency_monthly">Mensuelle</string>
+    <string name="backup_auto_picker_failed">Impossible d\'utiliser ce dossier</string>
+    <string name="backup_auto_title">Sauvegarde planifiée</string>
+    <string name="backup_auto_status_never">Pas encore de sauvegarde</string>
+    <string name="backup_auto_status_done">Dernière sauvegarde : %1$s</string>
+    <string name="backup_auto_schedule_message">Choisissez à quelle fréquence une sauvegarde complète est enregistrée.</string>
+    <string name="backup_auto_frequency_custom">Personnalisé</string>
+    <string name="backup_auto_interval">Intervalle</string>
+    <string name="backup_auto_save">Enregistrer</string>
+    <string name="backup_auto_unit_hours">Heures</string>
+    <string name="backup_auto_unit_days">Jours</string>
+    <string name="backup_auto_unit_weeks">Semaines</string>
+    <string name="backup_auto_unit_months">Mois</string>
 </resources>

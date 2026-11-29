@@ -111,7 +111,7 @@
     <string name="about_title">Informazioni sull\'app</string>
     <string name="about_subtitle">Versione, termini, privacy e altro</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote è offline-first. La tua nota non lascia mai il dispositivo; nessun account, nessuna analisi, nessun tracciamento. Note e impostazioni sono salvate non crittografate nello spazio privato dell\'app. Impostazioni, Backup e ripristino può salvare una copia locale.</string>
+    <string name="about_privacy_blurb">Singlenote è un\'app per note privata e offline, con una nota attiva e un archivio. Le note restano non crittografate sul dispositivo; i backup opzionali vanno in una cartella scelta. Nessun account o tracciamento.</string>
     <string name="about_license">Licenza</string>
     <string name="license_short">Licenza MIT</string>
     <string name="license_components_title">Componenti open source</string>
@@ -129,11 +129,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Impossibile caricare le novità. Controlla la connessione e riprova.</string>
     <string name="changelog_empty_notes">Nessuna nota per questa versione.</string>
-    <string name="cd_check_updates">Controlla aggiornamenti</string>
-    <string name="update_available">Nuova versione %1$s disponibile</string>
     <string name="action_download">Scarica</string>
-    <string name="update_uptodate">Sei aggiornato</string>
-    <string name="update_check_failed">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
     <string name="update_prompt_title">Nuova versione disponibile</string>
     <string name="update_prompt_message">La versione %1$s è disponibile su GitHub.</string>
     <string name="update_prompt_later">Dopo</string>
@@ -141,7 +137,6 @@
     <string name="update_test_body">Questo è un **test** della finestra di aggiornamento. Il pulsante apre la pagina delle versioni reali.</string>
     <string name="update_prompt_dont_show">Non mostrare più questa finestra</string>
     <string name="settings_section_updates">Aggiornamenti</string>
-    <string name="updates_check_now_desc">Cerca una nuova versione su GitHub</string>
     <string name="settings_updates_summary">Controllo aggiornamenti e note</string>
     <string name="settings_update_checks">Controlla gli aggiornamenti all\'avvio</string>
     <string name="settings_update_checks_desc">Cerca una nuova versione a ogni avvio</string>
@@ -162,7 +157,10 @@ La tua nota non lascia mai il tuo dispositivo. Non ci sono account, analisi o tr
 RESPONSABILITÀ
 L\'app è fornita così com\'è, senza garanzie di alcun tipo. L\'autore non è responsabile per perdite o danni derivanti dal suo utilizzo.
 
-Termini completi: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+Termini completi: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+BACKUP AUTOMATICI
+Puoi pianificare backup completi in una cartella a tua scelta; sei responsabile di quei file.</string>
     <string name="privacy_body">Singlenote è offline-first e non raccoglie nulla.
 
 DATI RACCOLTI
@@ -178,7 +176,10 @@ AUTORIZZAZIONI
 Notifiche (facoltative): solo per fissare la nota e mantenerla visibile. Servizio in primo piano (solo con una nota fissata): mantiene attive la notifica e le modifiche sulla schermata di blocco anche sui dispositivi che interrompono le attività in background. Ricevitore all\'avvio: ripristina la nota fissata dopo un riavvio. Nessun accesso a posizione, fotocamera o microfono.
 
 RETE
-Il controllo degli aggiornamenti contatta GitHub una volta all\'avvio se «Controlla gli aggiornamenti all\'avvio» è attivo (impostazione predefinita), e quando apri le note di rilascio o tocchi «Controlla gli aggiornamenti» in Impostazioni → Aggiornamenti. Puoi disattivare il controllo all\'avvio lì. Nessun account, nessuna analisi, nient\'altro viene mai inviato da nessuna parte.\n\nACCESSO AI FILE E CONDIVISIONE\nI backup e il testo condiviso con Singlenote sono azioni facoltative, non autorizzazioni dell\'app. Il selettore apre solo il file scelto; condividere con l\'app non richiede l\'accesso ai file.\nI backup restano dove li salvi finché non li elimini.</string>
+Il controllo degli aggiornamenti contatta GitHub una volta all\'avvio se «Controlla gli aggiornamenti all\'avvio» è attivo (impostazione predefinita), e quando apri le note di rilascio o tocchi «Controlla gli aggiornamenti» in Impostazioni → Aggiornamenti. Puoi disattivare il controllo all\'avvio lì. Nessun account, nessuna analisi, nient\'altro viene mai inviato da nessuna parte.\n\nACCESSO AI FILE E CONDIVISIONE\nI backup e il testo condiviso con Singlenote sono azioni facoltative, non autorizzazioni dell\'app. Il selettore apre solo il file scelto; condividere con l\'app non richiede l\'accesso ai file.\nI backup restano dove li salvi finché non li elimini.
+
+BACKUP AUTOMATICI
+Se attivati, un backup completo viene scritto secondo la frequenza scelta nella cartella selezionata; vengono conservati gli ultimi sette backup automatici. I backup manuali non vengono mai rimossi. La pianificazione usa WorkManager, uno schedulatore locale; nessun servizio Google viene contattato.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -362,4 +363,23 @@ Informativa completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.m
     <string name="backup_notes_import_short">Aggiungi note da un file Singlenote</string>
     <string name="backup_nothing_restored">Non è stato ripristinato nulla</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Backup automatici</string>
+    <string name="backup_auto_folder">Cartella</string>
+    <string name="backup_auto_folder_unset">Non impostata</string>
+    <string name="backup_auto_frequency">Frequenza</string>
+    <string name="backup_auto_frequency_daily">Giornaliera</string>
+    <string name="backup_auto_frequency_weekly">Settimanale</string>
+    <string name="backup_auto_frequency_monthly">Mensile</string>
+    <string name="backup_auto_picker_failed">Impossibile usare quella cartella</string>
+    <string name="backup_auto_title">Backup pianificato</string>
+    <string name="backup_auto_status_never">Ancora nessun backup</string>
+    <string name="backup_auto_status_done">Ultimo backup: %1$s</string>
+    <string name="backup_auto_schedule_message">Scegli ogni quanto salvare un backup completo.</string>
+    <string name="backup_auto_frequency_custom">Personalizzato</string>
+    <string name="backup_auto_interval">Intervallo</string>
+    <string name="backup_auto_save">Salva</string>
+    <string name="backup_auto_unit_hours">Ore</string>
+    <string name="backup_auto_unit_days">Giorni</string>
+    <string name="backup_auto_unit_weeks">Settimane</string>
+    <string name="backup_auto_unit_months">Mesi</string>
 </resources>

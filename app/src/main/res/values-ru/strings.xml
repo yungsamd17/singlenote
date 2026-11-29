@@ -132,7 +132,7 @@
     <string name="about_title">О приложении</string>
     <string name="about_subtitle">Версия, условия, конфиденциальность и др.</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote работает офлайн. Ваша заметка никогда не покидает устройство; нет аккаунтов, аналитики, отслеживания. Заметки и настройки хранятся незашифрованно в частном хранилище приложения. В разделе «Настройки, Резервное копирование и восстановление» можно сохранить локальную копию.</string>
+    <string name="about_privacy_blurb">Singlenote — частное офлайн-приложение с одной активной заметкой и архивом. Заметки остаются на устройстве без шифрования; дополнительные копии сохраняются в выбранную вами папку. Без аккаунтов и отслеживания.</string>
     <string name="about_license">Лицензия</string>
     <string name="license_short">Лицензия MIT</string>
     <string name="license_components_title">Компоненты с открытым кодом</string>
@@ -150,11 +150,7 @@
     <string name="action_ok">ОК</string>
     <string name="changelog_error">Не удалось загрузить историю изменений. Проверьте соединение и попробуйте снова.</string>
     <string name="changelog_empty_notes">Нет заметок для этого выпуска.</string>
-    <string name="cd_check_updates">Проверить обновления</string>
-    <string name="update_available">Доступна новая версия %1$s</string>
     <string name="action_download">Скачать</string>
-    <string name="update_uptodate">У вас последняя версия</string>
-    <string name="update_check_failed">Не удалось проверить обновления. Попробуйте позже.</string>
     <string name="update_prompt_title">Доступна новая версия</string>
     <string name="update_prompt_message">Версия %1$s доступна на GitHub.</string>
     <string name="update_prompt_later">Позже</string>
@@ -162,7 +158,6 @@
     <string name="update_test_body">Это **тест** диалога обновления. Кнопка открывает реальную страницу выпусков.</string>
     <string name="update_prompt_dont_show">Больше не показывать это окно</string>
     <string name="settings_section_updates">Обновления</string>
-    <string name="updates_check_now_desc">Проверить GitHub на наличие новой версии</string>
     <string name="settings_updates_summary">Проверка обновлений и списки изменений</string>
     <string name="settings_update_checks">Проверять обновления при запуске</string>
     <string name="settings_update_checks_desc">Искать новую версию при каждом запуске</string>
@@ -172,8 +167,14 @@
     <string name="email_title">Эл. почта</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Политика конфиденциальности</string>
-    <string name="terms_body">Singlenote — минималистичное офлайн-приложение для заметок от yungsamd17, предоставляется бесплатно.\n\nИСПОЛЬЗОВАНИЕ\nВы можете использовать, копировать, изменять, объединять, публиковать и распространять приложение на условиях лицензии MIT. Нельзя искажать происхождение приложения или использовать его название для продвижения производных продуктов.\n\nВАШИ ЗАМЕТКИ\nВаша заметка никогда не покидает устройство. Нет аккаунтов, аналитики, отслеживания.\n\nОТВЕТСТВЕННОСТЬ\nПриложение предоставляется "как есть", без каких-либо гарантий. Автор не несёт ответственности за убытки или ущерб от его использования.\n\nПолные условия: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
-    <string name="privacy_body">Singlenote работает офлайн и ничего не собирает.\n\nСОБИРАЕМЫЕ ДАННЫЕ\nНикакие. Нет аккаунтов, аналитики, рекламы, идентификаторов отслеживания.\n\nНА ВАШЕМ УСТРОЙСТВЕ\nВаша заметка и настройки остаются в частном хранилище приложения на устройстве. Они хранятся незашифрованно (обычный текст в базе данных и настройках): любой с доступом к разблокированному устройству может их прочитать. Автобэкап отключён, поэтому ничего не копируется в аккаунт Google; удаление приложения удаляет всё.\n\nКОПИРОВАНИЕ И ОБМЕН\nКопирование кладёт обычный текст в системный буфер; система может показывать превью, и текст может остаться в истории клавиатуры. Обмен отправляет обычный текст в выбранное вами приложение.\n\nРАЗРЕШЕНИЯ\nУведомления (опционально): только для закрепления заметки, чтобы она оставалась видна. Служба переднего плана (только при закреплённой заметке): сохраняет уведомление и его обновления на экране блокировки даже на устройствах, останавливающих фоновые задачи. Приёмник при загрузке: восстанавливает закреплённую заметку после перезагрузки. Нет доступа к местоположению, камере или микрофону.\n\nСЕТЬ\nПроверка обновлений обращается к GitHub один раз при запуске, если включено «Проверять обновления при запуске» (по умолчанию), а также при открытии заметок к выпуску или нажатии «Проверить обновления» в разделе «Настройки → Обновления». Там можно отключить проверку при запуске. Нет аккаунтов, аналитики, ничего больше никуда не отправляется.\n\nДОСТУП К ФАЙЛАМ И ОБМЕН\nРезервные копии и текст, отправленный в Singlenote,; необязательные действия, а не разрешения приложения. Средство выбора открывает только выбранный файл; обмен с приложением не требует доступа к файлам.\nРезервные копии остаются в выбранном месте, пока вы их не удалите.</string>
+    <string name="terms_body">Singlenote — минималистичное офлайн-приложение для заметок от yungsamd17, предоставляется бесплатно.\n\nИСПОЛЬЗОВАНИЕ\nВы можете использовать, копировать, изменять, объединять, публиковать и распространять приложение на условиях лицензии MIT. Нельзя искажать происхождение приложения или использовать его название для продвижения производных продуктов.\n\nВАШИ ЗАМЕТКИ\nВаша заметка никогда не покидает устройство. Нет аккаунтов, аналитики, отслеживания.\n\nОТВЕТСТВЕННОСТЬ\nПриложение предоставляется "как есть", без каких-либо гарантий. Автор не несёт ответственности за убытки или ущерб от его использования.\n\nПолные условия: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+АВТОМАТИЧЕСКИЕ КОПИИ
+Вы можете настроить создание полных копий в выбранной папке; вы несёте ответственность за эти файлы.</string>
+    <string name="privacy_body">Singlenote работает офлайн и ничего не собирает.\n\nСОБИРАЕМЫЕ ДАННЫЕ\nНикакие. Нет аккаунтов, аналитики, рекламы, идентификаторов отслеживания.\n\nНА ВАШЕМ УСТРОЙСТВЕ\nВаша заметка и настройки остаются в частном хранилище приложения на устройстве. Они хранятся незашифрованно (обычный текст в базе данных и настройках): любой с доступом к разблокированному устройству может их прочитать. Автобэкап отключён, поэтому ничего не копируется в аккаунт Google; удаление приложения удаляет всё.\n\nКОПИРОВАНИЕ И ОБМЕН\nКопирование кладёт обычный текст в системный буфер; система может показывать превью, и текст может остаться в истории клавиатуры. Обмен отправляет обычный текст в выбранное вами приложение.\n\nРАЗРЕШЕНИЯ\nУведомления (опционально): только для закрепления заметки, чтобы она оставалась видна. Служба переднего плана (только при закреплённой заметке): сохраняет уведомление и его обновления на экране блокировки даже на устройствах, останавливающих фоновые задачи. Приёмник при загрузке: восстанавливает закреплённую заметку после перезагрузки. Нет доступа к местоположению, камере или микрофону.\n\nСЕТЬ\nПроверка обновлений обращается к GitHub один раз при запуске, если включено «Проверять обновления при запуске» (по умолчанию), а также при открытии заметок к выпуску или нажатии «Проверить обновления» в разделе «Настройки → Обновления». Там можно отключить проверку при запуске. Нет аккаунтов, аналитики, ничего больше никуда не отправляется.\n\nДОСТУП К ФАЙЛАМ И ОБМЕН\nРезервные копии и текст, отправленный в Singlenote,; необязательные действия, а не разрешения приложения. Средство выбора открывает только выбранный файл; обмен с приложением не требует доступа к файлам.\nРезервные копии остаются в выбранном месте, пока вы их не удалите.
+
+АВТОМАТИЧЕСКИЕ КОПИИ
+При включении полная копия записывается по выбранному расписанию в выбранную папку; хранятся последние семь автоматических копий. Ручные экспорты никогда не удаляются. Планирование использует локальный планировщик заданий WorkManager; обращения к сервисам Google не производятся.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -333,4 +334,23 @@
     <string name="backup_notes_import_short">Добавить заметки из файла Singlenote</string>
     <string name="backup_nothing_restored">Ничего не восстановлено</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Автоматические резервные копии</string>
+    <string name="backup_auto_folder">Папка</string>
+    <string name="backup_auto_folder_unset">Не задана</string>
+    <string name="backup_auto_frequency">Расписание</string>
+    <string name="backup_auto_frequency_daily">Ежедневно</string>
+    <string name="backup_auto_frequency_weekly">Еженедельно</string>
+    <string name="backup_auto_frequency_monthly">Ежемесячно</string>
+    <string name="backup_auto_picker_failed">Не удалось использовать эту папку</string>
+    <string name="backup_auto_title">Запланированная копия</string>
+    <string name="backup_auto_status_never">Копия ещё не создана</string>
+    <string name="backup_auto_status_done">Последняя копия: %1$s</string>
+    <string name="backup_auto_schedule_message">Выберите, как часто сохраняется полная копия.</string>
+    <string name="backup_auto_frequency_custom">Своё значение</string>
+    <string name="backup_auto_interval">Интервал</string>
+    <string name="backup_auto_save">Сохранить</string>
+    <string name="backup_auto_unit_hours">Часы</string>
+    <string name="backup_auto_unit_days">Дни</string>
+    <string name="backup_auto_unit_weeks">Недели</string>
+    <string name="backup_auto_unit_months">Месяцы</string>
 </resources>

@@ -768,6 +768,7 @@ internal fun ValueRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
+                .heightIn(min = 64.dp)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .alpha(if (enabled) 1f else 0.38f)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -780,11 +781,13 @@ internal fun ValueRow(
         )
         Column(modifier = Modifier.padding(start = 20.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (value.isNotEmpty()) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

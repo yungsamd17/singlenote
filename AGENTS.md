@@ -49,6 +49,7 @@ app/src/main/java/com/yungsamd17/singlenote/
     GithubReleases.kt  # on-demand release-notes fetch + update check (no tracking)
     LinkedText.kt      # linkified text + minimal markdown renderer
     Texts.kt           # note text helpers
+  backup/              # AutoBackupManager/Scheduler/Worker: scheduled full backups to a SAF folder; Android-only, outside Kover scope
   widget/              # Glance home-screen widget + NoteChangedReceiver
   tile/                # quick-settings tile service
   notify/              # pinned-note notification

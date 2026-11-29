@@ -111,7 +111,7 @@
     <string name="about_title">Over de app</string>
     <string name="about_subtitle">Versie, voorwaarden, privacy en meer</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote werkt offline-first. Je notitie verlaat je apparaat nooit; geen accounts, geen analyses, geen tracking. Notities en instellingen worden onversleuteld opgeslagen in de privéopslag van de app. Instellingen, Back-up en herstel kan een lokale kopie opslaan.</string>
+    <string name="about_privacy_blurb">Singlenote is een privé-offline notitie-app met één actieve notitie en een archief. Notities blijven onversleuteld op je apparaat; optionele back-ups gaan naar een map naar keuze. Geen accounts of tracking.</string>
     <string name="about_license">Licentie</string>
     <string name="license_short">MIT-licentie</string>
     <string name="license_components_title">Open-sourcecomponenten</string>
@@ -129,11 +129,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Kan de wijzigingen niet laden. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="changelog_empty_notes">Geen opmerkingen voor deze release.</string>
-    <string name="cd_check_updates">Controleren op updates</string>
-    <string name="update_available">Nieuwe versie %1$s beschikbaar</string>
     <string name="action_download">Downloaden</string>
-    <string name="update_uptodate">Je bent up-to-date</string>
-    <string name="update_check_failed">Kon niet controleren op updates. Probeer het later opnieuw.</string>
     <string name="update_prompt_title">Nieuwe versie beschikbaar</string>
     <string name="update_prompt_message">Versie %1$s is beschikbaar op GitHub.</string>
     <string name="update_prompt_later">Later</string>
@@ -141,7 +137,6 @@
     <string name="update_test_body">Dit is een **test** van het updatedialoogvenster. De knop opent de echte releasespagina.</string>
     <string name="update_prompt_dont_show">Dit dialoogvenster niet meer tonen</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="updates_check_now_desc">Op GitHub naar een nieuwe versie zoeken</string>
     <string name="settings_updates_summary">Updates controleren en release notes</string>
     <string name="settings_update_checks">Bij opstarten controleren op updates</string>
     <string name="settings_update_checks_desc">Bij elke start naar een nieuwe versie zoeken</string>
@@ -162,7 +157,10 @@ Je notitie verlaat je apparaat nooit. Er zijn geen accounts, geen analyses en ge
 AANSPRAKELIJKHEID
 De app wordt geleverd zoals die is, zonder enige garantie. De auteur is niet aansprakelijk voor verlies of schade die voortvloeit uit het gebruik.
 
-Volledige voorwaarden: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+Volledige voorwaarden: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+AUTOMATISCHE BACK-UPS
+Je kunt volledige back-ups plannen in een map naar keuze; jij bent verantwoordelijk voor die bestanden.</string>
     <string name="privacy_body">Singlenote werkt offline-first en verzamelt niets.
 
 VERZAMELDE GEGEVENS
@@ -178,7 +176,10 @@ MACHTIGINGEN
 Meldingen (optioneel): alleen om je notitie vast te maken zodat die zichtbaar blijft. Voorgrondservice (alleen met een vastgemaakte notitie): houdt de melding en de updates voor het vergrendelscherm actief, ook op apparaten die achtergrondtaken stoppen. Ontvanger bij opstarten: herstelt de vastgemaakte notitie na een herstart. Geen toegang tot locatie, camera of microfoon.
 
 NETWERK
-Bij het controleren op updates wordt eenmaal bij het opstarten contact met GitHub opgenomen als «Bij opstarten controleren op updates» aan staat (standaard), en wanneer je releaseopmerkingen opent of «Controleren op updates» tikt in Instellingen → Updates. Je kunt de controle bij opstarten daar uitzetten. Geen accounts, geen analyses, niets anders wordt ooit ergens heen gestuurd.\n\nBESTANDS- EN DEELTOEGANG\nBack-ups en tekst die je met Singlenote deelt zijn optionele acties, geen app-machtigingen. De bestandskiezer opent alleen het bestand dat jij kiest; delen met de app vereist geen toegang tot je bestanden.\nBack-ups blijven op de gekozen locatie tot je ze verwijdert.</string>
+Bij het controleren op updates wordt eenmaal bij het opstarten contact met GitHub opgenomen als «Bij opstarten controleren op updates» aan staat (standaard), en wanneer je releaseopmerkingen opent of «Controleren op updates» tikt in Instellingen → Updates. Je kunt de controle bij opstarten daar uitzetten. Geen accounts, geen analyses, niets anders wordt ooit ergens heen gestuurd.\n\nBESTANDS- EN DEELTOEGANG\nBack-ups en tekst die je met Singlenote deelt zijn optionele acties, geen app-machtigingen. De bestandskiezer opent alleen het bestand dat jij kiest; delen met de app vereist geen toegang tot je bestanden.\nBack-ups blijven op de gekozen locatie tot je ze verwijdert.
+
+AUTOMATISCHE BACK-UPS
+Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar de gekozen map geschreven; de laatste zeven automatische back-ups worden bewaard. Handmatige exports worden nooit verwijderd. Planning gebruikt WorkManager, een lokale taakplanner; er wordt geen Google-service benaderd.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -362,4 +363,23 @@ Volledig privacybeleid: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY
     <string name="backup_notes_import_short">Notities uit een Singlenote-bestand toevoegen</string>
     <string name="backup_nothing_restored">Niets hersteld</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Automatische back-ups</string>
+    <string name="backup_auto_folder">Map</string>
+    <string name="backup_auto_folder_unset">Niet ingesteld</string>
+    <string name="backup_auto_frequency">Schema</string>
+    <string name="backup_auto_frequency_daily">Dagelijks</string>
+    <string name="backup_auto_frequency_weekly">Wekelijks</string>
+    <string name="backup_auto_frequency_monthly">Maandelijks</string>
+    <string name="backup_auto_picker_failed">Kan die map niet gebruiken</string>
+    <string name="backup_auto_title">Geplande back-up</string>
+    <string name="backup_auto_status_never">Nog geen back-up</string>
+    <string name="backup_auto_status_done">Laatste back-up: %1$s</string>
+    <string name="backup_auto_schedule_message">Kies hoe vaak een volledige back-up wordt opgeslagen.</string>
+    <string name="backup_auto_frequency_custom">Aangepast</string>
+    <string name="backup_auto_interval">Interval</string>
+    <string name="backup_auto_save">Opslaan</string>
+    <string name="backup_auto_unit_hours">Uren</string>
+    <string name="backup_auto_unit_days">Dagen</string>
+    <string name="backup_auto_unit_weeks">Weken</string>
+    <string name="backup_auto_unit_months">Maanden</string>
 </resources>
