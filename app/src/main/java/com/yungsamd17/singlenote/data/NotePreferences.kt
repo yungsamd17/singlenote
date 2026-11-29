@@ -1,13 +1,16 @@
 package com.yungsamd17.singlenote.data
 
-import android.os.Build
 import android.content.Context
+import android.os.Build
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_DAILY
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_OFF
+import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -91,8 +94,75 @@ class NotePreferences private constructor(private val context: Context) : Prefer
             }
         }.toMap()
 
+    /**
+     * Auto-backup settings belong to this install (a backup from another
+     * device must not repoint the folder or change the schedule), so they are
+     * deliberately absent from the backup format and survive a restore.
+     */
+    val autoBackupFolder: Flow<String?> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_FOLDER] }
+
+    /**
+     * On/off is stored separately from the frequency so picking a new interval
+     * doesn't silently enable backups. Installs from the first version of this
+     * feature had only the frequency, so a non-"off" value is migrated on.
+     */
+    val autoBackupEnabled: Flow<Boolean> =
+        context.settingsDataStore.data.map { prefs ->
+            prefs[KEY_AUTO_BACKUP_ENABLED]
+                ?: (prefs[KEY_AUTO_BACKUP_FREQUENCY]?.let { it != AUTO_BACKUP_OFF } ?: false)
+        }
+
+    val autoBackupFrequency: Flow<String> =
+        context.settingsDataStore.data.map {
+            it[KEY_AUTO_BACKUP_FREQUENCY]?.takeUnless { value -> value == AUTO_BACKUP_OFF }
+                ?: AUTO_BACKUP_DAILY
+        }
+
+    val autoBackupLastAt: Flow<Long> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_LAST_AT] ?: 0L }
+
+    val autoBackupCustomValue: Flow<Int> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_CUSTOM_VALUE] ?: 1 }
+
+    val autoBackupCustomUnit: Flow<String> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_CUSTOM_UNIT] ?: AUTO_UNIT_DAYS }
+
+    suspend fun setAutoBackupFolder(value: String?) {
+        context.settingsDataStore.edit { prefs ->
+            if (value == null) prefs.remove(KEY_AUTO_BACKUP_FOLDER)
+            else prefs[KEY_AUTO_BACKUP_FOLDER] = value
+        }
+    }
+
+    suspend fun setAutoBackupFrequency(value: String) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_FREQUENCY] = value }
+    }
+
+    suspend fun setAutoBackupEnabled(value: Boolean) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_ENABLED] = value }
+    }
+
+    suspend fun setAutoBackupLastAt(value: Long) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_LAST_AT] = value }
+    }
+
+    suspend fun setAutoBackupCustom(value: Int, unit: String) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_AUTO_BACKUP_CUSTOM_VALUE] = value
+            prefs[KEY_AUTO_BACKUP_CUSTOM_UNIT] = unit
+        }
+    }
+
     /** Replaces all stored preferences with the values from a backup. */
     suspend fun restore(values: Map<String, Any>) {
+        val saved = context.settingsDataStore.data.first()
+        val folder = saved[KEY_AUTO_BACKUP_FOLDER]
+        val frequency = saved[KEY_AUTO_BACKUP_FREQUENCY]
+        val enabled = saved[KEY_AUTO_BACKUP_ENABLED]
+        val lastAt = saved[KEY_AUTO_BACKUP_LAST_AT]
+        val customValue = saved[KEY_AUTO_BACKUP_CUSTOM_VALUE]
+        val customUnit = saved[KEY_AUTO_BACKUP_CUSTOM_UNIT]
         context.settingsDataStore.edit { prefs ->
             prefs.clear()
             values.forEach { (key, value) ->
@@ -103,6 +173,12 @@ class NotePreferences private constructor(private val context: Context) : Prefer
                     is Long -> prefs[longPreferencesKey(key)] = value
                 }
             }
+            folder?.let { prefs[KEY_AUTO_BACKUP_FOLDER] = it }
+            frequency?.let { prefs[KEY_AUTO_BACKUP_FREQUENCY] = it }
+            enabled?.let { prefs[KEY_AUTO_BACKUP_ENABLED] = it }
+            lastAt?.let { prefs[KEY_AUTO_BACKUP_LAST_AT] = it }
+            customValue?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_VALUE] = it }
+            customUnit?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_UNIT] = it }
         }
     }
 
@@ -263,6 +339,12 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_LINE_SPACING = stringPreferencesKey("line_spacing")
         val KEY_TEXT_SIZE = stringPreferencesKey("text_size")
         val KEY_ACCENT = stringPreferencesKey("accent_color")
+        val KEY_AUTO_BACKUP_FOLDER = stringPreferencesKey("auto_backup_folder")
+        val KEY_AUTO_BACKUP_FREQUENCY = stringPreferencesKey("auto_backup_frequency")
+        val KEY_AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
+        val KEY_AUTO_BACKUP_CUSTOM_VALUE = intPreferencesKey("auto_backup_custom_value")
+        val KEY_AUTO_BACKUP_CUSTOM_UNIT = stringPreferencesKey("auto_backup_custom_unit")
+        val KEY_AUTO_BACKUP_LAST_AT = longPreferencesKey("auto_backup_last_at")
 
         const val THEME_SYSTEM = "system"
         const val THEME_LIGHT = "light"

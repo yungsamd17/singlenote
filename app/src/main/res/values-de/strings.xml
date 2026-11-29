@@ -132,7 +132,7 @@
     <string name="about_title">Über die App</string>
     <string name="about_subtitle">Version, Bedingungen, Datenschutz und mehr</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote funktioniert offline-first. Deine Notiz verlässt dein Gerät nie; keine Accounts, keine Analysen, kein Tracking. Notizen und Einstellungen werden unverschlüsselt im privaten Speicher der App gespeichert. In den Einstellungen, Backup &amp; Wiederherstellen kannst du eine lokale Kopie speichern.</string>
+    <string name="about_privacy_blurb">Singlenote ist eine private Offline-Notiz-App für eine aktive Notiz und ein Archiv. Notizen bleiben unverschlüsselt auf deinem Gerät; optionale Sicherungen landen in einem von dir gewählten Ordner. Keine Konten oder Tracking.</string>
     <string name="about_license">Lizenz</string>
     <string name="license_short">MIT-Lizenz</string>
     <string name="license_components_title">Open-Source-Komponenten</string>
@@ -150,11 +150,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Änderungsprotokoll konnte nicht geladen werden. Verbindung prüfen und erneut versuchen.</string>
     <string name="changelog_empty_notes">Keine Notizen für dieses Release.</string>
-    <string name="cd_check_updates">Nach Updates suchen</string>
-    <string name="update_available">Neue Version %1$s verfügbar</string>
     <string name="action_download">Herunterladen</string>
-    <string name="update_uptodate">Du bist auf dem neuesten Stand</string>
-    <string name="update_check_failed">Update-Prüfung fehlgeschlagen. Später erneut versuchen.</string>
     <string name="update_prompt_title">Neue Version verfügbar</string>
     <string name="update_prompt_message">Version %1$s ist auf GitHub verfügbar.</string>
     <string name="update_prompt_later">Später</string>
@@ -162,7 +158,6 @@
     <string name="update_test_body">Dies ist ein **Test** des Update-Dialogs. Die Schaltfläche öffnet die echte Releases-Seite.</string>
     <string name="update_prompt_dont_show">Dieses Dialogfenster nicht mehr anzeigen</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="updates_check_now_desc">Auf GitHub nach einer neuen Version suchen</string>
     <string name="settings_updates_summary">Update-Prüfung und Versionshinweise</string>
     <string name="settings_update_checks">Beim Start nach Updates suchen</string>
     <string name="settings_update_checks_desc">Bei jedem Start nach einer neuen Version suchen</string>
@@ -172,8 +167,14 @@
     <string name="email_title">E-Mail</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Datenschutzerklärung</string>
-    <string name="terms_body">Singlenote ist eine minimalistische, offline-first Notiz-App von yungsamd17, kostenlos bereitgestellt.\n\nNUTZUNG\nDu darfst die App unter den Bedingungen der MIT-Lizenz nutzen, kopieren, modifizieren, zusammenführen, veröffentlichen und verbreiten. Du darfst den Ursprung der App nicht falsch darstellen oder ihren Namen verwenden, um abgeleitete Produkte zu bewerben.\n\nDEINE NOTIZEN\nDeine Notiz verlässt dein Gerät nie. Es gibt keine Accounts, keine Analysen und kein Tracking.\n\nHAFTUNG\nDie App wird wie besehen bereitgestellt, ohne jegliche Garantie. Der Autor haftet nicht für Verluste oder Schäden durch die Nutzung.\n\nVollständige Bedingungen: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
-    <string name="privacy_body">Singlenote ist offline-first und sammelt nichts.\n\nGESAMMELTE DATEN\nKeine. Keine Accounts, keine Analysen, keine Werbung, keine Tracking-IDs.\n\nAUF DEINEM GERÄT\nDeine Notiz und Einstellungen bleiben im privaten Speicher der App auf deinem Gerät. Sie werden unverschlüsselt (Klartext-Datenbank und Einstellungen) gespeichert: Jeder mit Zugriff auf dein entsperrtes Gerät kann sie lesen. Auto-Backup ist deaktiviert, daher wird nichts in dein Google-Konto kopiert; das Deinstallieren der App löscht alles.\n\nKOPIEREN UND TEILEN\nKopieren legt Klartext in die System-Zwischenablage; das System kann eine Vorschau anzeigen, und der Text kann in der Tastatur-Historie verbleiben. Teilen sendet Klartext an die von dir gewählte App.\n\nBERECHTIGUNGEN\nBenachrichtigungen (optional): nur um deine Notiz anzuheften, damit sie sichtbar bleibt. Vordergrunddienst (nur bei angehefteter Notiz): hält die Benachrichtigung und ihre Sperrbildschirm-Updates auch auf Geräten aktiv, die Hintergrundarbeit stoppen. Neustart-Empfänger: stellt die angeheftete Notiz nach einem Neustart wieder her. Kein Zugriff auf Standort, Kamera oder Mikrofon.\n\nNETZWERK\nDie Update-Prüfung kontaktiert GitHub einmal beim Start, wenn „Updates beim Start prüfen“ aktiviert ist (Standardeinstellung), sowie beim Öffnen der Release-Notes oder beim Tippen auf „Nach Updates suchen“ in den Einstellungen. Du kannst die Prüfung beim Start dort deaktivieren. Keine Accounts, keine Analysen, sonst wird nichts irgendwohin gesendet.\n\nDATEI- UND TEILEN-ZUGRIFF\nBackups und in Singlenote geteilte Texte sind optionale Aktionen, keine App-Berechtigungen. Die Dateiauswahl öffnet nur die von dir gewählte Datei; Teilen in die App benötigt keinen Dateizugriff.\nBackups bleiben dort, wo du sie gespeichert hast, bis du sie löschst.</string>
+    <string name="terms_body">Singlenote ist eine minimalistische, offline-first Notiz-App von yungsamd17, kostenlos bereitgestellt.\n\nNUTZUNG\nDu darfst die App unter den Bedingungen der MIT-Lizenz nutzen, kopieren, modifizieren, zusammenführen, veröffentlichen und verbreiten. Du darfst den Ursprung der App nicht falsch darstellen oder ihren Namen verwenden, um abgeleitete Produkte zu bewerben.\n\nDEINE NOTIZEN\nDeine Notiz verlässt dein Gerät nie. Es gibt keine Accounts, keine Analysen und kein Tracking.\n\nHAFTUNG\nDie App wird wie besehen bereitgestellt, ohne jegliche Garantie. Der Autor haftet nicht für Verluste oder Schäden durch die Nutzung.\n\nVollständige Bedingungen: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+AUTOMATISCHE SICHERUNGEN
+Du kannst vollständige Sicherungen nach Zeitplan in einen von dir gewählten Ordner speichern; für diese Dateien bist du verantwortlich.</string>
+    <string name="privacy_body">Singlenote ist offline-first und sammelt nichts.\n\nGESAMMELTE DATEN\nKeine. Keine Accounts, keine Analysen, keine Werbung, keine Tracking-IDs.\n\nAUF DEINEM GERÄT\nDeine Notiz und Einstellungen bleiben im privaten Speicher der App auf deinem Gerät. Sie werden unverschlüsselt (Klartext-Datenbank und Einstellungen) gespeichert: Jeder mit Zugriff auf dein entsperrtes Gerät kann sie lesen. Auto-Backup ist deaktiviert, daher wird nichts in dein Google-Konto kopiert; das Deinstallieren der App löscht alles.\n\nKOPIEREN UND TEILEN\nKopieren legt Klartext in die System-Zwischenablage; das System kann eine Vorschau anzeigen, und der Text kann in der Tastatur-Historie verbleiben. Teilen sendet Klartext an die von dir gewählte App.\n\nBERECHTIGUNGEN\nBenachrichtigungen (optional): nur um deine Notiz anzuheften, damit sie sichtbar bleibt. Vordergrunddienst (nur bei angehefteter Notiz): hält die Benachrichtigung und ihre Sperrbildschirm-Updates auch auf Geräten aktiv, die Hintergrundarbeit stoppen. Neustart-Empfänger: stellt die angeheftete Notiz nach einem Neustart wieder her. Kein Zugriff auf Standort, Kamera oder Mikrofon.\n\nNETZWERK\nDie Update-Prüfung kontaktiert GitHub einmal beim Start, wenn „Updates beim Start prüfen“ aktiviert ist (Standardeinstellung), sowie beim Öffnen der Release-Notes oder beim Tippen auf „Nach Updates suchen“ in den Einstellungen. Du kannst die Prüfung beim Start dort deaktivieren. Keine Accounts, keine Analysen, sonst wird nichts irgendwohin gesendet.\n\nDATEI- UND TEILEN-ZUGRIFF\nBackups und in Singlenote geteilte Texte sind optionale Aktionen, keine App-Berechtigungen. Die Dateiauswahl öffnet nur die von dir gewählte Datei; Teilen in die App benötigt keinen Dateizugriff.\nBackups bleiben dort, wo du sie gespeichert hast, bis du sie löschst.
+
+AUTOMATISCHE SICHERUNGEN
+Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan in den ausgewählten Ordner geschrieben; die letzten sieben automatischen Sicherungen bleiben erhalten. Manuelle Exporte werden nie gelöscht. Die Planung nutzt den lokalen WorkManager-Aufgabenplaner; es wird kein Google-Dienst kontaktiert.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -333,4 +334,23 @@
     <string name="backup_notes_import_short">Notizen aus einer Singlenote-Datei hinzufügen</string>
     <string name="backup_nothing_restored">Nichts wiederhergestellt</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Automatische Sicherungen</string>
+    <string name="backup_auto_folder">Ordner</string>
+    <string name="backup_auto_folder_unset">Nicht festgelegt</string>
+    <string name="backup_auto_frequency">Zeitplan</string>
+    <string name="backup_auto_frequency_daily">Täglich</string>
+    <string name="backup_auto_frequency_weekly">Wöchentlich</string>
+    <string name="backup_auto_frequency_monthly">Monatlich</string>
+    <string name="backup_auto_picker_failed">Ordner konnte nicht verwendet werden</string>
+    <string name="backup_auto_title">Geplante Sicherung</string>
+    <string name="backup_auto_status_never">Noch keine Sicherung</string>
+    <string name="backup_auto_status_done">Letzte Sicherung: %1$s</string>
+    <string name="backup_auto_schedule_message">Wähle, wie oft eine vollständige Sicherung gespeichert wird.</string>
+    <string name="backup_auto_frequency_custom">Benutzerdefiniert</string>
+    <string name="backup_auto_interval">Intervall</string>
+    <string name="backup_auto_save">Speichern</string>
+    <string name="backup_auto_unit_hours">Stunden</string>
+    <string name="backup_auto_unit_days">Tage</string>
+    <string name="backup_auto_unit_weeks">Wochen</string>
+    <string name="backup_auto_unit_months">Monate</string>
 </resources>

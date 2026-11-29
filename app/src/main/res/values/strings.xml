@@ -111,7 +111,7 @@
     <string name="about_title">About app</string>
     <string name="about_subtitle">Version, terms, privacy, and more</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote is offline-first. Your note never leaves your device; no accounts, no analytics, no tracking. Notes and settings are stored unencrypted in the app’s private storage. Settings, Backup &amp; restore can save a local copy.</string>
+    <string name="about_privacy_blurb">Singlenote is a private, offline note app for one active note and an archive. Notes stay unencrypted on your device; optional backups go to a folder you choose. No accounts or tracking.</string>
     <string name="about_license">License</string>
     <string name="license_short">MIT License</string>
     <string name="license_components_title">Open-source components</string>
@@ -129,11 +129,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Couldn’t load the changelog. Check your connection and try again.</string>
     <string name="changelog_empty_notes">No notes for this release.</string>
-    <string name="cd_check_updates">Check for updates</string>
-    <string name="update_available">New version %1$s available</string>
     <string name="action_download">Download</string>
-    <string name="update_uptodate">You’re up to date</string>
-    <string name="update_check_failed">Couldn’t check for updates. Try again later.</string>
     <string name="update_prompt_title">New version available</string>
     <string name="update_prompt_message">Version %1$s is available on GitHub.</string>
     <string name="update_prompt_later">Later</string>
@@ -141,7 +137,6 @@
     <string name="update_test_body">This is a **test** of the new-release dialog. The button opens the real releases page.</string>
     <string name="update_prompt_dont_show">Don\'t show this dialog again</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="updates_check_now_desc">Check GitHub for a newer version</string>
     <string name="settings_updates_summary">Update checks and release notes</string>
     <string name="settings_update_checks">Check for updates on launch</string>
     <string name="settings_update_checks_desc">Look for a newer version on every launch</string>
@@ -151,8 +146,14 @@
     <string name="email_title">Email</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Privacy Policy</string>
-    <string name="terms_body">Singlenote is a minimal, offline-first note app by yungsamd17, provided free of charge.\n\nUSE\nYou may use, copy, modify, merge, publish and distribute the app under the terms of its MIT License. You may not misrepresent the origin of the app or use its name to endorse derived products.\n\nYOUR NOTES\nYour note never leaves your device. There are no accounts, no analytics and no tracking.\n\nLIABILITY\nThe app is provided as-is, without warranty of any kind. The author is not liable for any loss or damage arising from its use.\n\nFull Terms: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
-    <string name="privacy_body">Singlenote is offline-first and collects nothing.\n\nDATA COLLECTED\nNone. No accounts, no analytics, no ads, no tracking identifiers.\n\nON YOUR DEVICE\nYour note and settings stay in the app’s private storage on your device. They are stored unencrypted (plaintext database and preferences): anyone with access to your unlocked device can read them. Auto-backup is disabled, so nothing is copied to your Google account; uninstalling the app deletes everything.\n\nCOPY AND SHARE\nCopy puts plain text on the system clipboard; the system may show a preview, and it may linger in keyboard history. Share sends plain text to the app you choose.\n\nPERMISSIONS\nNotifications (optional): only to pin your note so it stays visible. Foreground service (only while a note is pinned): keeps the notification and its lock-screen updates alive on devices that stop background work. Boot receiver: re-posts the pinned note after a restart. No location, camera or microphone access.\n\nNETWORK\nChecking for updates contacts GitHub once at launch when "Check for updates on launch" is on (the default), and whenever you open release notes or tap "Check for updates" in Settings → Updates. You can turn launch checks off there. No accounts, no analytics, nothing else is ever sent anywhere.\n\nFILE AND SHARE ACCESS\nBackup files and text shared into Singlenote are optional actions, not app permissions. The document picker only opens the file you choose; sharing into the app needs no access to your files.\nBackup files stay where you save them until you delete them.</string>
+    <string name="terms_body">Singlenote is a minimal, offline-first note app by yungsamd17, provided free of charge.\n\nUSE\nYou may use, copy, modify, merge, publish and distribute the app under the terms of its MIT License. You may not misrepresent the origin of the app or use its name to endorse derived products.\n\nYOUR NOTES\nYour note never leaves your device. There are no accounts, no analytics and no tracking.\n\nLIABILITY\nThe app is provided as-is, without warranty of any kind. The author is not liable for any loss or damage arising from its use.\n\nFull Terms: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+AUTOMATIC BACKUPS
+You may schedule full backups into a folder you choose; what happens to those files, including any synchronization by your provider, is your responsibility.</string>
+    <string name="privacy_body">Singlenote is offline-first and collects nothing.\n\nDATA COLLECTED\nNone. No accounts, no analytics, no ads, no tracking identifiers.\n\nON YOUR DEVICE\nYour note and settings stay in the app’s private storage on your device. They are stored unencrypted (plaintext database and preferences): anyone with access to your unlocked device can read them. Auto-backup is disabled, so nothing is copied to your Google account; uninstalling the app deletes everything.\n\nCOPY AND SHARE\nCopy puts plain text on the system clipboard; the system may show a preview, and it may linger in keyboard history. Share sends plain text to the app you choose.\n\nPERMISSIONS\nNotifications (optional): only to pin your note so it stays visible. Foreground service (only while a note is pinned): keeps the notification and its lock-screen updates alive on devices that stop background work. Boot receiver: re-posts the pinned note after a restart. No location, camera or microphone access.\n\nNETWORK\nChecking for updates contacts GitHub once at launch when "Check for updates on launch" is on (the default), and whenever you open release notes or tap "Check for updates" in Settings → Updates. You can turn launch checks off there. No accounts, no analytics, nothing else is ever sent anywhere.\n\nFILE AND SHARE ACCESS\nBackup files and text shared into Singlenote are optional actions, not app permissions. The document picker only opens the file you choose; sharing into the app needs no access to your files.\nBackup files stay where you save them until you delete them.
+
+AUTOMATIC BACKUPS
+When enabled, a full backup is written on your chosen schedule to the folder you picked; the last seven automatic backups are kept. Manual exports are never removed. Scheduling uses WorkManager, a local job scheduler; no Google service is contacted.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -333,4 +334,23 @@
     <string name="backup_notes_import_short">Add notes from a Singlenote file</string>
     <string name="backup_nothing_restored">Nothing was restored</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Automatic backups</string>
+    <string name="backup_auto_folder">Folder</string>
+    <string name="backup_auto_folder_unset">Not set</string>
+    <string name="backup_auto_frequency">Schedule</string>
+    <string name="backup_auto_frequency_daily">Daily</string>
+    <string name="backup_auto_frequency_weekly">Weekly</string>
+    <string name="backup_auto_frequency_monthly">Monthly</string>
+    <string name="backup_auto_picker_failed">Could not use that folder</string>
+    <string name="backup_auto_title">Scheduled backup</string>
+    <string name="backup_auto_status_never">Not backed up yet</string>
+    <string name="backup_auto_status_done">Last backup: %1$s</string>
+    <string name="backup_auto_schedule_message">Choose how often a full backup is saved.</string>
+    <string name="backup_auto_frequency_custom">Custom</string>
+    <string name="backup_auto_interval">Interval</string>
+    <string name="backup_auto_save">Save</string>
+    <string name="backup_auto_unit_hours">Hours</string>
+    <string name="backup_auto_unit_days">Days</string>
+    <string name="backup_auto_unit_weeks">Weeks</string>
+    <string name="backup_auto_unit_months">Months</string>
 </resources>

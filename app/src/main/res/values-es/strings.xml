@@ -132,7 +132,7 @@
     <string name="about_title">Acerca de la app</string>
     <string name="about_subtitle">Versión, términos, privacidad y más</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote es offline-first. Tu nota nunca sale de tu dispositivo; sin cuentas, sin analíticas, sin rastreo. Notas y ajustes se guardan sin cifrar en el almacenamiento privado de la app. Ajustes, Copia de seguridad y restauración puede guardar una copia local.</string>
+    <string name="about_privacy_blurb">Singlenote es una app de notas privada y sin conexión, con una nota activa y un archivo. Las notas se guardan sin cifrar en tu dispositivo; las copias opcionales van a una carpeta que eliges. Sin cuentas ni seguimiento.</string>
     <string name="about_license">Licencia</string>
     <string name="license_short">Licencia MIT</string>
     <string name="license_components_title">Componentes open-source</string>
@@ -150,11 +150,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">No se pudo cargar el historial. Verifica tu conexión e inténtalo de nuevo.</string>
     <string name="changelog_empty_notes">Sin notas para esta versión.</string>
-    <string name="cd_check_updates">Buscar actualizaciones</string>
-    <string name="update_available">Nueva versión %1$s disponible</string>
     <string name="action_download">Descargar</string>
-    <string name="update_uptodate">Estás al día</string>
-    <string name="update_check_failed">No se pudo buscar actualizaciones. Inténtalo más tarde.</string>
     <string name="update_prompt_title">Nueva versión disponible</string>
     <string name="update_prompt_message">La versión %1$s está disponible en GitHub.</string>
     <string name="update_prompt_later">Después</string>
@@ -162,7 +158,6 @@
     <string name="update_test_body">Este es un **test** del diálogo de actualización. El botón abre la página real de versiones.</string>
     <string name="update_prompt_dont_show">No mostrar de nuevo este diálogo</string>
     <string name="settings_section_updates">Actualizaciones</string>
-    <string name="updates_check_now_desc">Buscar una versión nueva en GitHub</string>
     <string name="settings_updates_summary">Comprobación de actualizaciones y notas</string>
     <string name="settings_update_checks">Buscar actualizaciones al iniciar</string>
     <string name="settings_update_checks_desc">Buscar una versión nueva en cada inicio</string>
@@ -172,8 +167,14 @@
     <string name="email_title">Correo</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Política de privacidad</string>
-    <string name="terms_body">Singlenote es una app de notas minimalista, offline-first, por yungsamd17, gratis.\n\nUSO\nPuedes usar, copiar, modificar, fusionar, publicar y distribuir la app bajo su licencia MIT. No tergiverses el origen de la app ni uses su nombre para avalar productos derivados.\n\nTUS NOTAS\nTu nota nunca sale de tu dispositivo. Sin cuentas, sin analíticas, sin rastreo.\n\nRESPONSABILIDAD\nLa app se da "tal cual", sin garantías. El autor no responde por pérdida o daño por su uso.\n\nTérminos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
-    <string name="privacy_body">Singlenote es offline-first y no recoge nada.\n\nDATOS RECOGIDOS\nNinguno. Sin cuentas, sin analíticas, sin anuncios, sin IDs de rastreo.\n\nEN TU DISPOSITIVO\nTu nota y ajustes quedan en el almacenamiento privado de la app en tu dispositivo. Se guardan sin cifrar (texto plano en base de datos y preferencias): cualquiera con acceso a tu dispositivo desbloqueado puede leerlos. Copia de seguridad automática desactivada, así que nada se copia a tu cuenta Google; desinstalar la app borra todo.\n\nCOPIAR Y COMPARTIR\nCopiar pone texto plano en el portapapeles; el sistema puede mostrar vista previa, y puede quedar en historial del teclado. Compartir envía texto plano a la app que elijas.\n\nPERMISOS\nNotificaciones (opcional): solo para anclar tu nota y que siga visible. Servicio en primer plano (solo con una nota anclada): mantiene la notificación y sus cambios de pantalla de bloqueo activos incluso en dispositivos que detienen las tareas en segundo plano. Receptor de arranque: vuelve a mostrar la nota anclada tras reiniciar. Sin acceso a ubicación, cámara ni micrófono.\n\nRED\nLa búsqueda de actualizaciones contacta con GitHub una vez al iniciar si «Buscar actualizaciones al iniciar» está activado (predeterminado), y al abrir las notas de versión o pulsar «Buscar actualizaciones» en Ajustes → Actualizaciones. Puedes desactivar la búsqueda al iniciar allí. Sin cuentas, sin analíticas, nada más se envía a ningún lado.\n\nACCESO A ARCHIVOS Y COMPARTIR\nLas copias y el texto compartido con Singlenote son acciones opcionales, no permisos de la app. El selector solo abre el archivo que eliges; compartir con la app no requiere acceso a tus archivos.\nLas copias permanecen donde las guardas hasta que las borras.</string>
+    <string name="terms_body">Singlenote es una app de notas minimalista, offline-first, por yungsamd17, gratis.\n\nUSO\nPuedes usar, copiar, modificar, fusionar, publicar y distribuir la app bajo su licencia MIT. No tergiverses el origen de la app ni uses su nombre para avalar productos derivados.\n\nTUS NOTAS\nTu nota nunca sale de tu dispositivo. Sin cuentas, sin analíticas, sin rastreo.\n\nRESPONSABILIDAD\nLa app se da "tal cual", sin garantías. El autor no responde por pérdida o daño por su uso.\n\nTérminos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+COPIAS AUTOMÁTICAS
+Puedes programar copias completas en una carpeta que elijas; tú eres responsable de esos archivos.</string>
+    <string name="privacy_body">Singlenote es offline-first y no recoge nada.\n\nDATOS RECOGIDOS\nNinguno. Sin cuentas, sin analíticas, sin anuncios, sin IDs de rastreo.\n\nEN TU DISPOSITIVO\nTu nota y ajustes quedan en el almacenamiento privado de la app en tu dispositivo. Se guardan sin cifrar (texto plano en base de datos y preferencias): cualquiera con acceso a tu dispositivo desbloqueado puede leerlos. Copia de seguridad automática desactivada, así que nada se copia a tu cuenta Google; desinstalar la app borra todo.\n\nCOPIAR Y COMPARTIR\nCopiar pone texto plano en el portapapeles; el sistema puede mostrar vista previa, y puede quedar en historial del teclado. Compartir envía texto plano a la app que elijas.\n\nPERMISOS\nNotificaciones (opcional): solo para anclar tu nota y que siga visible. Servicio en primer plano (solo con una nota anclada): mantiene la notificación y sus cambios de pantalla de bloqueo activos incluso en dispositivos que detienen las tareas en segundo plano. Receptor de arranque: vuelve a mostrar la nota anclada tras reiniciar. Sin acceso a ubicación, cámara ni micrófono.\n\nRED\nLa búsqueda de actualizaciones contacta con GitHub una vez al iniciar si «Buscar actualizaciones al iniciar» está activado (predeterminado), y al abrir las notas de versión o pulsar «Buscar actualizaciones» en Ajustes → Actualizaciones. Puedes desactivar la búsqueda al iniciar allí. Sin cuentas, sin analíticas, nada más se envía a ningún lado.\n\nACCESO A ARCHIVOS Y COMPARTIR\nLas copias y el texto compartido con Singlenote son acciones opcionales, no permisos de la app. El selector solo abre el archivo que eliges; compartir con la app no requiere acceso a tus archivos.\nLas copias permanecen donde las guardas hasta que las borras.
+
+COPIAS AUTOMÁTICAS
+Si las activas, se escribe una copia completa según la programación elegida en la carpeta seleccionada; se conservan las últimas siete copias automáticas. Las exportaciones manuales nunca se eliminan. La programación usa WorkManager, un planificador local; no se contacta con ningún servicio de Google.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -333,4 +334,23 @@
     <string name="backup_notes_import_short">Añadir notas desde un archivo de Singlenote</string>
     <string name="backup_nothing_restored">No se restauró nada</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Copias automáticas</string>
+    <string name="backup_auto_folder">Carpeta</string>
+    <string name="backup_auto_folder_unset">Sin definir</string>
+    <string name="backup_auto_frequency">Programación</string>
+    <string name="backup_auto_frequency_daily">Diaria</string>
+    <string name="backup_auto_frequency_weekly">Semanal</string>
+    <string name="backup_auto_frequency_monthly">Mensual</string>
+    <string name="backup_auto_picker_failed">No se pudo usar esa carpeta</string>
+    <string name="backup_auto_title">Copia programada</string>
+    <string name="backup_auto_status_never">Aún sin copias</string>
+    <string name="backup_auto_status_done">Última copia: %1$s</string>
+    <string name="backup_auto_schedule_message">Elige cada cuánto se guarda una copia completa.</string>
+    <string name="backup_auto_frequency_custom">Personalizado</string>
+    <string name="backup_auto_interval">Intervalo</string>
+    <string name="backup_auto_save">Guardar</string>
+    <string name="backup_auto_unit_hours">Horas</string>
+    <string name="backup_auto_unit_days">Días</string>
+    <string name="backup_auto_unit_weeks">Semanas</string>
+    <string name="backup_auto_unit_months">Meses</string>
 </resources>

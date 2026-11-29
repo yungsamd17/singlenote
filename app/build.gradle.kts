@@ -116,6 +116,7 @@ dependencies {
     // Glance only pulls WorkManager in at runtime, but the widget recovery
     // needs its API to inspect and clear the stuck "appWidget-<id>" work.
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
 

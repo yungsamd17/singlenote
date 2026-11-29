@@ -111,7 +111,7 @@
     <string name="about_title">O aplikácii</string>
     <string name="about_subtitle">Verzia, podmienky, súkromie a ďalšie</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote funguje predovšetkým offline. Vaša poznámka nikdy neopustí zariadenie; bez účtov, analytiky a sledovania. Poznámky a nastavenia sa ukladajú v súkromnom úložisku aplikácie bez šifrovania. V časti Nastavenia, Záloha a obnovenie môžete uložiť miestnu kópiu.</string>
+    <string name="about_privacy_blurb">Singlenote je súkromná offline aplikácia s jednou aktívnou poznámkou a archívom. Poznámky zostávajú nešifrované na zariadení; voliteľné zálohy idú do vybraného priečinka. Bez účtov a sledovania.</string>
     <string name="about_license">Licencia</string>
     <string name="license_short">Licencia MIT</string>
     <string name="license_components_title">Komponenty s otvoreným zdrojovým kódom</string>
@@ -129,11 +129,7 @@
     <string name="action_ok">OK</string>
     <string name="changelog_error">Zoznam zmien sa nepodarilo načítať. Skontrolujte pripojenie a skúste to znova.</string>
     <string name="changelog_empty_notes">Pre toto vydanie nie sú k dispozícii žiadne poznámky.</string>
-    <string name="cd_check_updates">Skontrolovať aktualizácie</string>
-    <string name="update_available">Je dostupná nová verzia %1$s</string>
     <string name="action_download">Stiahnuť</string>
-    <string name="update_uptodate">Používate najnovšiu verziu</string>
-    <string name="update_check_failed">Aktualizácie sa nepodarilo skontrolovať. Skúste to neskôr.</string>
     <string name="update_prompt_title">K dispozícii je nová verzia</string>
     <string name="update_prompt_message">Verzia %1$s je k dispozícii na GitHube.</string>
     <string name="update_prompt_later">Neskôr</string>
@@ -141,7 +137,6 @@
     <string name="update_test_body">Toto je **test** dialógu aktualizácie. Tlačidlo otvorí skutočnú stránku vydaní.</string>
     <string name="update_prompt_dont_show">Už nezobrazovať toto okno</string>
     <string name="settings_section_updates">Aktualizácie</string>
-    <string name="updates_check_now_desc">Skontrolovať GitHub pre novú verziu</string>
     <string name="settings_updates_summary">Kontrola aktualizácií a poznámky</string>
     <string name="settings_update_checks">Kontrolovať aktualizácie pri spustení</string>
     <string name="settings_update_checks_desc">Pri každom spustení hľadať novú verziu</string>
@@ -151,8 +146,14 @@
     <string name="email_title">E-mail</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Zásady ochrany súkromia</string>
-    <string name="terms_body">Singlenote je jednoduchá aplikácia na poznámky, ktorá funguje predovšetkým offline. Vytvoril ju yungsamd17 a poskytuje sa bezplatne.\n\nPOUŽÍVANIE\nAplikáciu môžete používať, kopírovať, upravovať, spájať s iným softvérom, zverejňovať a šíriť podľa podmienok licencie MIT. Nesmiete uvádzať nepravdivé informácie o pôvode aplikácie ani používať jej názov na podporu odvodených produktov.\n\nVAŠE POZNÁMKY\nVaše poznámky nikdy neopustia zariadenie. Aplikácia nepoužíva účty, analytiku ani sledovanie.\n\nZODPOVEDNOSŤ\nAplikácia sa poskytuje v aktuálnom stave bez akejkoľvek záruky. Autor nezodpovedá za stratu ani škodu spôsobenú jej používaním.\n\nÚplné znenie podmienok: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
-    <string name="privacy_body">Singlenote funguje offline a nezhromažďuje žiadne údaje.\n\nZHROMAŽĎOVANÉ ÚDAJE\nŽiadne. Aplikácia nepoužíva účty, analytiku, reklamy ani identifikátory na sledovanie.\n\nVO VAŠOM ZARIADENÍ\nPoznámky a nastavenia zostávajú v súkromnom úložisku aplikácie vo vašom zariadení. Ukladajú sa bez šifrovania (ako obyčajný text v databáze a nastaveniach), takže ich môže prečítať ktokoľvek, kto získa prístup k odomknutému zariadeniu. Automatické zálohovanie je vypnuté, preto sa nič nekopíruje do vášho účtu Google. Odinštalovaním aplikácie sa všetko odstráni.\n\nKOPÍROVANIE A ZDIEĽANIE\nPri kopírovaní sa do systémovej schránky vloží obyčajný text. Systém môže zobraziť jeho ukážku a text môže zostať v histórii klávesnice. Pri zdieľaní sa obyčajný text odošle do aplikácie, ktorú si vyberiete.\n\nPOVOLENIA\nUpozornenia (voliteľné): používajú sa iba na pripnutie poznámky, aby zostala na očiach. Služba na popredí (len pri pripnutej poznámke): udržiava upozornenie a jeho zmeny na uzamknutej obrazovke aktívne aj na zariadeniach, ktoré zastavujú úlohy na pozadí. Prijímač pri spustení: obnoví pripnutú poznámku po reštarte. Žiadny prístup k polohe, fotoaparátu ani mikrofónu.\n\nSIEŤ\nKontrola aktualizácií kontaktuje GitHub raz pri spustení, ak je zapnutá voľba „Kontrolovať aktualizácie pri spustení“ (predvolené), a pri otvorení poznámok k vydaniu alebo ťuknutí na „Skontrolovať aktualizácie“ v časti Nastavenia → Aktualizácie. Kontrolu pri spustení môžete tam vypnúť. Nikam inam sa nič neposiela. Aplikácia nepoužíva účty ani analytiku.\n\nPRÍSTUP K SÚBOROM A ZDIEĽANIE\nZálohy a text zdieľaný do Singlenote sú voliteľné akcie, nie oprávnenia aplikácie. Výber súboru otvorí iba vybraný súbor; zdieľanie do aplikácie nevyžaduje prístup k súborom.\nZálohy zostávajú tam, kde ste ich uložili, kým ich neodstránite.</string>
+    <string name="terms_body">Singlenote je jednoduchá aplikácia na poznámky, ktorá funguje predovšetkým offline. Vytvoril ju yungsamd17 a poskytuje sa bezplatne.\n\nPOUŽÍVANIE\nAplikáciu môžete používať, kopírovať, upravovať, spájať s iným softvérom, zverejňovať a šíriť podľa podmienok licencie MIT. Nesmiete uvádzať nepravdivé informácie o pôvode aplikácie ani používať jej názov na podporu odvodených produktov.\n\nVAŠE POZNÁMKY\nVaše poznámky nikdy neopustia zariadenie. Aplikácia nepoužíva účty, analytiku ani sledovanie.\n\nZODPOVEDNOSŤ\nAplikácia sa poskytuje v aktuálnom stave bez akejkoľvek záruky. Autor nezodpovedá za stratu ani škodu spôsobenú jej používaním.\n\nÚplné znenie podmienok: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
+
+AUTOMATICKÉ ZÁLOHY
+Môžete naplánovať úplné zálohy do vybraného priečinka; za tieto súbory zodpovedáte.</string>
+    <string name="privacy_body">Singlenote funguje offline a nezhromažďuje žiadne údaje.\n\nZHROMAŽĎOVANÉ ÚDAJE\nŽiadne. Aplikácia nepoužíva účty, analytiku, reklamy ani identifikátory na sledovanie.\n\nVO VAŠOM ZARIADENÍ\nPoznámky a nastavenia zostávajú v súkromnom úložisku aplikácie vo vašom zariadení. Ukladajú sa bez šifrovania (ako obyčajný text v databáze a nastaveniach), takže ich môže prečítať ktokoľvek, kto získa prístup k odomknutému zariadeniu. Automatické zálohovanie je vypnuté, preto sa nič nekopíruje do vášho účtu Google. Odinštalovaním aplikácie sa všetko odstráni.\n\nKOPÍROVANIE A ZDIEĽANIE\nPri kopírovaní sa do systémovej schránky vloží obyčajný text. Systém môže zobraziť jeho ukážku a text môže zostať v histórii klávesnice. Pri zdieľaní sa obyčajný text odošle do aplikácie, ktorú si vyberiete.\n\nPOVOLENIA\nUpozornenia (voliteľné): používajú sa iba na pripnutie poznámky, aby zostala na očiach. Služba na popredí (len pri pripnutej poznámke): udržiava upozornenie a jeho zmeny na uzamknutej obrazovke aktívne aj na zariadeniach, ktoré zastavujú úlohy na pozadí. Prijímač pri spustení: obnoví pripnutú poznámku po reštarte. Žiadny prístup k polohe, fotoaparátu ani mikrofónu.\n\nSIEŤ\nKontrola aktualizácií kontaktuje GitHub raz pri spustení, ak je zapnutá voľba „Kontrolovať aktualizácie pri spustení“ (predvolené), a pri otvorení poznámok k vydaniu alebo ťuknutí na „Skontrolovať aktualizácie“ v časti Nastavenia → Aktualizácie. Kontrolu pri spustení môžete tam vypnúť. Nikam inam sa nič neposiela. Aplikácia nepoužíva účty ani analytiku.\n\nPRÍSTUP K SÚBOROM A ZDIEĽANIE\nZálohy a text zdieľaný do Singlenote sú voliteľné akcie, nie oprávnenia aplikácie. Výber súboru otvorí iba vybraný súbor; zdieľanie do aplikácie nevyžaduje prístup k súborom.\nZálohy zostávajú tam, kde ste ich uložili, kým ich neodstránite.
+
+AUTOMATICKÉ ZÁLOHY
+Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného priečinka; uchováva sa posledných sedem automatických záloh. Ručné exporty sa nikdy neodstraňujú. Plánovanie používa lokálny plánovač úloh WorkManager; nekontaktuje sa žiadna služba Google.</string>
     <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
     <string name="license_kotlin">Kotlin — Apache License 2.0</string>
     <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
@@ -333,4 +334,23 @@
     <string name="backup_notes_import_short">Pridať poznámky zo súboru Singlenote</string>
     <string name="backup_nothing_restored">Nič sa neobnovilo</string>
     <string name="brand_bold_prefix">Single</string>
+    <string name="backup_section_auto">Automatické zálohy</string>
+    <string name="backup_auto_folder">Priečinok</string>
+    <string name="backup_auto_folder_unset">Nenastavený</string>
+    <string name="backup_auto_frequency">Plán</string>
+    <string name="backup_auto_frequency_daily">Denne</string>
+    <string name="backup_auto_frequency_weekly">Týždenne</string>
+    <string name="backup_auto_frequency_monthly">Mesačne</string>
+    <string name="backup_auto_picker_failed">Priečinok sa nedá použiť</string>
+    <string name="backup_auto_title">Naplánovaná záloha</string>
+    <string name="backup_auto_status_never">Zatiaľ žiadna záloha</string>
+    <string name="backup_auto_status_done">Posledná záloha: %1$s</string>
+    <string name="backup_auto_schedule_message">Vyberte, ako často sa ukladá úplná záloha.</string>
+    <string name="backup_auto_frequency_custom">Vlastné</string>
+    <string name="backup_auto_interval">Interval</string>
+    <string name="backup_auto_save">Uložiť</string>
+    <string name="backup_auto_unit_hours">Hodiny</string>
+    <string name="backup_auto_unit_days">Dni</string>
+    <string name="backup_auto_unit_weeks">Týždne</string>
+    <string name="backup_auto_unit_months">Mesiacе</string>
 </resources>
