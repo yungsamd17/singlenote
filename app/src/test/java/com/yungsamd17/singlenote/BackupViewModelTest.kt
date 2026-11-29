@@ -2,6 +2,7 @@ package com.yungsamd17.singlenote
 
 import com.yungsamd17.singlenote.data.BackupStore
 import com.yungsamd17.singlenote.data.Note
+import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.ui.BackupViewModel
 import com.yungsamd17.singlenote.util.BackupSelection
 import com.yungsamd17.singlenote.util.RestoreSelection
@@ -84,6 +85,24 @@ class BackupViewModelTest {
         override suspend fun refreshSurfaces() {
             refreshes++
         }
+    }
+
+    @Test
+    fun automaticBackupSettingsAreNotPartOfTheFile() = runTest {
+        installMain()
+        val store = FakeStore().apply {
+            active = Note(content = "current", createdAt = 1L, updatedAt = 1L)
+            settings["theme_mode"] = NotePreferences.THEME_DARK
+            settings["auto_backup_folder"] = "content://provider/tree/root"
+            settings["auto_backup_frequency"] = "weekly"
+        }
+        val vm = BackupViewModel(store)
+
+        val json = JSONObject(vm.createBackup(BackupSelection()))
+
+        assertEquals(NotePreferences.THEME_DARK, json.getJSONObject("settings").getString("theme_mode"))
+        assertFalse(json.getJSONObject("settings").has("auto_backup_folder"))
+        assertFalse(json.getJSONObject("settings").has("auto_backup_frequency"))
     }
 
     private fun note(content: String, createdAt: Long = 1L) =
