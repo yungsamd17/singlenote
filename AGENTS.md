@@ -203,6 +203,8 @@ Rules:
 
 ## Gotchas
 
+- `docs/TODO.md` is the single backlog for open work. Other docs link to it instead of restating pending items, so a new version never requires editing their mentions; move finished items into its closed section.
+
 - Showcase and store artwork lives in `docs/showcase/`. Read
   `docs/showcase/AGENTS.md` before adding, replacing or reviewing an image.
 - Do not commit secrets, keystores, or local-only files (e.g. `.and-code/`).
