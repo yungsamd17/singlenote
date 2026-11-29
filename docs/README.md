@@ -17,7 +17,7 @@ Start with the [project README](../README.md) for features and downloads, or
 | [Privacy](PRIVACY.md) | Privacy policy |
 | [Terms](TERMS.md) | Terms and conditions |
 | [Stable-release plan](V1.0.0-PLAN.md) | First-stable checklist |
-| [Review backlog](TODO.md) | Correctness, privacy, accessibility and repository follow-up work |
+| [Open work](TODO.md) | Single backlog for pending review, device QA and feature work |
 | [Contributing](../CONTRIBUTING.md) | Contribution workflow, setup, and review guidelines |
 | [Agent instructions](../AGENTS.md) | Repository-specific guidance for coding agents |
 | [Pull request template](../.github/PULL_REQUEST_TEMPLATE.md) | Pull request structure and evidence |
