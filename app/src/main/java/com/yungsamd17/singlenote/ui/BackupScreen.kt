@@ -1,5 +1,7 @@
 package com.yungsamd17.singlenote.ui
 
+import android.content.Intent
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -11,16 +13,20 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -40,15 +46,29 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_FREQUENCIES
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_CUSTOM
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_DAILY
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_MONTHLY
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_WEEKLY
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_UNITS
+import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
+import com.yungsamd17.singlenote.util.AUTO_UNIT_HOURS
+import com.yungsamd17.singlenote.util.AUTO_UNIT_MONTHS
+import com.yungsamd17.singlenote.util.AUTO_UNIT_WEEKS
 import com.yungsamd17.singlenote.util.BACKUP_FILE_NAME
 import com.yungsamd17.singlenote.util.BACKUP_MAX_BYTES
 import com.yungsamd17.singlenote.util.BACKUP_NOTES_FILE_NAME
 import com.yungsamd17.singlenote.util.BackupSelection
 import com.yungsamd17.singlenote.util.RestoreSelection
 import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -62,6 +82,7 @@ fun BackupScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val preview by viewModel.preview.collectAsStateWithLifecycle()
+    val auto by viewModel.auto.collectAsStateWithLifecycle()
     // With no notes anywhere there is nothing to merge or replace, so the
     // restore dialog drops those choices entirely (until counts have loaded).
     val hasNotes = !preview.loaded || preview.activeNote || preview.archivedCount > 0
@@ -77,6 +98,10 @@ fun BackupScreen(
     var restoreWidgets by rememberSaveable { mutableStateOf(true) }
     var replaceNotes by rememberSaveable { mutableStateOf(false) }
 
+    var showFrequency by remember { mutableStateOf(false) }
+    var showCustom by remember { mutableStateOf(false) }
+    var customDraft by rememberSaveable { mutableStateOf("1") }
+    var customUnitDraft by rememberSaveable { mutableStateOf(AUTO_UNIT_DAYS) }
     var showCreate by remember { mutableStateOf(false) }
     var showRestore by remember { mutableStateOf(false) }
     var showNotesExport by remember { mutableStateOf(false) }
@@ -93,8 +118,49 @@ fun BackupScreen(
     val nothingRestored = stringResource(R.string.backup_nothing_restored)
     val restoreFailed = stringResource(R.string.backup_restore_failed)
     val tooLarge = stringResource(R.string.backup_too_large, BACKUP_MAX_BYTES / (1024 * 1024))
+    val folderFailed = stringResource(R.string.backup_auto_picker_failed)
+
+    @Composable
+    fun unitLabel(unit: String) =
+        when (unit) {
+            AUTO_UNIT_HOURS -> stringResource(R.string.backup_auto_unit_hours)
+            AUTO_UNIT_WEEKS -> stringResource(R.string.backup_auto_unit_weeks)
+            AUTO_UNIT_MONTHS -> stringResource(R.string.backup_auto_unit_months)
+            else -> stringResource(R.string.backup_auto_unit_days)
+        }
+
+    val frequencyLabel =
+        when (auto.frequency) {
+            AUTO_BACKUP_DAILY -> stringResource(R.string.backup_auto_frequency_daily)
+            AUTO_BACKUP_WEEKLY -> stringResource(R.string.backup_auto_frequency_weekly)
+            AUTO_BACKUP_MONTHLY -> stringResource(R.string.backup_auto_frequency_monthly)
+            AUTO_BACKUP_CUSTOM -> "${auto.customValue} ${unitLabel(auto.customUnit)}"
+            else -> stringResource(R.string.backup_auto_frequency_daily)
+        }
+    val autoStatus =
+        if (auto.lastAt == 0L) {
+            stringResource(R.string.backup_auto_status_never)
+        } else {
+            stringResource(
+                R.string.backup_auto_status_done,
+                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(auto.lastAt)),
+            )
+        }
 
     LaunchedEffect(Unit) { viewModel.refresh() }
+
+    val folderLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+            if (uri != null) {
+                val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                try {
+                    context.contentResolver.takePersistableUriPermission(uri, flags)
+                    viewModel.setAutoFolder(uri.toString())
+                } catch (_: SecurityException) {
+                    scope.launch { snackbarHostState.showSnackbar(folderFailed) }
+                }
+            }
+        }
 
     val exportLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -268,6 +334,44 @@ fun BackupScreen(
             ),
         )
 
+        SettingsSectionHeader(stringResource(R.string.backup_section_auto))
+        SettingsGroup(
+            listOf(
+                {
+                    ToggleRow(
+                        Icons.Outlined.Settings,
+                        stringResource(R.string.backup_auto_title),
+                        autoStatus,
+                        auto.enabled,
+                        { viewModel.setAutoEnabled(it) },
+                        enabled = auto.folderUri != null,
+                    )
+                },
+                {
+                    ValueRow(
+                        Icons.Outlined.Schedule,
+                        stringResource(R.string.backup_auto_frequency),
+                        frequencyLabel,
+                        {
+                            customDraft = auto.customValue.toString()
+                            customUnitDraft = auto.customUnit
+                            showCustom = auto.frequency == AUTO_BACKUP_CUSTOM
+                            showFrequency = true
+                        },
+                        enabled = auto.enabled && auto.folderUri != null,
+                    )
+                },
+                {
+                    ValueRow(
+                        Icons.Outlined.Folder,
+                        stringResource(R.string.backup_auto_folder),
+                        auto.folderLabel ?: stringResource(R.string.backup_auto_folder_unset),
+                        { folderLauncher.launch(null) },
+                    )
+                },
+            ),
+        )
+
         SettingsSectionHeader(stringResource(R.string.backup_section_restore))
         SettingsGroup(
             listOf(
@@ -333,6 +437,109 @@ fun BackupScreen(
                     )
                 },
             ),
+        )
+    }
+
+    if (showFrequency) {
+        AlertDialog(
+            onDismissRequest = { showFrequency = false },
+            icon = {
+                Icon(
+                    Icons.Outlined.Schedule,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
+            title = { Text(stringResource(R.string.backup_auto_frequency)) },
+            text = {
+                Column {
+                    Text(
+                        stringResource(R.string.backup_auto_schedule_message),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    Column(Modifier.selectableGroup()) {
+                        AUTO_BACKUP_FREQUENCIES.forEach { value ->
+                            val label =
+                                when (value) {
+                                    AUTO_BACKUP_CUSTOM -> stringResource(R.string.backup_auto_frequency_custom)
+                                    AUTO_BACKUP_WEEKLY -> stringResource(R.string.backup_auto_frequency_weekly)
+                                    AUTO_BACKUP_MONTHLY -> stringResource(R.string.backup_auto_frequency_monthly)
+                                    else -> stringResource(R.string.backup_auto_frequency_daily)
+                                }
+                            val selected =
+                                if (showCustom) value == AUTO_BACKUP_CUSTOM else auto.frequency == value
+                            Row(
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(min = 48.dp)
+                                        .selectable(
+                                            selected = selected,
+                                            role = Role.RadioButton,
+                                            onClick = {
+                                                if (value == AUTO_BACKUP_CUSTOM) {
+                                                    showCustom = true
+                                                } else {
+                                                    viewModel.setAutoFrequency(value)
+                                                    showFrequency = false
+                                                }
+                                            },
+                                        ),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                RadioButton(selected = selected, onClick = null)
+                                Text(label, modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                    if (showCustom) {
+                        OutlinedTextField(
+                            value = customDraft,
+                            onValueChange = { customDraft = it.filter(Char::isDigit).take(3) },
+                            label = { Text(stringResource(R.string.backup_auto_interval)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                        )
+                        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                            AUTO_BACKUP_UNITS.forEach { unit ->
+                                TextButton(onClick = { customUnitDraft = unit }) {
+                                    Text(
+                                        unitLabel(unit),
+                                        color =
+                                            if (customUnitDraft == unit) {
+                                                MaterialTheme.colorScheme.primary
+                                            } else {
+                                                MaterialTheme.colorScheme.onSurfaceVariant
+                                            },
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Row {
+                    if (showCustom) {
+                        TextButton(
+                            onClick = {
+                                viewModel.setAutoSchedule(
+                                    AUTO_BACKUP_CUSTOM,
+                                    customDraft.toIntOrNull()?.coerceIn(1, 999) ?: 1,
+                                    customUnitDraft,
+                                )
+                                showFrequency = false
+                            },
+                        ) { Text(stringResource(R.string.backup_auto_save)) }
+                    }
+                    TextButton(onClick = { showFrequency = false }) {
+                        Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            },
         )
     }
 
