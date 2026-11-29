@@ -3,9 +3,14 @@ package com.yungsamd17.singlenote.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -65,8 +70,14 @@ fun ChangelogSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    // ModalBottomSheet only guards the bottom inset by default. Its Surface is
+    // aligned to the top of an edge-to-edge dialog, so an expanded sheet would
+    // otherwise sit under the status bar / camera cutout and hide the drag
+    // handle. Pad the sheet itself, not just its content.
+    val sheetTopInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = Modifier.windowInsetsPadding(sheetTopInsets),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
