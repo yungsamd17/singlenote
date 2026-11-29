@@ -23,30 +23,14 @@ visible everywhere — home screen widget, pinned notification, and quick settin
 
 See the [changelog](CHANGELOGS.md) for release history and pending changes.
 
-- **One active note** — automatic saving as you type, flushed when you leave the app
-- **Home screen widget** — the current note at a glance; adjustable appearance, text size, and tap action
-- **Pinned notification** — keeps your note visible in the notification shade
-- **Quick settings tile** — open the editor for a new note, archiving the current note first
-- **Launcher shortcuts** — long-press the app icon for a new note, the archive or settings
-- **Archive** — restore, delete and sort notes
-- **Backup & restore** — full backups of the active note, archive, app settings, widget styles and language, plus notes-only JSON/text export and import, in Settings → Backup & restore
-- **Share & copy** — straight from the top bar, with confirmation
-- **Save as note** — a share-sheet target: selected text or a link from any app becomes a new note, archiving the current one first
-- **Theming** — light / dark / system, accent palettes, dynamic colors and AMOLED
-- **Typography** — app font (system, Google Sans Flex, Inter or Roboto Slab); note font type including "Use app font", three line spacings and three text sizes, with a live note preview
-- **Widget customization** — add a widget from Settings → Appearance or the customize screen's toolbar, and adjust its preview, appearance and tap actions there or while adding/long-pressing a widget on the home screen
-- **Changelog & updates** — per-version release notes and update checks in About
-- **Languages** — English, Slovenčina, Deutsch, Español, Français, Italiano,
-  Nederlands, Polski, Português (Brasil), Русский, Türkçe and 简体中文. Follows
-  the system language (English fallback); pick one in **Settings → Language** to
-  save it for the app.
-- **Privacy first** — offline-first; no accounts, no analytics, no tracking.
-  Notes and settings are stored unencrypted in the app's private storage.
-  Permissions: notifications and, while a note is pinned, a foreground service
-  (plus boot receiver) to keep the pin accurate; internet for release notes and
-  update checks, with the launch-time check switchable off in Settings → Updates
-  Backups are unencrypted files you save through the system picker; no storage
-  permission is requested, and nothing is uploaded.
+- **Notes & archive** — one autosaved note, plus an archive to restore, delete and sort older ones
+- **Quick access** — widget, pinned notification, quick-settings tile and launcher shortcuts for a new note, the archive and settings
+- **Backup & restore** — full local backups and notes-only export/import, with optional scheduled copies to a folder you pick
+- **Share & copy** — copy or share from the top bar; shared text or links become a new note
+- **Personalization** — themes, accents, dynamic colors, AMOLED/monochrome, app and note fonts, spacing and text sizes
+- **Widgets** — live preview and adjustable style, size, text and tap action when adding or long-pressing a widget
+- **Updates & languages** — release notes, update checks and 12 languages that follow the system; pick one in Settings → Language
+- **Privacy first** — offline, no accounts, analytics or tracking. Notes stay unencrypted on your device; backups stay where you save them. Notifications and a foreground service keep the pinned note accurate, and the only network use is update checks. No storage permission.
 
 ## Screenshots
 

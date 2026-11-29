@@ -8,7 +8,9 @@ None. No accounts, no analytics, no ads, no tracking identifiers.
 
 ## On your device
 
-Your note, archive and settings stay in the app's private storage on your device. They are stored unencrypted (plaintext database and preferences): anyone with access to your unlocked device can read them. Automatic app backup is disabled. Uninstalling the app removes its private data. Files you explicitly export are stored wherever you choose and remain there until you delete them. This includes full backups (notes, app settings, widget settings and language) created from Settings → Backup & restore.
+Your note, archive and settings stay in the app's private storage on your device. They are stored unencrypted (plaintext database and preferences): anyone with access to your unlocked device can read them. Android's automatic app backup remains disabled. Uninstalling the app removes its private data. Files you explicitly export are stored wherever you choose and remain there until you delete them. This includes full backups (notes, app settings, widget settings and language) created from Settings → Backup & restore.
+
+If you enable **automatic backups** there, a full backup is written on your chosen schedule (daily, weekly or monthly) to a folder you pick with the system folder picker. The app keeps access to that folder through a persisted URI permission until you turn backups off, choose another folder or clear the app's data. Only the seven newest automatic backups are kept; manual exports are never removed. Scheduling uses WorkManager, a local job scheduler; no Google service is contacted. These files are unencrypted JSON and stay on your device or in the document provider you chose. No copy is sent anywhere.
 
 ## Copy and share
 
@@ -20,12 +22,13 @@ Copy puts plain text on the system clipboard; the system may show a preview, and
 - **Foreground service (only while a note is pinned):** keeps the pinned notification and its lock/unlock updates alive on devices that stop background work. It only shows the pinned-note notification.
 - **Boot receiver:** re-posts the pinned note after a restart.
 - **Document picker (on demand):** backup and import use the system file picker, which grants access to the single file you choose. No storage permission is requested or held.
+- **Folder picker (only for automatic backups):** choosing a folder grants a persisted URI permission so scheduled backups can write there without asking again. Turning backups off or picking another folder ends the app's use of the old one; no broad storage permission is requested.
 
 The app never asks for location, camera or microphone access.
 
 ## File and share access
 
-These are optional actions, not app permissions. Backups use the Android document picker, which opens only the file you choose. Sharing text into Singlenote through the system share sheet needs no access to your files; the text becomes a new note on this device.
+These are optional actions, not app permissions. Manual backups use the Android document picker, which opens only the file you choose. Automatic backups write to the folder you choose once, with the permission the system grants for that folder. Sharing text into Singlenote through the system share sheet needs no access to your files; the text becomes a new note on this device.
 
 ## Network
 
