@@ -382,4 +382,9 @@ Política completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md]
     <string name="backup_auto_unit_days">Dias</string>
     <string name="backup_auto_unit_weeks">Semanas</string>
     <string name="backup_auto_unit_months">Meses</string>
+    <string name="cd_check_updates">Verificar atualizações</string>
+    <string name="update_available">Nova versão %1$s disponível</string>
+    <string name="update_uptodate">Você está atualizado</string>
+    <string name="update_check_failed">Não foi possível verificar atualizações. Tente mais tarde.</string>
+    <string name="updates_check_now_desc">Procure uma versão nova no GitHub</string>
 </resources>

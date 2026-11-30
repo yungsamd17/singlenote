@@ -382,4 +382,9 @@ Volledig privacybeleid: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY
     <string name="backup_auto_unit_days">Dagen</string>
     <string name="backup_auto_unit_weeks">Weken</string>
     <string name="backup_auto_unit_months">Maanden</string>
+    <string name="cd_check_updates">Controleren op updates</string>
+    <string name="update_available">Nieuwe versie %1$s beschikbaar</string>
+    <string name="update_uptodate">Je bent up-to-date</string>
+    <string name="update_check_failed">Kon niet controleren op updates. Probeer het later opnieuw.</string>
+    <string name="updates_check_now_desc">Op GitHub naar een nieuwe versie zoeken</string>
 </resources>

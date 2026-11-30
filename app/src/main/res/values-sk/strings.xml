@@ -353,4 +353,9 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="backup_auto_unit_days">Dni</string>
     <string name="backup_auto_unit_weeks">Týždne</string>
     <string name="backup_auto_unit_months">Mesiacе</string>
+    <string name="cd_check_updates">Skontrolovať aktualizácie</string>
+    <string name="update_available">Je dostupná nová verzia %1$s</string>
+    <string name="update_uptodate">Používate najnovšiu verziu</string>
+    <string name="update_check_failed">Aktualizácie sa nepodarilo skontrolovať. Skúste to neskôr.</string>
+    <string name="updates_check_now_desc">Skontrolovať GitHub pre novú verziu</string>
 </resources>

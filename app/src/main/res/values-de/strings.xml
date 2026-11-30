@@ -353,4 +353,9 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="backup_auto_unit_days">Tage</string>
     <string name="backup_auto_unit_weeks">Wochen</string>
     <string name="backup_auto_unit_months">Monate</string>
+    <string name="cd_check_updates">Nach Updates suchen</string>
+    <string name="update_available">Neue Version %1$s verfügbar</string>
+    <string name="update_uptodate">Du bist auf dem neuesten Stand</string>
+    <string name="update_check_failed">Update-Prüfung fehlgeschlagen. Später erneut versuchen.</string>
+    <string name="updates_check_now_desc">Auf GitHub nach einer neuen Version suchen</string>
 </resources>

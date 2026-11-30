@@ -382,4 +382,9 @@ Informativa completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.m
     <string name="backup_auto_unit_days">Giorni</string>
     <string name="backup_auto_unit_weeks">Settimane</string>
     <string name="backup_auto_unit_months">Mesi</string>
+    <string name="cd_check_updates">Controlla aggiornamenti</string>
+    <string name="update_available">Nuova versione %1$s disponibile</string>
+    <string name="update_uptodate">Sei aggiornato</string>
+    <string name="update_check_failed">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
+    <string name="updates_check_now_desc">Cerca una nuova versione su GitHub</string>
 </resources>

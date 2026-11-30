@@ -353,4 +353,9 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="backup_auto_unit_days">Dni</string>
     <string name="backup_auto_unit_weeks">Tygodnie</string>
     <string name="backup_auto_unit_months">Miesiące</string>
+    <string name="cd_check_updates">Sprawdź aktualizacje</string>
+    <string name="update_available">Dostępna nowa wersja %1$s</string>
+    <string name="update_uptodate">Masz najnowszą wersję</string>
+    <string name="update_check_failed">Nie udało się sprawdzić aktualizacji. Spróbuj później.</string>
+    <string name="updates_check_now_desc">Sprawdź GitHub pod kątem nowej wersji</string>
 </resources>
