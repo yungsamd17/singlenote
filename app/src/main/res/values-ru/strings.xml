@@ -353,4 +353,9 @@
     <string name="backup_auto_unit_days">Дни</string>
     <string name="backup_auto_unit_weeks">Недели</string>
     <string name="backup_auto_unit_months">Месяцы</string>
+    <string name="cd_check_updates">Проверить обновления</string>
+    <string name="update_available">Доступна новая версия %1$s</string>
+    <string name="update_uptodate">У вас последняя версия</string>
+    <string name="update_check_failed">Не удалось проверить обновления. Попробуйте позже.</string>
+    <string name="updates_check_now_desc">Проверить GitHub на наличие новой версии</string>
 </resources>

@@ -353,4 +353,9 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="backup_auto_unit_days">Days</string>
     <string name="backup_auto_unit_weeks">Weeks</string>
     <string name="backup_auto_unit_months">Months</string>
+    <string name="cd_check_updates">Check for updates</string>
+    <string name="update_available">New version %1$s available</string>
+    <string name="update_uptodate">You’re up to date</string>
+    <string name="update_check_failed">Couldn’t check for updates. Try again later.</string>
+    <string name="updates_check_now_desc">Check GitHub for a newer version</string>
 </resources>
