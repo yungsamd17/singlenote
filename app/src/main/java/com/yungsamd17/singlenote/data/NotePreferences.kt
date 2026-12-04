@@ -1,12 +1,18 @@
 package com.yungsamd17.singlenote.data
 
-import android.os.Build
 import android.content.Context
+import android.os.Build
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_DAILY
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_OFF
+import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
@@ -19,9 +25,13 @@ interface PreferencesStore {
     val pinned: Flow<Boolean>
     val notificationsEnabled: Flow<Boolean>
     val lockscreenVisible: Flow<Boolean>
+    val hideOnLockscreen: Flow<Boolean>
     val notificationTitleFirstLine: Flow<Boolean>
+    val notificationEditAction: Flow<String>
+    val updateChecksEnabled: Flow<Boolean>
     val themeMode: Flow<String>
     val fontFamily: Flow<String>
+    val lineSpacing: Flow<String>
     val textSize: Flow<String>
     val dynamicColors: Flow<Boolean>
     val amoled: Flow<Boolean>
@@ -36,11 +46,19 @@ interface PreferencesStore {
 
     suspend fun setLockscreenVisible(value: Boolean)
 
+    suspend fun setHideOnLockscreen(value: Boolean)
+
     suspend fun setNotificationTitleFirstLine(value: Boolean)
+
+    suspend fun setNotificationEditAction(value: String)
+
+    suspend fun setUpdateChecksEnabled(value: Boolean)
 
     suspend fun setThemeMode(value: String)
 
     suspend fun setFontFamily(value: String)
+
+    suspend fun setLineSpacing(value: String)
 
     suspend fun setTextSize(value: String)
 
@@ -68,6 +86,107 @@ class NotePreferences private constructor(private val context: Context) : Prefer
     val archiveOrder: Flow<String> = context.settingsDataStore.data.map { it[stringPreferencesKey("archive_order")] ?: "descending" }
     suspend fun setArchiveSort(value: String) { context.settingsDataStore.edit { it[stringPreferencesKey("archive_sort")] = value } }
     suspend fun setArchiveOrder(value: String) { context.settingsDataStore.edit { it[stringPreferencesKey("archive_order")] = value } }
+
+    /**
+     * Raw preferences for a full backup. The values are keyed by their
+     * DataStore key names so the backup format does not depend on the flow
+     * surface, and unknown keys are kept out by the backup sanitizer.
+     */
+    suspend fun snapshot(): Map<String, Any> =
+        context.settingsDataStore.data.first().asMap().mapNotNull { (key, value) ->
+            when (value) {
+                is String, is Boolean, is Int, is Long -> key.name to value
+                else -> null
+            }
+        }.toMap()
+
+    /**
+     * Auto-backup settings belong to this install (a backup from another
+     * device must not repoint the folder or change the schedule), so they are
+     * deliberately absent from the backup format and survive a restore.
+     */
+    val autoBackupFolder: Flow<String?> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_FOLDER] }
+
+    /**
+     * On/off is stored separately from the frequency so picking a new interval
+     * doesn't silently enable backups. Installs from the first version of this
+     * feature had only the frequency, so a non-"off" value is migrated on.
+     */
+    val autoBackupEnabled: Flow<Boolean> =
+        context.settingsDataStore.data.map { prefs ->
+            prefs[KEY_AUTO_BACKUP_ENABLED]
+                ?: (prefs[KEY_AUTO_BACKUP_FREQUENCY]?.let { it != AUTO_BACKUP_OFF } ?: false)
+        }
+
+    val autoBackupFrequency: Flow<String> =
+        context.settingsDataStore.data.map {
+            it[KEY_AUTO_BACKUP_FREQUENCY]?.takeUnless { value -> value == AUTO_BACKUP_OFF }
+                ?: AUTO_BACKUP_DAILY
+        }
+
+    val autoBackupLastAt: Flow<Long> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_LAST_AT] ?: 0L }
+
+    val autoBackupCustomValue: Flow<Int> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_CUSTOM_VALUE] ?: 1 }
+
+    val autoBackupCustomUnit: Flow<String> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_CUSTOM_UNIT] ?: AUTO_UNIT_DAYS }
+
+    suspend fun setAutoBackupFolder(value: String?) {
+        context.settingsDataStore.edit { prefs ->
+            if (value == null) prefs.remove(KEY_AUTO_BACKUP_FOLDER)
+            else prefs[KEY_AUTO_BACKUP_FOLDER] = value
+        }
+    }
+
+    suspend fun setAutoBackupFrequency(value: String) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_FREQUENCY] = value }
+    }
+
+    suspend fun setAutoBackupEnabled(value: Boolean) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_ENABLED] = value }
+    }
+
+    suspend fun setAutoBackupLastAt(value: Long) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_LAST_AT] = value }
+    }
+
+    suspend fun setAutoBackupCustom(value: Int, unit: String) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_AUTO_BACKUP_CUSTOM_VALUE] = value
+            prefs[KEY_AUTO_BACKUP_CUSTOM_UNIT] = unit
+        }
+    }
+
+    /** Replaces all stored preferences with the values from a backup. */
+    suspend fun restore(values: Map<String, Any>) {
+        val saved = context.settingsDataStore.data.first()
+        val folder = saved[KEY_AUTO_BACKUP_FOLDER]
+        val frequency = saved[KEY_AUTO_BACKUP_FREQUENCY]
+        val enabled = saved[KEY_AUTO_BACKUP_ENABLED]
+        val lastAt = saved[KEY_AUTO_BACKUP_LAST_AT]
+        val customValue = saved[KEY_AUTO_BACKUP_CUSTOM_VALUE]
+        val customUnit = saved[KEY_AUTO_BACKUP_CUSTOM_UNIT]
+        context.settingsDataStore.edit { prefs ->
+            prefs.clear()
+            values.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> prefs[booleanPreferencesKey(key)] = value
+                    is String -> prefs[stringPreferencesKey(key)] = value
+                    is Int -> prefs[intPreferencesKey(key)] = value
+                    is Long -> prefs[longPreferencesKey(key)] = value
+                }
+            }
+            folder?.let { prefs[KEY_AUTO_BACKUP_FOLDER] = it }
+            frequency?.let { prefs[KEY_AUTO_BACKUP_FREQUENCY] = it }
+            enabled?.let { prefs[KEY_AUTO_BACKUP_ENABLED] = it }
+            lastAt?.let { prefs[KEY_AUTO_BACKUP_LAST_AT] = it }
+            customValue?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_VALUE] = it }
+            customUnit?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_UNIT] = it }
+        }
+    }
 
     override val dynamicColors: Flow<Boolean> =
         context.settingsDataStore.data.map {
@@ -123,18 +242,37 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         context.settingsDataStore.data.map { it[KEY_PINNED] ?: false }
     override val notificationsEnabled: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_NOTIFICATIONS] ?: true }
-    // On by default: showing on the lock screen is the point of pinning,
-    // and the toggle stays one tap away in Settings for opting out.
+    // On by default: the note is visible on the lock screen, so the inverted
+    // "Hide note until unlocked" Setting starts off. Users who changed the
+    // setting keep their stored choice.
     override val lockscreenVisible: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_LOCKSCREEN_VISIBLE] ?: true }
+    // Off by default: the note stays visible on the lock screen as before.
+    // Turning this on hides the whole pinned notification from the lock
+    // screen (no note and no placeholder), while keeping it in the shade.
+    override val hideOnLockscreen: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[KEY_HIDE_ON_LOCKSCREEN] ?: false }
     // Off by default: the pinned notification keeps its own title until the
     // user asks for the note's first line to take its place.
     override val notificationTitleFirstLine: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_NOTIFICATION_TITLE_FIRST_LINE] ?: false }
+    // "New note" by default: the notification's inline reply starts a new
+    // note and archives the one on screen, so a reply never overwrites it.
+    // Off stays available for users who do not want the action at all.
+    override val notificationEditAction: Flow<String> =
+        context.settingsDataStore.data.map {
+            it[KEY_NOTIFICATION_EDIT_ACTION] ?: EDIT_ACTION_NEW_NOTE
+        }
+    // On by default: a launch-time check offers a "new version" dialog, which
+    // can be dismissed forever from the dialog or from Settings.
+    override val updateChecksEnabled: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[KEY_UPDATE_CHECKS] ?: true }
     override val themeMode: Flow<String> =
         context.settingsDataStore.data.map { it[KEY_THEME] ?: THEME_SYSTEM }
     override val fontFamily: Flow<String> =
         context.settingsDataStore.data.map { it[KEY_FONT_FAMILY] ?: FONT_DEFAULT }
+    override val lineSpacing: Flow<String> =
+        context.settingsDataStore.data.map { it[KEY_LINE_SPACING] ?: LINE_SPACING_DEFAULT }
     override val textSize: Flow<String> =
         context.settingsDataStore.data.map { it[KEY_TEXT_SIZE] ?: SIZE_MEDIUM }
     override val accentColor: Flow<String> =
@@ -152,8 +290,20 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         context.settingsDataStore.edit { it[KEY_LOCKSCREEN_VISIBLE] = value }
     }
 
+    override suspend fun setHideOnLockscreen(value: Boolean) {
+        context.settingsDataStore.edit { it[KEY_HIDE_ON_LOCKSCREEN] = value }
+    }
+
     override suspend fun setNotificationTitleFirstLine(value: Boolean) {
         context.settingsDataStore.edit { it[KEY_NOTIFICATION_TITLE_FIRST_LINE] = value }
+    }
+
+    override suspend fun setNotificationEditAction(value: String) {
+        context.settingsDataStore.edit { it[KEY_NOTIFICATION_EDIT_ACTION] = value }
+    }
+
+    override suspend fun setUpdateChecksEnabled(value: Boolean) {
+        context.settingsDataStore.edit { it[KEY_UPDATE_CHECKS] = value }
     }
 
     override suspend fun setThemeMode(value: String) {
@@ -162,6 +312,10 @@ class NotePreferences private constructor(private val context: Context) : Prefer
 
     override suspend fun setFontFamily(value: String) {
         context.settingsDataStore.edit { it[KEY_FONT_FAMILY] = value }
+    }
+
+    override suspend fun setLineSpacing(value: String) {
+        context.settingsDataStore.edit { it[KEY_LINE_SPACING] = value }
     }
 
     override suspend fun setTextSize(value: String) {
@@ -204,11 +358,21 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_PINNED = booleanPreferencesKey(KEY_PINNED_NAME)
         val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
         val KEY_LOCKSCREEN_VISIBLE = booleanPreferencesKey("lockscreen_visible")
+        val KEY_HIDE_ON_LOCKSCREEN = booleanPreferencesKey("hide_on_lockscreen")
         val KEY_NOTIFICATION_TITLE_FIRST_LINE = booleanPreferencesKey("notification_title_first_line")
+        val KEY_NOTIFICATION_EDIT_ACTION = stringPreferencesKey("notification_edit_action")
+        val KEY_UPDATE_CHECKS = booleanPreferencesKey("update_checks_enabled")
         val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_FONT_FAMILY = stringPreferencesKey("font_family")
+        val KEY_LINE_SPACING = stringPreferencesKey("line_spacing")
         val KEY_TEXT_SIZE = stringPreferencesKey("text_size")
         val KEY_ACCENT = stringPreferencesKey("accent_color")
+        val KEY_AUTO_BACKUP_FOLDER = stringPreferencesKey("auto_backup_folder")
+        val KEY_AUTO_BACKUP_FREQUENCY = stringPreferencesKey("auto_backup_frequency")
+        val KEY_AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
+        val KEY_AUTO_BACKUP_CUSTOM_VALUE = intPreferencesKey("auto_backup_custom_value")
+        val KEY_AUTO_BACKUP_CUSTOM_UNIT = stringPreferencesKey("auto_backup_custom_unit")
+        val KEY_AUTO_BACKUP_LAST_AT = longPreferencesKey("auto_backup_last_at")
 
         const val THEME_SYSTEM = "system"
         const val THEME_LIGHT = "light"
@@ -217,10 +381,20 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         const val FONT_DEFAULT = "default"
         const val FONT_MONO = "mono"
         const val FONT_SERIF = "serif"
+        const val FONT_APP = "app"
+
+        const val LINE_SPACING_DEFAULT = "default"
+        const val LINE_SPACING_COMPACT = "compact"
+        const val LINE_SPACING_COMFORTABLE = "comfortable"
 
         const val SIZE_SMALL = "small"
         const val SIZE_MEDIUM = "medium"
         const val SIZE_LARGE = "large"
+
+        const val EDIT_ACTION_OFF = "off"
+        const val EDIT_ACTION_NEW_NOTE = "new_note"
+        const val EDIT_ACTION_ADD_TO_NOTE = "add_to_note"
+        val EDIT_ACTIONS = listOf(EDIT_ACTION_OFF, EDIT_ACTION_NEW_NOTE, EDIT_ACTION_ADD_TO_NOTE)
 
         const val ACCENT_DEFAULT = "default"
         const val ACCENT_BLUE = "blue"
@@ -239,7 +413,16 @@ class NotePreferences private constructor(private val context: Context) : Prefer
             supported && (stored ?: (legacyAccent == ACCENT_SYSTEM))
 
         val THEMES = listOf(THEME_SYSTEM, THEME_LIGHT, THEME_DARK)
-        val FONTS = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF)
+        // Inter and Roboto Slab are app fonts now; the note font keeps its own
+        // simple choices plus "use app font".
+        val FONTS = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF, FONT_APP)
+
+        const val APP_FONT_SYSTEM = "system"
+        const val APP_FONT_FLEX = "flex"
+        const val APP_FONT_INTER = "inter"
+        const val APP_FONT_SLAB = "slab"
+        val APP_FONTS = listOf(APP_FONT_SYSTEM, APP_FONT_FLEX, APP_FONT_INTER, APP_FONT_SLAB)
+        val LINE_SPACINGS = listOf(LINE_SPACING_DEFAULT, LINE_SPACING_COMPACT, LINE_SPACING_COMFORTABLE)
         val SIZES = listOf(SIZE_SMALL, SIZE_MEDIUM, SIZE_LARGE)
         val ACCENTS =
             listOf(

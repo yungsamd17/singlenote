@@ -1,0 +1,191 @@
+package com.yungsamd17.singlenote.backup
+
+import android.content.Context
+import android.net.Uri
+import android.provider.DocumentsContract
+import android.provider.OpenableColumns
+import com.yungsamd17.singlenote.data.BackupRepository
+import com.yungsamd17.singlenote.data.NotePreferences
+import com.yungsamd17.singlenote.data.NoteRepository
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_KEEP
+import com.yungsamd17.singlenote.util.BackupSnapshot
+import com.yungsamd17.singlenote.util.autoBackupFileName
+import com.yungsamd17.singlenote.util.autoBackupNamesToDelete
+import com.yungsamd17.singlenote.util.buildBackupJson
+import java.io.IOException
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+
+/** Outcome of one scheduled backup attempt. */
+sealed interface BackupOutcome {
+    data class Success(val name: String) : BackupOutcome
+    data class Skipped(val reason: String) : BackupOutcome
+    data class Failed(val reason: String) : BackupOutcome
+}
+
+/**
+ * Writes full backups into the folder the user picked with the system document
+ * tree picker. The persisted URI permission survives reboots; no storage
+ * permission is requested. All data stays on the device / in the provider the
+ * user chose.
+ */
+class AutoBackupManager(
+    private val context: Context,
+    private val preferences: NotePreferences,
+    notes: NoteRepository,
+) {
+    private val resolver = context.contentResolver
+    private val store = BackupRepository(context, notes, preferences)
+
+    val folder: Flow<String?> = preferences.autoBackupFolder
+    val enabled: Flow<Boolean> = preferences.autoBackupEnabled
+    val frequency: Flow<String> = preferences.autoBackupFrequency
+    val lastAt: Flow<Long> = preferences.autoBackupLastAt
+    val customValue: Flow<Int> = preferences.autoBackupCustomValue
+    val customUnit: Flow<String> = preferences.autoBackupCustomUnit
+
+    suspend fun folderUri(): Uri? =
+        preferences.autoBackupFolder.first()?.let { Uri.parse(it) }
+
+    suspend fun frequency(): String = preferences.autoBackupFrequency.first()
+
+    suspend fun setFolder(uri: String?) {
+        preferences.setAutoBackupFolder(uri)
+        reschedule()
+    }
+
+    suspend fun setFrequency(value: String) {
+        preferences.setAutoBackupFrequency(value)
+        reschedule()
+    }
+
+    suspend fun setEnabled(value: Boolean) {
+        preferences.setAutoBackupEnabled(value)
+        reschedule()
+    }
+
+    /** Writes frequency and custom interval together so one reschedule covers both. */
+    suspend fun setSchedule(frequency: String, customValue: Int, customUnit: String) {
+        preferences.setAutoBackupFrequency(frequency)
+        preferences.setAutoBackupCustom(customValue, customUnit)
+        reschedule()
+    }
+
+    private suspend fun reschedule() =
+        configure(
+            preferences.autoBackupFrequency.first(),
+            preferences.autoBackupEnabled.first(),
+            preferences.autoBackupCustomValue.first(),
+            preferences.autoBackupCustomUnit.first(),
+            force = true,
+        )
+
+    fun configure(
+        frequency: String,
+        enabled: Boolean,
+        customValue: Int,
+        customUnit: String,
+        force: Boolean = false,
+    ) = AutoBackupScheduler.configure(context, frequency, enabled, customValue, customUnit, force)
+
+    /** Display label for the chosen folder, or null when nothing is set. */
+    fun folderLabel(folder: Uri?): String? {
+        folder ?: return null
+        return try {
+            val doc =
+                DocumentsContract.buildDocumentUriUsingTree(
+                    folder,
+                    DocumentsContract.getTreeDocumentId(folder),
+                )
+            resolver.query(doc, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (cursor.moveToFirst() && index >= 0) cursor.getString(index) else null
+            } ?: DocumentsContract.getTreeDocumentId(folder)
+        } catch (_: SecurityException) {
+            DocumentsContract.getTreeDocumentId(folder)
+        }
+    }
+
+    suspend fun perform(): BackupOutcome {
+        val folder = folderUri()
+            ?: return BackupOutcome.Skipped("no folder selected")
+        val now = System.currentTimeMillis()
+        val json = buildBackupJson(
+            BackupSnapshot(
+                active = store.activeNote(),
+                archived = store.archivedNotes(),
+                settings = store.settings(),
+                widgetStyles = store.widgetStyles(),
+                languageTag = store.languageTag(),
+                hasActiveNote = true,
+                hasArchivedNotes = true,
+                hasSettings = true,
+                hasWidgets = true,
+            ),
+            savedAt = now,
+        )
+        val name = autoBackupFileName(now)
+        return try {
+            val root =
+                DocumentsContract.buildDocumentUriUsingTree(
+                    folder,
+                    DocumentsContract.getTreeDocumentId(folder),
+                )
+            val file =
+                DocumentsContract.createDocument(resolver, root, "application/json", name)
+                    ?: return BackupOutcome.Failed("folder is no longer writable")
+            resolver.openOutputStream(file, "w")?.bufferedWriter(Charsets.UTF_8)?.use {
+                it.write(json)
+            } ?: return BackupOutcome.Failed("could not open the backup file")
+            prune(folder)
+            preferences.setAutoBackupLastAt(now)
+            BackupOutcome.Success(name)
+        } catch (_: SecurityException) {
+            // The persisted permission was revoked (folder moved, app data
+            // restored on another device). Ask for a new folder.
+            BackupOutcome.Failed("folder access was revoked")
+        } catch (_: IOException) {
+            BackupOutcome.Failed("could not write the backup file")
+        }
+    }
+
+    /** Deletes only files this feature created, never other files in the folder. */
+    private fun prune(folder: Uri) {
+        val children =
+            DocumentsContract.buildChildDocumentsUriUsingTree(
+                folder,
+                DocumentsContract.getTreeDocumentId(folder),
+            )
+        val names = mutableMapOf<String, String>()
+        resolver.query(
+            children,
+            arrayOf(
+                DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+                DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            ),
+            null,
+            null,
+            null,
+        )?.use { cursor ->
+            val nameIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+            val idIndex = cursor.getColumnIndex(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+            while (cursor.moveToNext()) {
+                if (nameIndex < 0 || idIndex < 0) continue
+                names[cursor.getString(nameIndex)] = cursor.getString(idIndex)
+            }
+        }
+        autoBackupNamesToDelete(names.keys.toList(), AUTO_BACKUP_KEEP).forEach { name ->
+            names[name]?.let { id ->
+                try {
+                    DocumentsContract.deleteDocument(
+                        resolver,
+                        DocumentsContract.buildDocumentUriUsingTree(folder, id),
+                    )
+                } catch (_: SecurityException) {
+                    // One undeleted old file must not fail an otherwise good
+                    // backup; the next run tries again.
+                }
+            }
+        }
+    }
+}

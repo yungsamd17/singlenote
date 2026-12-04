@@ -75,9 +75,13 @@ interface NoteStore {
     val pinned: Flow<Boolean>
     val notificationsEnabled: Flow<Boolean>
     val lockscreenVisible: Flow<Boolean>
+    val hideOnLockscreen: Flow<Boolean>
     val notificationTitleFirstLine: Flow<Boolean>
+    val notificationEditAction: Flow<String>
+    val updateChecksEnabled: Flow<Boolean>
     val themeMode: Flow<String>
     val fontFamily: Flow<String>
+    val lineSpacing: Flow<String>
     val textSize: Flow<String>
     val dynamicColors: Flow<Boolean>
     val amoled: Flow<Boolean>
@@ -93,9 +97,13 @@ interface NoteStore {
     suspend fun setPinned(value: Boolean)
     suspend fun setNotificationsEnabled(value: Boolean)
     suspend fun setLockscreenVisible(value: Boolean)
+    suspend fun setHideOnLockscreen(value: Boolean)
     suspend fun setNotificationTitleFirstLine(value: Boolean)
+    suspend fun setNotificationEditAction(value: String)
+    suspend fun setUpdateChecksEnabled(value: Boolean)
     suspend fun setThemeMode(value: String)
     suspend fun setFontFamily(value: String)
+    suspend fun setLineSpacing(value: String)
     suspend fun setTextSize(value: String)
     suspend fun setDynamicColors(value: Boolean)
     suspend fun setAmoled(value: Boolean)
@@ -169,9 +177,13 @@ class NoteRepository(
     override val pinned: Flow<Boolean> = preferences.pinned
     override val notificationsEnabled: Flow<Boolean> = preferences.notificationsEnabled
     override val lockscreenVisible: Flow<Boolean> = preferences.lockscreenVisible
+    override val hideOnLockscreen: Flow<Boolean> = preferences.hideOnLockscreen
     override val notificationTitleFirstLine: Flow<Boolean> = preferences.notificationTitleFirstLine
+    override val notificationEditAction: Flow<String> = preferences.notificationEditAction
+    override val updateChecksEnabled: Flow<Boolean> = preferences.updateChecksEnabled
     override val themeMode: Flow<String> = preferences.themeMode
     override val fontFamily: Flow<String> = preferences.fontFamily
+    override val lineSpacing: Flow<String> = preferences.lineSpacing
     override val textSize: Flow<String> = preferences.textSize
     override val dynamicColors: Flow<Boolean> = preferences.dynamicColors
     override val amoled: Flow<Boolean> = preferences.amoled
@@ -243,6 +255,24 @@ class NoteRepository(
         if (notes.isNotEmpty()) notifyNow()
     }
 
+    /** Replaces both note sets in one transaction for a full-backup restore. */
+    suspend fun replaceAllNotes(active: Note?, archived: List<Note>) {
+        writeMutex.withLock { dao.replaceAllNotes(active, archived) }
+        notifyNow()
+    }
+
+    /** Puts a note from a backup into the main view, keeping a single ACTIVE row. */
+    suspend fun restoreActiveFromBackup(note: Note) {
+        writeMutex.withLock {
+            dao.deleteActiveNote()
+            dao.insert(note.copy(id = 0, state = Note.STATE_ACTIVE, activeSlot = Note.ACTIVE_SLOT))
+        }
+        notifyNow()
+    }
+
+    /** Repaints widgets, the tile and the notification after settings restore. */
+    fun notifyChanged() = notifyNow()
+
     override suspend fun restoreWithUndo(noteId: Long, replace: Boolean): ArchiveRestoreUndo? {
         val undo = writeMutex.withLock { dao.restoreWithUndo(noteId, replace) }
         if (undo != null) notifyNow()
@@ -276,6 +306,16 @@ class NoteRepository(
         notifyNow()
     }
 
+    override suspend fun setHideOnLockscreen(value: Boolean) {
+        preferences.setHideOnLockscreen(value)
+        notifyNow()
+    }
+
+    override suspend fun setNotificationEditAction(value: String) {
+        preferences.setNotificationEditAction(value)
+        notifyNow()
+    }
+
     override suspend fun setNotificationTitleFirstLine(value: Boolean) {
         preferences.setNotificationTitleFirstLine(value)
         // The pinned notification carries the title: repaint it right away
@@ -283,9 +323,18 @@ class NoteRepository(
         notifyNow()
     }
 
+    override suspend fun setUpdateChecksEnabled(value: Boolean) = preferences.setUpdateChecksEnabled(value)
+
     override suspend fun setThemeMode(value: String) = preferences.setThemeMode(value)
 
-    override suspend fun setFontFamily(value: String) = preferences.setFontFamily(value)
+    override suspend fun setFontFamily(value: String) {
+        preferences.setFontFamily(value)
+        // Glance renders from the widget's own session: wake it so a font
+        // change shows up without visiting the widget customization screen.
+        notifyNow()
+    }
+
+    override suspend fun setLineSpacing(value: String) = preferences.setLineSpacing(value)
 
     override suspend fun setTextSize(value: String) = preferences.setTextSize(value)
 
@@ -302,7 +351,11 @@ class NoteRepository(
         notifyNow()
     }
 
-    override suspend fun setAppFont(value: String) = preferences.setAppFont(value)
+    override suspend fun setAppFont(value: String) {
+        preferences.setAppFont(value)
+        // "Use app font" widgets follow this too.
+        notifyNow()
+    }
 
     override suspend fun setAppIcon(value: String) = preferences.setAppIcon(value)
 
