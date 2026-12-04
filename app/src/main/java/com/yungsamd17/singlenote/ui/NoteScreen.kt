@@ -1040,6 +1040,7 @@ private fun NoteEditorField(
     // field's own semantics (see selectEditorRange). The framework's
     // legacy BasicTextField(TextFieldValue) has no touch double-tap.
     val composeView = LocalView.current
+    val semanticsEcho = remember { mutableStateOf(false) }
     // The outer scroll container owns the viewport, so explicitly follow the caret
     // after text/selection changes and keyboard, font, or card-size changes.
     // Scroll position is deliberately not an effect key: manual scrolling stays put.
@@ -1123,6 +1124,30 @@ private fun NoteEditorField(
         value = fieldValue,
         onValueChange = { incoming ->
             val old = fieldValue
+            if (semanticsEcho.value) {
+                fieldValue = incoming
+                return@BasicTextField
+            }
+            // Gboard glide-delete first sends a selection-only change that
+            // highlights the range it will delete. With a cursor handle
+            // already up the field would draw both the cursor teardrop and a
+            // selection handle at the start; leave selection mode through the
+            // public SetSelection action (relativeToOriginalText=true) so no
+            // handles appear during glide-delete.
+            if (
+                incoming.text == old.text && old.selection.collapsed &&
+                !incoming.selection.collapsed && focused && imeVisible
+            ) {
+                semanticsEcho.value = true
+                val exited = selectEditorRange(
+                    view = composeView,
+                    start = minOf(incoming.selection.start, incoming.selection.end),
+                    end = maxOf(incoming.selection.start, incoming.selection.end),
+                    relativeToOriginalText = true,
+                )
+                semanticsEcho.value = false
+                if (exited) return@BasicTextField
+            }
             // Gboard's glide-delete sends a run of edits. The framework hides
             // every drag handle itself on any text change; collapsing the
             // incoming selection here would put a stale cursor back at the
@@ -1336,6 +1361,7 @@ private fun selectEditorRange(
     view: android.view.View?,
     start: Int,
     end: Int,
+    relativeToOriginalText: Boolean = false,
 ): Boolean {
     if (view == null || start < 0 || end <= start) return false
     // The Compose root view exposes its semantics tree; AndroidComposeView
@@ -1350,7 +1376,7 @@ private fun selectEditorRange(
     val action = node.config
         .getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.SetSelection) { null }
         ?.action ?: return false
-    return action.invoke(start, end, false)
+    return action.invoke(start, end, relativeToOriginalText)
 }
 
 /** The first node in the semantics tree exposing `SetSelection`. */
