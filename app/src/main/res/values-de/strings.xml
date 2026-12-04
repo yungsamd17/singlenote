@@ -132,10 +132,6 @@
     <string name="setting_notification_title_first_line_desc">Die erste Zeile deiner Notiz als Titel der angehefteten Benachrichtigung verwenden</string>
     <string name="setting_hide_on_lockscreen">Notiz auf Sperrbildschirm verbergen</string>
     <string name="setting_hide_on_lockscreen_desc">Angeheftete Benachrichtigung auf dem Sperrbildschirm vollständig ausblenden</string>
-    <string name="setting_notification_edit_action">Bearbeitungsaktion</string>
-    <string name="notification_edit_action_off">Aus</string>
-    <string name="notification_edit_action_new_note">Neue Notiz</string>
-    <string name="notification_edit_action_add_to_note">Zur Notiz hinzufügen</string>
     <string name="change">Ändern</string>
     <string name="about_title">Über die App</string>
     <string name="about_subtitle">Version, Bedingungen, Datenschutz und mehr</string>

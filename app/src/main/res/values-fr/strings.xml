@@ -132,10 +132,6 @@
     <string name="setting_notification_title_first_line_desc">Utiliser la première ligne de votre note comme titre de la notification épinglée</string>
     <string name="setting_hide_on_lockscreen">Masquer la note sur l\'écran verrouillé</string>
     <string name="setting_hide_on_lockscreen_desc">Masquer complètement la notification épinglée sur l\'écran verrouillé</string>
-    <string name="setting_notification_edit_action">Comportement de l\'action Modifier</string>
-    <string name="notification_edit_action_off">Désactivé</string>
-    <string name="notification_edit_action_new_note">Nouvelle note</string>
-    <string name="notification_edit_action_add_to_note">Ajouter à la note</string>
     <string name="change">Changer</string>
     <string name="about_title">À propos de l\'application</string>
     <string name="about_subtitle">Version, conditions, confidentialité et plus</string>

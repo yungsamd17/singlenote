@@ -132,10 +132,6 @@
     <string name="setting_notification_title_first_line_desc">Użyj pierwszego wiersza notatki jako tytułu przypiętego powiadomienia</string>
     <string name="setting_hide_on_lockscreen">Ukryj notatkę na ekranie blokady</string>
     <string name="setting_hide_on_lockscreen_desc">Całkowicie ukryj przypięte powiadomienie na ekranie blokady</string>
-    <string name="setting_notification_edit_action">Zachowanie akcji Edytuj</string>
-    <string name="notification_edit_action_off">Wyłączone</string>
-    <string name="notification_edit_action_new_note">Nowa notatka</string>
-    <string name="notification_edit_action_add_to_note">Dodaj do notatki</string>
     <string name="change">Zmień</string>
     <string name="about_title">O aplikacji</string>
     <string name="about_subtitle">Wersja, warunki, prywatność i więcej</string>

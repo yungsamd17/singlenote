@@ -111,10 +111,6 @@
     <string name="setting_hide_on_lockscreen_desc">Hide the pinned notification completely on the lock screen</string>
     <string name="setting_notification_title_first_line">Show first line of note in title</string>
     <string name="setting_notification_title_first_line_desc">Use the first line of your note as the pinned notification title</string>
-    <string name="setting_notification_edit_action">Edit action behavior</string>
-    <string name="notification_edit_action_off">Off</string>
-    <string name="notification_edit_action_new_note">New note</string>
-    <string name="notification_edit_action_add_to_note">Add to note</string>
     <string name="change">Change</string>
     <string name="about_title">About app</string>
     <string name="about_subtitle">Version, terms, privacy, and more</string>

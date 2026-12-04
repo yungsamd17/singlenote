@@ -132,10 +132,6 @@
     <string name="setting_notification_title_first_line_desc">使用笔记的第一行作为固定通知的标题</string>
     <string name="setting_hide_on_lockscreen">在锁屏上隐藏笔记</string>
     <string name="setting_hide_on_lockscreen_desc">在锁屏上完全隐藏已固定的通知</string>
-    <string name="setting_notification_edit_action">编辑操作行为</string>
-    <string name="notification_edit_action_off">关闭</string>
-    <string name="notification_edit_action_new_note">新笔记</string>
-    <string name="notification_edit_action_add_to_note">添加到笔记</string>
     <string name="change">更改</string>
     <string name="about_title">关于应用</string>
     <string name="about_subtitle">版本、条款、隐私等</string>

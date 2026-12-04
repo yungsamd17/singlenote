@@ -111,10 +111,6 @@
     <string name="setting_notification_title_first_line_desc">Notunuzun ilk satırını sabitlenmiş bildirim başlığı olarak kullan</string>
     <string name="setting_hide_on_lockscreen">Notu kilit ekranında gizle</string>
     <string name="setting_hide_on_lockscreen_desc">Sabitlenmiş bildirimi kilit ekranında tamamen gizle</string>
-    <string name="setting_notification_edit_action">Düzenleme eylemi davranışı</string>
-    <string name="notification_edit_action_off">Kapalı</string>
-    <string name="notification_edit_action_new_note">Yeni not</string>
-    <string name="notification_edit_action_add_to_note">Nota ekle</string>
     <string name="change">Değiştir</string>
     <string name="about_title">Uygulama hakkında</string>
     <string name="about_subtitle">Sürüm, koşullar, gizlilik ve daha fazlası</string>

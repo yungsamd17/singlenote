@@ -111,10 +111,6 @@
     <string name="setting_notification_title_first_line_desc">Usar a primeira linha da nota como título da notificação fixada</string>
     <string name="setting_hide_on_lockscreen">Ocultar nota na tela de bloqueio</string>
     <string name="setting_hide_on_lockscreen_desc">Ocultar completamente a notificação fixada na tela de bloqueio</string>
-    <string name="setting_notification_edit_action">Comportamento da ação Editar</string>
-    <string name="notification_edit_action_off">Desativado</string>
-    <string name="notification_edit_action_new_note">Nova nota</string>
-    <string name="notification_edit_action_add_to_note">Adicionar à nota</string>
     <string name="change">Alterar</string>
     <string name="about_title">Sobre o app</string>
     <string name="about_subtitle">Versão, termos, privacidade e mais</string>

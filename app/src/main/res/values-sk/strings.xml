@@ -111,10 +111,6 @@
     <string name="setting_notification_title_first_line_desc">Použiť prvý riadok poznámky ako názov pripnutého upozornenia</string>
     <string name="setting_hide_on_lockscreen">Skryť poznámku na uzamknutej obrazovke</string>
     <string name="setting_hide_on_lockscreen_desc">Úplne skryť pripnuté upozornenie na uzamknutej obrazovke</string>
-    <string name="setting_notification_edit_action">Správanie akcie Upraviť</string>
-    <string name="notification_edit_action_off">Vypnuté</string>
-    <string name="notification_edit_action_new_note">Nová poznámka</string>
-    <string name="notification_edit_action_add_to_note">Pridať k poznámke</string>
     <string name="change">Zmeniť</string>
     <string name="about_title">O aplikácii</string>
     <string name="about_subtitle">Verzia, podmienky, súkromie a ďalšie</string>

@@ -111,10 +111,6 @@
     <string name="setting_notification_title_first_line_desc">De eerste regel van je notitie als titel van de vastgemaakte melding gebruiken</string>
     <string name="setting_hide_on_lockscreen">Notitie op vergrendelscherm verbergen</string>
     <string name="setting_hide_on_lockscreen_desc">Vastgemaakte melding volledig verbergen op het vergrendelscherm</string>
-    <string name="setting_notification_edit_action">Gedrag van de bewerkingsactie</string>
-    <string name="notification_edit_action_off">Uit</string>
-    <string name="notification_edit_action_new_note">Nieuwe notitie</string>
-    <string name="notification_edit_action_add_to_note">Aan notitie toevoegen</string>
     <string name="change">Wijzigen</string>
     <string name="about_title">Over de app</string>
     <string name="about_subtitle">Versie, voorwaarden, privacy en meer</string>

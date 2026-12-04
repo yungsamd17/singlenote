@@ -132,10 +132,6 @@
     <string name="setting_notification_title_first_line_desc">Использовать первую строку заметки как заголовок закреплённого уведомления</string>
     <string name="setting_hide_on_lockscreen">Скрыть заметку на экране блокировки</string>
     <string name="setting_hide_on_lockscreen_desc">Полностью скрыть закреплённое уведомление на экране блокировки</string>
-    <string name="setting_notification_edit_action">Поведение действия «Изменить»</string>
-    <string name="notification_edit_action_off">Выключено</string>
-    <string name="notification_edit_action_new_note">Новая заметка</string>
-    <string name="notification_edit_action_add_to_note">Добавить к заметке</string>
     <string name="change">Изменить</string>
     <string name="about_title">О приложении</string>
     <string name="about_subtitle">Версия, условия, конфиденциальность и др.</string>
