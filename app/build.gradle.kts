@@ -25,8 +25,8 @@ android {
         }
         minSdk = 29
         targetSdk = 36
-        versionCode = 23
-        versionName = "1.0.0"
+        versionCode = 26
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
@@ -116,6 +116,7 @@ dependencies {
     // Glance only pulls WorkManager in at runtime, but the widget recovery
     // needs its API to inspect and clear the stuck "appWidget-<id>" work.
     implementation(libs.androidx.work.runtime)
+    implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
 
@@ -155,6 +156,7 @@ kover {
                     "com.yungsamd17.singlenote.ui.NoteViewModel*",
                     "com.yungsamd17.singlenote.ui.ArchiveViewModel*",
                     "com.yungsamd17.singlenote.ui.SettingsViewModel*",
+                    "com.yungsamd17.singlenote.ui.BackupViewModel*",
                 )
             }
             excludes {
@@ -162,11 +164,13 @@ kover {
                     // Room generates this from the DAO: it is exercised
                     // through the DAO, not line by line. The trailing "*"
                     // also catches the inner classes ("NoteDao_Impl$1").
+                    "com.yungsamd17.singlenote.data.BackupRepository*",
                     "com.yungsamd17.singlenote.data.*_Impl*",
                     // Android components: they need a device, not a JVM test.
                     "com.yungsamd17.singlenote.notify.PinNotification*",
                     "com.yungsamd17.singlenote.notify.PinActionReceiver*",
                     "com.yungsamd17.singlenote.notify.PinBootReceiver*",
+                    "com.yungsamd17.singlenote.notify.NotificationReplyReceiver*",
                 )
                 androidGeneratedClasses()
             }

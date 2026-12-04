@@ -110,8 +110,29 @@ not listed here.
     Licensed under the MIT License. See https://icons.getbootstrap.com
     for the full license text.
 
+13. AndroidX WorkManager (androidx.work:work-runtime, work-runtime-ktx
+    2.7.1) — schedules automatic backups locally.
+
+    Copyright The Android Open Source Project.
+    Licensed under the Apache License, Version 2.0. You may obtain a copy
+    of the License at https://www.apache.org/licenses/LICENSE-2.0
+
+    Source: https://github.com/androidx/androidx/tree/androidx-main/work
+
 Google Sans Flex
 Source: https://github.com/google/fonts/tree/main/ofl/googlesansflex
 License: SIL Open Font License 1.1
 Bundled font: app/src/main/res/font/google_sans_flex.ttf
 Full license: app/src/main/assets/licenses/GoogleSansFlex-OFL.txt
+
+Inter
+Source: https://github.com/google/fonts/tree/main/ofl/inter
+License: SIL Open Font License 1.1
+Bundled font: app/src/main/res/font/inter.ttf
+Full license: app/src/main/assets/licenses/Inter-OFL.txt
+
+Roboto Slab
+Source: https://github.com/google/fonts/tree/main/apache/robotoslab
+License: Apache License 2.0
+Bundled font: app/src/main/res/font/roboto_slab.ttf
+Full license: app/src/main/assets/licenses/RobotoSlab-Apache-2.0.txt

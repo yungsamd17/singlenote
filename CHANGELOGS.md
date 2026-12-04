@@ -6,7 +6,88 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-Changes for the next release will be listed here.
+### Added
+
+- **Edit from the notification.** Settings → Notifications has an **Edit action behavior** chooser: New note (the default), Add to note or Off. The pinned notification gains an **Edit** button with an inline reply field: type the text there and it edits the note in the background, without bringing the app to the foreground. New note archives the current note first (an empty note is replaced instead of archived); Add to note appends on a new line. It works from a cold start, not only when the app is open.
+- **Hide note on lock screen.** A separate Notifications toggle hides the pinned notification completely while the lock screen is up, including its placeholder. It is off by default and independent of **Hide note until unlocked**.
+- **Release dates in the changelog.** The changelog sheet now shows when the installed version was published, under its version heading.
+- **Add widget from the app.** Settings → Appearance and the toolbar of the customize screen can open the system widget picker. Both ask for confirmation first; if a widget is already on the home screen, the dialog explains that the launcher must remove it first and clears its saved style so the next widget starts from the remembered look.
+- **Word selection with a double tap.** Double-tapping a word in the editor selects the whole word. The cursor follows the top and bottom edges of the text box smoothly while its handle is dragged, and handles disappear as soon as glide-delete starts removing text.
+
+### Changed
+
+- **Swiping the pinned notification away unpins the note.** The notification no longer respawns after dismissal; its description now says so. The pinned channel is silent by default, so re-posting it makes no sound.
+- **Share sheet choices.** Sharing text into Singlenote now opens a bottom sheet with **Replace my note**, **Add to the end** and **Cancel**, instead of silently creating a new note. Sharing text *from* Singlenote no longer offers our own **Save as note** target in the chooser.
+- **Widget size and taps.** New widgets start at 3×2 cells instead of 2×1. A single press anywhere on the widget now performs the chosen action on the first tap, without a highlight step on the note text.
+- **Archive timestamp placement.** "Edited/Archived X minutes ago" moved below the note and uses a font smaller than the smallest note text option.
+- **Shorter backup card descriptions.** Create backup and Restore from file now say what the dialogs do in one line. The dialogs themselves have their own, more detailed two-line descriptions. Scheduled backup now says that a folder must be chosen before it can be turned on.
+- **Widget customization screens match.** The system configuration screen — used when adding a widget or editing one from the home screen — now has the same **Customize widget** top bar and **Widget preview** section as the in-app screen, with no extra buttons. Both previews show a first-frame placeholder instead of a blank box while Glance renders the live one.
+- **Clearer widget labels.** The Appearance section is now just **Widget**, and the customization screen title matches its **Customize widget** row. The old Add widget card was removed from the body of that screen; the toolbar button replaces it.
+- **Reordered Notifications cards.** **Hide note on lock screen** now sits directly under **Show notifications**, ahead of **Hide note until unlocked**, so the two lock-screen switches are next to each other.
+
+### Fixed
+
+- **Typing at the character limit no longer steals the last character.** Inserting text in the middle of a full note is now rejected outright; only deletions and same-length replacements are allowed at the cap.
+- **Text selection and double-tap word selection work again.** The selection hand-off no longer races the text field's own tap handling, and Gboard's glide-delete hides the handles on the first deletion.
+- **A note edited from the notification now shows up in the app.** With **Add to note**, the reply was written to the note but the editor kept showing the old text when the app was sitting in the background; reopening it from recents brought back the stale version. The editor now follows the stored note, and keystrokes that were not saved yet are kept and carried along with the outside edit.
+- **The keyboard keeps its word suggestions while typing.** The editor no longer cancels Gboard's composing region while you type, so the suggestion strip stays useful instead of turning into a number row or a bare word strip. A note edited from the notification while the app is open no longer disturbs the keyboard either: the caret stays where you left it and a half-typed word survives.
+
+## [1.1.0] - 2026-11-27
+
+### Added
+
+- **Launcher shortcuts.** Long-press the app icon for **New note**, **Archive** and **Settings**. New note archives the note on screen (never deletes it) and puts the cursor in an empty editor, so the Undo bar still offers it back.
+- **Plain-text archive import.** The archive already exports a readable `.txt` backup; it can now be imported back. Text notes get the current time as their archive time; JSON still keeps the original timestamps.
+- **Duplicate imports are skipped.** Importing the same backup again no longer appends the notes twice: existing notes are matched by content and creation time (by content alone for text backups), and the snackbar tells you how many were added and how many were skipped.
+- **Full app backup and restore.** Settings → Backup & restore can save the active note, archive, app settings, widget styles and language to a versioned JSON file, and restore them with a Merge or Replace choice. Notes-only JSON/text export and import moved here from the archive menu, and the Privacy screen explains where backup files live.
+- **Save as note from the share sheet.** Select text or a link anywhere and share it to Singlenote; it becomes a new note, with the current note archived first just like New note from the tile or notification.
+- **Richer typography.** The app font now includes bundled Inter and Roboto Slab. Font type offers Default, Mono, Serif and **Use app font**, alongside three line spacings and a live **Note preview** card. Font changes refresh the widget right away, and the note font is used by the editor and archive too.
+- **Widget customization in Settings.** Appearance now links to an in-app customization screen with a live widget preview, the same style options, an add-to-home-screen card and a save FAB that appears only after a change.
+- **Diagnostics log clearing.** The hidden diagnostics dialog has a manual **Clear log** action and a tidier layout.
+
+### Fixed
+
+- **Archive launcher shortcut cold start.** Opening the archive no longer flashes "Nothing archived yet" while the notes load: a brief spinner takes its place until the first Room snapshot and the saved sort order are ready.
+
+### Changed
+
+- **Updates is grouped into two sections.** The launch check and manual check sit under **Update checks**; the Changelog row gets its own **Version history** section with an accent-colored heading.
+- **Import and export moved out of the archive.** The archive more menu now links to Backup & restore, where all note and settings files are managed.
+- **Settings and typography sections.** The settings hub is grouped into Personalization, Data & updates and About; Typography has App and Note sections around a live preview. The wordmark uses the system font so "Single" stays bold with every app font.
+- **Privacy copy updated.** File backups and share-sheet imports are described as optional actions, separate from app permissions.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.1.0) · [Changes since v1.0.2](https://github.com/yungsamd17/singlenote/compare/v1.0.2...v1.1.0)
+
+## [1.0.2] - 2026-11-25
+
+### Fixed
+
+- **The in-app privacy policy matches the app.** It now documents the foreground service and boot receiver that keep a pinned note accurate, and states that update checks can contact GitHub once at launch — on by default, switchable off in Settings → Updates — instead of only when release notes are opened. The correction ships in all 12 languages.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.0.2) · [Changes since v1.0.1](https://github.com/yungsamd17/singlenote/compare/v1.0.1...v1.0.2)
+
+## [1.0.1] - 2026-11-25
+
+A small stable update: better lock-screen privacy for the pinned note and
+optional new-version prompts. The note core is unchanged.
+
+### Added
+
+- **New-version prompts.** With "Check for updates on launch" on (the default), Singlenote makes one quiet GitHub request at launch and, when a newer release exists, offers a dialog with **Later** and **Download** plus a "Don't show this dialog again" checkbox. The download button opens the release page, never a bare APK.
+- **An Updates settings page.** Settings → Updates holds the launch-check toggle, a manual "Check for updates" action, and the release notes for the installed version. The changelog moved here from About, so About stays focused on app identity and legal links.
+
+### Changed
+
+- **"Hide note until unlocked" is now a lock-screen privacy switch.** The old "Show note on lock screen" row is inverted: with the new switch on, the pinned notification shows only "Unlock to read your note" while the device is locked, and your note appears after an explicit unlock. The default keeps the current behaviour — the note is visible on the lock screen until you turn the switch on.
+- **The pinned notification follows the lock screen reliably.** Screen-off and unlock events re-post it right away, a generic public version prevents the note text from flashing onto the lock screen before concealment, and a foreground service keeps the live receiver working on ROMs that drop broadcasts. Opening the notification always lands on the note with a clean back stack.
+- **"System" theme widgets follow day/night changes**, and widget text now picks light or dark ink by contrast against the effective background, so it stays readable over wallpapers and translucent cards.
+- **The Settings hub is regrouped** around five sections in one card — appearance, typography, language, notifications and the new Updates page — with About in its own card. Rapid taps no longer stack duplicate screens.
+
+### Fixed
+
+- A locked or screen-off device no longer briefly shows the pinned note's content on the lock screen, including on HyperOS.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.0.1) · [Changes since v1.0.0](https://github.com/yungsamd17/singlenote/compare/v1.0.0...v1.0.1)
 
 ## [1.0.0] - 2026-11-13
 

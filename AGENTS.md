@@ -49,6 +49,7 @@ app/src/main/java/com/yungsamd17/singlenote/
     GithubReleases.kt  # on-demand release-notes fetch + update check (no tracking)
     LinkedText.kt      # linkified text + minimal markdown renderer
     Texts.kt           # note text helpers
+  backup/              # AutoBackupManager/Scheduler/Worker: scheduled full backups to a SAF folder; Android-only, outside Kover scope
   widget/              # Glance home-screen widget + NoteChangedReceiver
   tile/                # quick-settings tile service
   notify/              # pinned-note notification
@@ -57,16 +58,17 @@ app/src/main/java/com/yungsamd17/singlenote/
 Key patterns:
 
 - `NoteStore` / `ArchiveStore` are interfaces; ViewModels depend on them, `NoteRepository` implements both. Any interface change must be applied to the repository AND to test fakes (see `NoteViewModelTest.FakeNoteStore`).
-- All user-visible text lives in `app/src/main/res/values/strings.xml` — never hardcode strings in composables. Keep every shipped translation (`values-*/strings.xml`) complete, with matching resource keys and formatting placeholders. Each language row shows the English name on the first line and the native name underneath (German / Deutsch), with a round region-code badge in front of it; the selected row swaps the code for a check mark on a light accent tint (`primary` at low alpha) with the check in the accent color, and carries no radio button. Every row carries both lines so the rows keep one height. The picker lists the device row first, then English, then the remaining languages alphabetically by their English name, with the Chinese variant last.
+- All user-visible text lives in `app/src/main/res/values/strings.xml` — never hardcode strings in composables. Keep every shipped translation (`values-*/strings.xml`) complete, with matching resource keys and formatting placeholders, enforced by `TranslationCompletenessTest` in `testDebugUnitTest`. **Any text change — adding, renaming, rewording, or changing a label/description — must update `values/` and all 12 `values-*/strings.xml` files in the same change. Never leave translations for a follow-up.** Each language row shows the English name on the first line and the native name underneath (German / Deutsch), with a round region-code badge in front of it; the selected row swaps the code for a check mark on a light accent tint (`primary` at low alpha) with the check in the accent color, and carries no radio button. Every row carries both lines so the rows keep one height. The picker lists the device row first, then English, then the remaining languages alphabetically by their English name, with the Chinese variant last.
+- Legal copy is part of every behavior change: when a change adds or alters an Android permission, foreground service/receiver, data flow or network access, dependency or bundled asset, or anything the privacy/terms/license text describes, update `docs/PRIVACY.md`, `docs/TERMS.md`, `THIRD_PARTY_LICENSES` (and bundled asset licenses), the matching `values/strings.xml` and every `values-*/strings.xml` entry, plus any README claims, in the same PR. Tick the legal checkbox in the PR template — CI cannot infer this from the diff.
 - `AppLanguage` manages Android per-app locales on Android 13+ and a SharedPreferences/context override on Android 10–12. The activity handles `locale|layoutDirection` changes in place; preserve the themed background and snapshot crossfade when modifying this flow. Our own stored choice is the source of truth for the picker: the platform keeps an explicit locale after the app asked to follow the device, and it dispatches no configuration change when that locale matches the device language — so the stored choice decides what the picker shows.
 - Links and light markdown live in those strings as `[label](url)` and render via `LinkedText` / `MarkdownText` (`util/LinkedText.kt`): accent-colored, shown without the `https://` prefix. Bare URLs, emails, `#1234` issue refs, `@mentions` and `**bold**` linkify/style automatically; `#` / `##` / `###` become headings.
 - Settings other than app language persist via `NotePreferences` (DataStore). Expose flows as `StateFlow` with `SharingStarted.WhileSubscribed(5000)` in ViewModels.
 - Note edits debounce-save (500ms) and flush on ON_STOP; repository broadcasts `ACTION_NOTE_UPDATED` so widget/tile/notification refresh.
 - Room schema export is on (`exportSchema = true`): every version bump writes `app/schemas/<database>/<version>.json` and that file is committed. Ship the migration and a test with it — `MigrationTest` rebuilds the legacy schemas and diffs them against a fresh database, `NoteDaoTest` runs the DAO against real SQLite (Robolectric). Keep the destructive-migration fallback absent.
-- Archive import/export lives in `util/ArchiveFile.kt` (`buildArchiveJson` / `parseArchiveJson`), not in the screen. Keep the `format`/`version` markers, reject foreign or newer files with a clear error, and cover every change with `ArchiveFileTest`.
+- Archive import/export lives in `util/ArchiveFile.kt` (`buildArchiveJson` / `buildArchiveText` / `parseArchive` / `filterDuplicateNotes`), not in the screen. Keep the `format`/`version` markers, reject foreign or newer files with a clear error, and cover every change with `ArchiveFileTest`. Plain-text import has no markers: it splits on `ARCHIVE_TEXT_SEPARATOR`, stamps imported notes with the current time, and must never turn malformed JSON into a single text note. Imports are deduplicated before writing — content + creation time for JSON, content only for text — and the UI reports added/skipped counts from `ArchiveViewModel.importArchived`.
 - The pinned-notification rules live in `notify/PinnedNotificationContent.kt` (`pinnedNotificationContent`), not in `PinNotification.refresh`. Keep the "nothing to show" cases (no note, blank note, notifications off, not pinned) and the title/visibility rules there, covered by tests.
-- Actions that arrive from outside the app (the widget, the quick-settings tile, the notification's "New note" action) go through `util/ActionSecurity.kt`: the activity behind them is exported, so the intent must carry the app's token or the action is ignored. The quick capture archives the note on screen — it never deletes it. A quick action that replaces a pinned note keeps the pin: the new note takes over the notification, so the pin is only dropped when the note itself is emptied, archived or deleted from inside the app.
-- The archive list stays composed while the search filters it (the empty message is a list item), so the notes fade back in when the search is cleared instead of popping onto the screen.
+- Actions that arrive from outside the app (the widget, the quick-settings tile, the notification's "New note" action, launcher shortcuts) go through `util/ActionSecurity.kt`: the activity behind them is exported, so the intent must carry the app's token or the action is ignored. Launcher shortcuts live in `util/AppShortcuts.kt` and are published at runtime rather than declared in `shortcuts.xml`, because the per-install token cannot be baked into a static resource; republish them on launch and after a language change so their labels follow the app locale. The quick capture archives the note on screen — it never deletes it. A quick action that replaces a pinned note keeps the pin: the new note takes over the notification, so the pin is only dropped when the note itself is emptied, archived or deleted from inside the app.
+- The archive list stays composed while the search filters it (the empty message is a list item), so the notes fade back in when the search is cleared instead of popping onto the screen. `ArchiveViewModel.loaded` gates that empty message: until Room's first snapshot and the stored sort order arrive, show a spinner instead, especially on a cold start through the Archive launcher shortcut.
 
 ## UI Conventions
 
@@ -79,7 +81,7 @@ Key patterns:
 - The archive is the one screen that opens from the left: the note slides right while the archive slides in, and closing it reverses the pair. Every other page keeps the NavHost's right-side transitions. Per-destination transitions live on the `composable(...)` blocks in `MainActivity.kt`; the exiting screen reads `targetState.destination.route` and the returning one reads `initialState.destination.route`.
 - Monochrome mode (`ColorScheme.toMonochrome()` in `ui/Theme.kt`) turns every color role into a shade of gray and overrides both the accent and the wallpaper colors; the error family keeps its hue so destructive actions and the character limit still read as warnings. The accent and dynamic-color rows stay disabled while it is on. Widgets only follow it when they follow the app accent.
 - Overflow menu: text `DropdownMenuItem`s with trailing icons (`onSurfaceVariant`), 28dp sheet shape, 56dp min row height, 220dp min menu width.
-- Dialogs always provide a Cancel/close `TextButton` in `confirmButton`.
+- Dialogs always provide a Cancel/close `TextButton` in `confirmButton`. Every dialog must be composed **inside** the app's `MaterialTheme(...)` (theme mode, accent, monochrome/AMOLED, app font) — never before it in `setContent`, or it falls back to the default Material colors/typography. `UpdateDialog` had this bug; keep it inside the `MaterialTheme` content of `MainActivity.setContent`. The same applies to dialogs in the widget configuration activity.
 
 ## Commit Messages
 
@@ -168,6 +170,12 @@ PR rules:
 2. Tag on `main`: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 3. The workflow builds APKs and creates the GitHub Release (`generate_release_notes: true`); curate the notes afterwards with `gh release edit vX.Y.Z` (keep the attached APKs).
 
+Refresh the showcase assets before tagging a minor or major bump (the middle
+number +1, e.g. `v1.0.0` → `v1.1.0`, or a new major version): drop the new
+screenshots into `docs/showcase/source/` and run `python3 docs/showcase/build.py`
+— see `docs/showcase/README.md`. Patch releases between them keep the current
+set, unless more than two of the screens shown there changed materially.
+
 ### Release notes format
 
 Replace the auto-generated PR list with grouped, user-facing bullets:
@@ -184,13 +192,21 @@ Replace the auto-generated PR list with grouped, user-facing bullets:
 
 Rules:
 
-- User-facing changes only. Skip internal refactors and CI chores unless
-  they affect installs (e.g. signing changes).
+- Only changes to the app itself — what a user gets in the installed APK:
+  features, fixes, UI and copy, translations, behavior, and device-facing
+  compatibility. Ignore repo-only work such as docs, tests, refactors, CI,
+  tooling, and build chores, even when GitHub's generated list includes those
+  PRs. The only exception is work that affects installs or running on a device
+  (e.g. signing, target SDK, minimum OS) even if no screen changes.
 - No PR numbers/links, no AI attribution — releases stay clean.
 - Never remove the attached APKs.
 
 ## Gotchas
 
+- `docs/TODO.md` is the single backlog for open work. Other docs link to it instead of restating pending items, so a new version never requires editing their mentions; move finished items into its closed section.
+
+- Showcase and store artwork lives in `docs/showcase/`. Read
+  `docs/showcase/AGENTS.md` before adding, replacing or reviewing an image.
 - Do not commit secrets, keystores, or local-only files (e.g. `.and-code/`).
 - `BuildConfig.VERSION_NAME` is used in the About screen (header + changelog matching) — keep `buildConfig = true`.
 - Release builds sign with `signingConfigs.release`, backed by the `RELEASE_KEYSTORE_*` repo secrets (key backup lives outside git); the debug keystore must never sign releases.

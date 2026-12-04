@@ -23,34 +23,28 @@ visible everywhere — home screen widget, pinned notification, and quick settin
 
 See the [changelog](CHANGELOGS.md) for release history and pending changes.
 
-- **One active note** — automatic saving as you type, flushed when you leave the app
-- **Home screen widget** — the current note at a glance; adjustable appearance, text size, and tap action
-- **Pinned notification** — keeps your note visible in the notification shade
-- **Quick settings tile** — open the editor for a new note, archiving the current note first
-- **Archive** — restore, delete, sort, and export notes, or import a Singlenote JSON archive
-- **Share & copy** — straight from the top bar, with confirmation
-- **Theming** — light / dark / system, accent palettes, dynamic colors and AMOLED
-- **Typography** — system or bundled Google Sans Flex app font, default / monospace / serif note styles, three text sizes
-- **Changelog & updates** — per-version release notes and update checks in About
-- **Privacy first** — offline-first; no accounts, no analytics, no tracking.
-  Notes and settings are stored unencrypted in the app's private storage.
-  Permissions: notifications (pinned note), and internet solely for release
-  notes and update checks, only when you open them
+- **Notes & archive** — one autosaved note, plus an archive to restore, delete and sort older ones
+- **Quick access** — widget (3×2 by default), pinned notification with an optional inline Edit reply (edits the note without opening the app), quick-settings tile and launcher shortcuts for a new note, the archive and settings
+- **Backup & restore** — full local backups and notes-only export/import, with optional scheduled copies to a folder you pick
+- **Share & copy** — copy or share from the top bar; shared text or links open a sheet to replace your note or add to its end
+- **Personalization** — themes, accents, dynamic colors, AMOLED/monochrome, app and note fonts, spacing and text sizes
+- **Widgets** — live preview and adjustable style, size, text and tap action when adding or long-pressing a widget
+- **Updates & languages** — release notes, update checks and 12 languages that follow the system; pick one in Settings → Language
+- **Privacy first** — offline, no accounts, analytics or tracking. Notes stay unencrypted on your device; backups stay where you save them. Notifications and a foreground service keep the pinned note accurate, and the only network use is update checks. No storage permission.
 
-## Languages
+## Screenshots
 
-Singlenote supports English, Slovenčina (Slovak), Deutsch, Español, Français,
-Italiano, Nederlands, Polski, Português (Brasil), Русский, Türkçe and 简体中文.
-Open **Settings → Language** to pick one. The app
-initially follows the system language, falling back to English for unsupported
-languages; choosing a language saves an app-specific preference. Language changes
-crossfade in place without restarting the screen.
+<p align="center">
+  <img src="docs/showcase/hero.png" alt="Singlenote: one note in the editor, on the home screen and on the lock screen" width="100%">
+</p>
 
-## Roadmap
+<p align="center">
+  <img src="docs/showcase/features.png" alt="Singlenote archive, appearance, language and privacy screens" width="100%">
+</p>
 
-`v1.0.0` is the current release — the first stable one. The remaining checklist for the next steps (full backup/restore, tablet and foldable layouts, archive swipe actions) lives in [`docs/V1.0.0-PLAN.md`](docs/V1.0.0-PLAN.md). Portrait is locked on phones for 1.0.0; Android 16 ignores the lock on screens 600 dp and wider, so tablet and foldable layouts are post-1.0.0. The archive JSON/text export is the only backup for 1.0.0, and uninstalling the app deletes the active note.
-
-The outside-scrutiny review backlog (privacy, correctness, accessibility, repo hygiene) lives in [`docs/TODO.md`](docs/TODO.md) — work through it anytime.
+<p align="center">
+  <img src="docs/showcase/notification.png" alt="The pinned note on the lock screen and in the notification shade" width="100%">
+</p>
 
 ## Download
 
@@ -60,6 +54,10 @@ Grab the latest APK from [Releases](https://github.com/yungsamd17/singlenote/rel
 |---|---|
 | **OS** | Android 10 (API 29) or newer |
 | **APK** | `singlenote-vX.Y.Z-release.apk` recommended — debug build also available |
+
+## Roadmap
+
+The current stable release is recorded in [`CHANGELOGS.md`](CHANGELOGS.md). All open work — outside-scrutiny follow-ups, device QA, tablet/foldable layouts and archive swipe actions — lives in one place: [`docs/TODO.md`](docs/TODO.md). Portrait stays locked on phones; Android 16 ignores the lock on screens 600 dp and wider, so large-screen layouts are tracked there. Full backup/restore, including scheduled copies to a folder you choose, is in Settings → Backup & restore.
 
 ## Build
 
@@ -89,20 +87,10 @@ installable APKs to [Releases](https://github.com/yungsamd17/singlenote/releases
 | Async | Kotlin Coroutines |
 | SDK / JVM | minSdk 29 · target/compile SDK 36 · JVM 17 |
 
-## Credits
-
-Inspired by [Mononote](https://www.digitalminimalist.com/apps/mononote), rebuilt from
-scratch for Android by [yungsamd17](https://github.com/yungsamd17).
-
-- Launcher glyph: [Bootstrap Icons](https://icons.getbootstrap.com) (`sticky-fill`, MIT),
-  composed with [s17 Labs Icon Maker](https://s17labs.github.io/tools/icon-maker)
-- Settings and action glyphs, including `license` and `format_paint`: [Material Symbols](https://fonts.google.com/icons)
-  by Google (Apache License 2.0)
-
 ## Settings and behavior
 
-Settings has separate Appearance, Typography, Language, Notifications, and About
-screens. Google Sans Flex is bundled for offline use under the SIL OFL 1.1.
+Settings is grouped into Personalization (Appearance, Typography, Language,
+Notifications), Data & updates (Backup & restore, Updates) and About. Google Sans Flex is bundled for offline use under the SIL OFL 1.1.
 Dynamic colors require Android 12 or later. Launcher icons can use the default,
 the selected preset accent, or a wallpaper-derived color on Android 12+. Changing
 the selected icon closes the app; reopen it from the launcher. Icon refresh timing
@@ -118,7 +106,18 @@ See [translation instructions](docs/TRANSLATE-APP.md) and the
 ## Documentation
 
 Find setup, contribution, translation, archive, release, and project guides in
-the [documentation index](docs/README.md).
+the [documentation index](docs/README.md). README imagery, the social preview,
+and the Play Store assets live in [`docs/showcase`](docs/showcase/README.md).
+
+## Credits
+
+Inspired by [Mononote](https://www.digitalminimalist.com/apps/mononote), rebuilt from
+scratch for Android by [yungsamd17](https://github.com/yungsamd17).
+
+- Launcher glyph: [Bootstrap Icons](https://icons.getbootstrap.com) (`sticky-fill`, MIT),
+  composed with [s17 Labs Icon Maker](https://s17labs.github.io/tools/icon-maker)
+- Settings and action glyphs, including `license` and `format_paint`: [Material Symbols](https://fonts.google.com/icons)
+  by Google (Apache License 2.0)
 
 ## License
 
