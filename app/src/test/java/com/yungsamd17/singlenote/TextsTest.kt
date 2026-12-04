@@ -1,9 +1,11 @@
 package com.yungsamd17.singlenote
 
+import com.yungsamd17.singlenote.util.acceptEditorInput
 import com.yungsamd17.singlenote.util.firstNonBlankLine
 import com.yungsamd17.singlenote.util.notificationBody
 import com.yungsamd17.singlenote.util.notificationTitle
 import com.yungsamd17.singlenote.util.truncate
+import com.yungsamd17.singlenote.util.wordRangeAt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -36,6 +38,45 @@ class TextsTest {
     @Test
     fun truncate_cutsLongText() {
         assertEquals("abc", truncate("abcdef", 3))
+    }
+
+    @Test
+    fun acceptEditorInput_rejectsAnInsertionAtTheLimit() {
+        val previous = "abcde"
+        // Typing in the middle must not consume the character at the end.
+        assertNull(acceptEditorInput(previous, "abXcde", 5))
+        assertEquals("abXcde", acceptEditorInput(previous, "abXcde", 6))
+    }
+
+    @Test
+    fun acceptEditorInput_keepsDeletionsAndReplacements() {
+        assertEquals("abde", acceptEditorInput("abcde", "abde", 5))
+        assertEquals("abXde", acceptEditorInput("abcde", "abXde", 5))
+    }
+
+    @Test
+    fun acceptEditorInput_truncatesOnlyPastesBelowTheLimit() {
+        assertEquals("abcd", acceptEditorInput("a", "abcdef", 4))
+        assertNull(acceptEditorInput("abcd", "abcdef", 4))
+    }
+
+    @Test
+    fun acceptEditorInput_allowsDeletingBackTowardTheLimit() {
+        assertEquals("abcd", acceptEditorInput("abcdef", "abcd", 4))
+    }
+
+    @Test
+    fun wordRangeAt_selectsTheWholeWordForDoubleTap() {
+        assertEquals(0..4, wordRangeAt("hello world", 2))
+        assertEquals(6..10, wordRangeAt("hello world", 8))
+        assertEquals(6..10, wordRangeAt("hello world", 11))
+    }
+
+    @Test
+    fun wordRangeAt_ignoresWhitespaceAndOutOfBoundsOffsets() {
+        assertTrue(wordRangeAt("hello world", 5).isEmpty())
+        assertTrue(wordRangeAt("", 0).isEmpty())
+        assertEquals(0..1, wordRangeAt("hi.", 2))
     }
 
     @Test

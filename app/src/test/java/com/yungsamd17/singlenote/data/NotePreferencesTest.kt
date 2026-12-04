@@ -1,6 +1,7 @@
 package com.yungsamd17.singlenote.data
 
 import androidx.test.core.app.ApplicationProvider
+import com.yungsamd17.singlenote.util.AUTO_BACKUP_WEEKLY
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -57,6 +58,16 @@ class NotePreferencesTest {
     }
 
     @Test
+    fun noteStylePreferencesRoundTrip() = runBlocking {
+        val prefs = preferences
+        prefs.setFontFamily(NotePreferences.FONT_APP)
+        prefs.setLineSpacing(NotePreferences.LINE_SPACING_COMFORTABLE)
+
+        assertEquals(NotePreferences.FONT_APP, prefs.fontFamily.first())
+        assertEquals(NotePreferences.LINE_SPACING_COMFORTABLE, prefs.lineSpacing.first())
+    }
+
+    @Test
     fun appFontAndIconRoundTrip() = runBlocking {
         val prefs = preferences
 
@@ -74,12 +85,28 @@ class NotePreferencesTest {
         prefs.setPinned(true)
         prefs.setNotificationsEnabled(false)
         prefs.setLockscreenVisible(false)
+        prefs.setHideOnLockscreen(true)
         prefs.setNotificationTitleFirstLine(true)
+        prefs.setNotificationEditAction(NotePreferences.EDIT_ACTION_ADD_TO_NOTE)
+        prefs.setUpdateChecksEnabled(false)
 
         assertEquals(true, prefs.pinned.first())
         assertEquals(false, prefs.notificationsEnabled.first())
         assertEquals(false, prefs.lockscreenVisible.first())
+        assertEquals(true, prefs.hideOnLockscreen.first())
         assertEquals(true, prefs.notificationTitleFirstLine.first())
+        assertEquals(NotePreferences.EDIT_ACTION_ADD_TO_NOTE, prefs.notificationEditAction.first())
+        assertEquals(false, prefs.updateChecksEnabled.first())
+    }
+
+    @Test
+    fun notificationPrivacyDefaultsToOffAndEditToNewNote() = runBlocking {
+        val prefs = preferences
+
+        assertEquals(false, prefs.hideOnLockscreen.first())
+        // The inline reply starts a new note by default: it archives the note
+        // on screen instead of overwriting it.
+        assertEquals(NotePreferences.EDIT_ACTION_NEW_NOTE, prefs.notificationEditAction.first())
     }
 
     @Test
@@ -91,6 +118,62 @@ class NotePreferencesTest {
 
         assertEquals("title", prefs.archiveSort.first())
         assertEquals("ascending", prefs.archiveOrder.first())
+    }
+
+    @Test
+    fun snapshotAndRestoreRoundTripEveryStoredPreference() = runBlocking {
+        val prefs = preferences
+        prefs.setThemeMode(NotePreferences.THEME_DARK)
+        prefs.setPinned(true)
+        prefs.setArchiveSort("title")
+
+        val snapshot = prefs.snapshot()
+        assertEquals(NotePreferences.THEME_DARK, snapshot["theme_mode"])
+        assertEquals(true, snapshot["pin_current_note"])
+        assertEquals("title", snapshot["archive_sort"])
+
+        prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT, "amoled" to true))
+
+        assertEquals(NotePreferences.THEME_LIGHT, prefs.themeMode.first())
+        assertEquals(true, prefs.amoled.first())
+        // Restore replaces the store: a preference absent from the backup
+        // goes back to its default instead of lingering on the device.
+        assertEquals(false, prefs.pinned.first())
+    }
+
+    @Test
+    fun automaticBackupSettingsSurviveARestore() = runBlocking {
+        val prefs = preferences
+        val folder = "content://com.example.provider/tree/root"
+
+        prefs.setAutoBackupFolder(folder)
+        prefs.setAutoBackupFrequency(AUTO_BACKUP_WEEKLY)
+        prefs.setAutoBackupEnabled(true)
+        prefs.setAutoBackupCustom(12, "hours")
+        prefs.setAutoBackupLastAt(1234L)
+
+        prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT))
+
+        assertEquals(folder, prefs.autoBackupFolder.first())
+        assertEquals(AUTO_BACKUP_WEEKLY, prefs.autoBackupFrequency.first())
+        assertEquals(true, prefs.autoBackupEnabled.first())
+        assertEquals(12, prefs.autoBackupCustomValue.first())
+        assertEquals("hours", prefs.autoBackupCustomUnit.first())
+        assertEquals(1234L, prefs.autoBackupLastAt.first())
+
+        prefs.setAutoBackupFolder(null)
+        assertEquals(null, prefs.autoBackupFolder.first())
+    }
+
+    @Test
+    fun legacyFrequencyEnablesScheduledBackups() = runBlocking {
+        val prefs = preferences
+        prefs.setAutoBackupFrequency(AUTO_BACKUP_WEEKLY)
+        assertEquals(true, prefs.autoBackupEnabled.first())
+
+        prefs.setAutoBackupEnabled(false)
+        assertEquals(false, prefs.autoBackupEnabled.first())
+        assertEquals(AUTO_BACKUP_WEEKLY, prefs.autoBackupFrequency.first())
     }
 
     @Test

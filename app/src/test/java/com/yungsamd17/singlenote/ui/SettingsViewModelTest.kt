@@ -35,9 +35,13 @@ class SettingsViewModelTest {
         override val pinned = MutableStateFlow(false)
         override val notificationsEnabled = MutableStateFlow(true)
         override val lockscreenVisible = MutableStateFlow(true)
+        override val hideOnLockscreen = MutableStateFlow(false)
         override val notificationTitleFirstLine = MutableStateFlow(false)
+        override val notificationEditAction = MutableStateFlow("off")
+        override val updateChecksEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(THEME_SYSTEM)
         override val fontFamily = MutableStateFlow(FONT_DEFAULT)
+        override val lineSpacing = MutableStateFlow("default")
         override val textSize = MutableStateFlow(SIZE_MEDIUM)
         override val dynamicColors = MutableStateFlow(false)
         override val amoled = MutableStateFlow(false)
@@ -53,9 +57,13 @@ class SettingsViewModelTest {
         override suspend fun setPinned(value: Boolean) { pinned.value = value }
         override suspend fun setNotificationsEnabled(value: Boolean) { notificationsEnabled.value = value }
         override suspend fun setLockscreenVisible(value: Boolean) { lockscreenVisible.value = value }
+        override suspend fun setHideOnLockscreen(value: Boolean) { hideOnLockscreen.value = value }
         override suspend fun setNotificationTitleFirstLine(value: Boolean) { notificationTitleFirstLine.value = value }
+        override suspend fun setNotificationEditAction(value: String) { notificationEditAction.value = value }
+        override suspend fun setUpdateChecksEnabled(value: Boolean) { updateChecksEnabled.value = value }
         override suspend fun setThemeMode(value: String) { themeMode.value = value }
         override suspend fun setFontFamily(value: String) { fontFamily.value = value }
+        override suspend fun setLineSpacing(value: String) { lineSpacing.value = value }
         override suspend fun setTextSize(value: String) { textSize.value = value }
         override suspend fun setDynamicColors(value: Boolean) { dynamicColors.value = value }
         override suspend fun setAmoled(value: Boolean) { amoled.value = value }
@@ -126,7 +134,10 @@ class SettingsViewModelTest {
         model.setAccentColor("teal")
         model.setNotificationsEnabled(false)
         model.setLockscreenVisible(false)
+        model.setHideOnLockscreen(true)
         model.setNotificationTitleFirstLine(true)
+        model.setNotificationEditAction("add_to_note")
+        model.setUpdateChecksEnabled(false)
         model.setDynamicColors(true)
         model.setAmoled(true)
         model.setMonochrome(true)
@@ -140,12 +151,26 @@ class SettingsViewModelTest {
         assertEquals("teal", store.accentColor.value)
         assertFalse(store.notificationsEnabled.value)
         assertFalse(store.lockscreenVisible.value)
+        assertTrue(store.hideOnLockscreen.value)
         assertTrue(store.notificationTitleFirstLine.value)
+        assertEquals("add_to_note", store.notificationEditAction.value)
+        assertFalse(store.updateChecksEnabled.value)
         assertTrue(store.dynamicColors.value)
         assertTrue(store.amoled.value)
         assertTrue(store.monochrome.value)
         assertEquals("mono", store.appFont.value)
         assertEquals("dynamic", store.appIcon.value)
+    }
+
+    @Test
+    fun noteStyleSettersReachTheStore() = runTest {
+        installMain()
+        val vm = SettingsViewModel(store)
+
+        vm.setLineSpacing("comfortable")
+        advanceUntilIdle()
+
+        assertEquals("comfortable", store.lineSpacing.value)
     }
 
     @Test
