@@ -202,7 +202,6 @@ fun SettingsScreen(
     val lockscreen by viewModel.lockscreenVisible.collectAsStateWithLifecycle()
     val hideOnLockscreen by viewModel.hideOnLockscreen.collectAsStateWithLifecycle()
     val titleFirstLine by viewModel.notificationTitleFirstLine.collectAsStateWithLifecycle()
-    val editAction by viewModel.notificationEditAction.collectAsStateWithLifecycle()
     val dynamic by viewModel.dynamicColors.collectAsStateWithLifecycle()
     val amoled by viewModel.amoled.collectAsStateWithLifecycle()
     val monochrome by viewModel.monochrome.collectAsStateWithLifecycle()
@@ -511,15 +510,6 @@ fun SettingsScreen(
                                 enabled = notifications,
                             )
                         },
-                        {
-                            ValueRow(
-                                Icons.Outlined.Edit,
-                                stringResource(R.string.setting_notification_edit_action),
-                                editActionLabel(editAction),
-                                { dialog = "editAction" },
-                                enabled = notifications,
-                            )
-                        },
                     )
                 )
             }
@@ -612,12 +602,6 @@ fun SettingsScreen(
                     "accent" to stringResource(R.string.settings_icon_accent),
                 ) + if (android.os.Build.VERSION.SDK_INT >= 31) listOf("dynamic" to stringResource(R.string.settings_icon_dynamic)) else emptyList()
             "lineSpacing" -> LINE_SPACINGS.map { it to lineSpacingLabel(it) }
-            "editAction" ->
-                listOf(
-                    NotePreferences.EDIT_ACTION_OFF to stringResource(R.string.notification_edit_action_off),
-                    NotePreferences.EDIT_ACTION_NEW_NOTE to stringResource(R.string.notification_edit_action_new_note),
-                    NotePreferences.EDIT_ACTION_ADD_TO_NOTE to stringResource(R.string.notification_edit_action_add_to_note),
-                )
             else -> emptyList()
         }
     if (options.isNotEmpty())
@@ -631,7 +615,6 @@ fun SettingsScreen(
                         "size" -> R.string.settings_text_size
                         "appFont" -> R.string.settings_app_font
                         "lineSpacing" -> R.string.settings_line_spacing
-                        "editAction" -> R.string.setting_notification_edit_action
                         else -> R.string.settings_app_icon
                     }
                 ),
@@ -667,7 +650,6 @@ fun SettingsScreen(
                     "size" -> size
                     "appFont" -> appFont
                     "lineSpacing" -> lineSpacing
-                    "editAction" -> editAction
                     else -> appIcon
                 },
             onSelect = { value ->
@@ -678,7 +660,6 @@ fun SettingsScreen(
                     "size" -> viewModel.setTextSize(value)
                     "appFont" -> viewModel.setAppFont(value)
                     "lineSpacing" -> viewModel.setLineSpacing(value)
-                    "editAction" -> viewModel.setNotificationEditAction(value)
                     "icon" -> viewModel.setAppIcon(value)
                 }
                 dialog = ""
@@ -948,13 +929,6 @@ private fun SelectionDialog(
     )
 }
 
-@Composable
-private fun editActionLabel(key: String): String =
-    when (key) {
-        NotePreferences.EDIT_ACTION_NEW_NOTE -> stringResource(R.string.notification_edit_action_new_note)
-        NotePreferences.EDIT_ACTION_ADD_TO_NOTE -> stringResource(R.string.notification_edit_action_add_to_note)
-        else -> stringResource(R.string.notification_edit_action_off)
-    }
 
 @Composable
 private fun themeLabel(key: String): String =

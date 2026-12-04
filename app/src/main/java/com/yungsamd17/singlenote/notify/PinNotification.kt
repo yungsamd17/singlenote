@@ -122,7 +122,6 @@ object PinNotification {
         val lockscreenVisible = prefs.lockscreenVisible.first()
         val hideOnLockscreen = prefs.hideOnLockscreen.first()
         val titleFirstLine = prefs.notificationTitleFirstLine.first()
-        val editActionKey = prefs.notificationEditAction.first()
         val note = AppDatabase.get(context).noteDao().getActive()
 
         if (!notificationsEnabled || !pinned || note == null || note.content.isBlank()) {
@@ -151,25 +150,17 @@ object PinNotification {
                 .putExtra(MainActivity.EXTRA_OPEN_FROM_NOTIFICATION, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        // Quick capture from the shade: opens the app, archives the note on
-        // screen (never deletes it) and puts the cursor in an empty editor.
-        // It is an explicit activity start, so it also works on restrictive
-        // ROMs where a background action button would go dead.
-        val quickCaptureAction = PendingIntent.getActivity(
-            context,
-            REQUEST_QUICK_CAPTURE,
-            Intent(context, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_QUICK_CAPTURE, true)
-                .putExtra(ActionSecurity.EXTRA_TOKEN, ActionSecurity.token(context)),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        // New note from the shade: same inline input as Edit, but starts a
+        // fresh note (the current note is archived, never deleted; a pinned
+        // note keeps its pin). No setting; always shown.
+        val quickCaptureAction =
+            NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_NEW_NOTE)
         // Inline reply: the text goes straight to a background receiver, which
         // edits the note without bringing the app to the foreground. New note
         // by default; gated by the same token as the other notification
         // actions, and dropped entirely when the user picks Off.
         val editAction =
-            if (editActionKey == NotePreferences.EDIT_ACTION_OFF) null
-            else NotificationReplyReceiver.replyIntent(context, editActionKey)
+            NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_ADD_TO_NOTE)
 
         // The title/body and lock-screen rules live in
         // PinnedNotificationContent.kt so they can be tested on the JVM. The
@@ -347,10 +338,19 @@ object PinNotification {
                 context.getString(R.string.notification_action_open),
                 openAction
             )
+            val newNoteInput =
+                RemoteInput.Builder(NotificationReplyReceiver.KEY_TEXT_REPLY)
+                    .setLabel(context.getString(R.string.notification_edit_reply_label))
+                    .build()
             builder.addAction(
-                R.drawable.ic_new_note,
-                context.getString(R.string.notification_action_new_note),
-                quickCaptureAction
+                NotificationCompat.Action.Builder(
+                    R.drawable.ic_new_note,
+                    context.getString(R.string.notification_action_new_note),
+                    quickCaptureAction
+                )
+                    .addRemoteInput(newNoteInput)
+                    .setAllowGeneratedReplies(true)
+                    .build()
             )
             if (editAction != null) {
                 val replyInput =
