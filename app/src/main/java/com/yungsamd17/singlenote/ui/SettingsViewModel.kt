@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.yungsamd17.singlenote.data.NoteStore
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.ACCENT_DEFAULT
+import com.yungsamd17.singlenote.data.NotePreferences.Companion.EDIT_ACTION_NEW_NOTE
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.FONT_DEFAULT
+import com.yungsamd17.singlenote.data.NotePreferences.Companion.LINE_SPACING_DEFAULT
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_MEDIUM
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEME_SYSTEM
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,6 +34,9 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
     val fontFamily: StateFlow<String> = store.fontFamily
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), FONT_DEFAULT)
 
+    val lineSpacing: StateFlow<String> = store.lineSpacing
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), LINE_SPACING_DEFAULT)
+
     val textSize: StateFlow<String> = store.textSize
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), SIZE_MEDIUM)
 
@@ -41,19 +46,47 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
     val notificationsEnabled: StateFlow<Boolean> = store.notificationsEnabled
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
-    // Initial matches the DataStore default (on): the toggle's own flow
-    // starts cold when the rows first compose, so a mismatched initial
-    // would flash the wrong state for a frame on fresh launch.
+    // Initial matches the DataStore default (on = visible on the lock screen,
+    // i.e. the inverted "Hide note until unlocked" toggle starts off): the
+    // toggle's own flow starts cold when the rows first compose, so a
+    // mismatched initial would flash the wrong state for a frame.
     val lockscreenVisible: StateFlow<Boolean> = store.lockscreenVisible
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    // Off by default: the pinned notification stays on the lock screen.
+    val hideOnLockscreen: StateFlow<Boolean> = store.hideOnLockscreen
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     // Off by default: the notification keeps its own title until the user
     // asks for the note's first line instead.
     val notificationTitleFirstLine: StateFlow<Boolean> = store.notificationTitleFirstLine
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    // New note by default, matching the DataStore default: the inline reply
+    // starts a new note and archives the one on screen, so a reply never
+    // overwrites it.
+    val notificationEditAction: StateFlow<String> = store.notificationEditAction
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EDIT_ACTION_NEW_NOTE)
+
     fun setNotificationTitleFirstLine(value: Boolean) {
         viewModelScope.launch { store.setNotificationTitleFirstLine(value) }
+    }
+
+    fun setHideOnLockscreen(value: Boolean) {
+        viewModelScope.launch { store.setHideOnLockscreen(value) }
+    }
+
+    fun setNotificationEditAction(value: String) {
+        viewModelScope.launch { store.setNotificationEditAction(value) }
+    }
+
+    // On by default, matching the DataStore default: a launch-time GitHub
+    // check offers a "new version" dialog until the user opts out.
+    val updateChecksEnabled: StateFlow<Boolean> = store.updateChecksEnabled
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
+
+    fun setUpdateChecksEnabled(value: Boolean) {
+        viewModelScope.launch { store.setUpdateChecksEnabled(value) }
     }
 
     val dynamicColors: StateFlow<Boolean> = store.dynamicColors
@@ -106,8 +139,12 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
             ) { _, _, _, _, _ -> Unit }.first()
             // Separate first: the typed combine overloads stop at five
             // flows, so the new pref is awaited on its own.
+            store.lineSpacing.first()
             store.lockscreenVisible.first()
+            store.hideOnLockscreen.first()
             store.notificationTitleFirstLine.first()
+            store.notificationEditAction.first()
+            store.updateChecksEnabled.first()
             store.dynamicColors.first()
             store.amoled.first()
             store.monochrome.first()
@@ -123,6 +160,10 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
 
     fun setFontFamily(value: String) {
         viewModelScope.launch { store.setFontFamily(value) }
+    }
+
+    fun setLineSpacing(value: String) {
+        viewModelScope.launch { store.setLineSpacing(value) }
     }
 
     fun setTextSize(value: String) {

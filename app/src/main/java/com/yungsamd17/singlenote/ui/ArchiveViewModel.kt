@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.yungsamd17.singlenote.data.ArchiveRestoreUndo
 import com.yungsamd17.singlenote.data.ArchiveStore
 import com.yungsamd17.singlenote.data.Note
+import com.yungsamd17.singlenote.util.filterDuplicateNotes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -27,10 +29,23 @@ sealed interface ArchiveEvent {
     data object Cleared : ArchiveEvent
 }
 
+/** Counts from the last import, including notes skipped as duplicates. */
+data class ImportResult(val added: Int, val skipped: Int)
+
 class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
 
     val notes: StateFlow<List<Note>> = archiveStore.archivedNotes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /**
+     * True once Room has produced its first snapshot. Until then the initial
+     * empty list in [notes] is not a real empty archive — most visibly on a
+     * cold start through the Archive launcher shortcut, where the screen is
+     * the first thing the user sees.
+     */
+    val loaded: StateFlow<Boolean> = archiveStore.archivedNotes
+        .map { true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
     private val _events = Channel<ArchiveEvent>(Channel.BUFFERED)
     val events = _events.receiveAsFlow()
@@ -54,9 +69,6 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
     fun setQuery(value: String) {
         _query.value = value
     }
-
-    // Retain the selected snapshot while the system save picker is open.
-    var pendingExport: String? = null
 
     var restoreConflict by mutableStateOf<Note?>(null)
         private set
@@ -100,7 +112,15 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
         viewModelScope.launch { archiveStore.deleteArchived(note.id) }
     }
 
-    suspend fun importArchived(notes: List<Note>) = archiveStore.importArchived(notes)
+    /**
+     * Skips notes already stored (and duplicates inside the file) before
+     * writing. Text backups have no timestamps, so they match on content only.
+     */
+    suspend fun importArchived(notes: List<Note>, matchContentOnly: Boolean = false): ImportResult {
+        val filtered = filterDuplicateNotes(notes, archiveStore.archivedNotes.first(), matchContentOnly)
+        archiveStore.importArchived(filtered.accepted)
+        return ImportResult(filtered.accepted.size, filtered.skipped)
+    }
 
     fun clearArchive() {
         viewModelScope.launch {

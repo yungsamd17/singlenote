@@ -26,11 +26,14 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,6 +56,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Archive
@@ -76,6 +80,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -86,6 +92,7 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -99,9 +106,13 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.focus.FocusRequester
@@ -113,7 +124,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -124,6 +137,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -132,6 +146,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
+import com.yungsamd17.singlenote.ShareNoteActivity
+import com.yungsamd17.singlenote.util.acceptEditorInput
+import com.yungsamd17.singlenote.util.wordRangeAt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -163,6 +180,8 @@ fun NoteScreen(
     onWidgetActionHandled: () -> Unit = {},
     quickCapture: Boolean = false,
     onQuickCaptureHandled: () -> Unit = {},
+    sharedText: String? = null,
+    onSharedTextHandled: () -> Unit = {},
     onOpenArchive: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
@@ -171,6 +190,8 @@ fun NoteScreen(
     val pinned by viewModel.pinned.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val fontFamilyKey by viewModel.fontFamily.collectAsStateWithLifecycle()
+    val appFontKey by viewModel.appFont.collectAsStateWithLifecycle()
+    val lineSpacingKey by viewModel.lineSpacing.collectAsStateWithLifecycle()
     val textSizeKey by viewModel.textSize.collectAsStateWithLifecycle()
     val ready by viewModel.ready.collectAsStateWithLifecycle()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -181,9 +202,8 @@ fun NoteScreen(
     var widgetCursorRequest by remember { mutableIntStateOf(0) }
     LaunchedEffect(widgetAction, quickCapture, ready) {
         val action = widgetAction
-        val capture = quickCapture
         if (!ready) return@LaunchedEffect
-        if (action == null && !capture) return@LaunchedEffect
+        if (action == null && !quickCapture) return@LaunchedEffect
         if (action == "archive") {
             // The widget and the quick-settings tile archive the note and
             // start a new one: a pinned note stays pinned, the new note
@@ -193,8 +213,8 @@ fun NoteScreen(
         // Quick capture from the notification shade: the note on screen is
         // archived, never deleted, and the editor starts empty with the
         // cursor in it.
-        if (capture) viewModel.quickCapture().join()
-        if (action == "edit" || action == "archive" || capture) {
+        if (quickCapture) viewModel.quickCapture().join()
+        if (action == "edit" || action == "archive" || quickCapture) {
             widgetCursorRequest++
             androidx.compose.runtime.withFrameNanos { }
             widgetFocusRequester.requestFocus()
@@ -202,6 +222,17 @@ fun NoteScreen(
         }
         onWidgetActionHandled()
         onQuickCaptureHandled()
+    }
+
+    // Shared text opens a sheet instead of changing the note behind the
+    // user's back. It works from a cold start too: MainActivity navigates
+    // here before the note screen is composed. The notification's Edit action
+    // is an inline reply handled in the background, so it never comes here.
+    var sharedSheetText by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(sharedText, ready) {
+        if (!ready || sharedText.isNullOrBlank()) return@LaunchedEffect
+        sharedSheetText = sharedText
+        onSharedTextHandled()
     }
 
     // Tapjacking defense: drop touches that land while another visible
@@ -324,16 +355,9 @@ fun NoteScreen(
     val fieldInteraction = remember { MutableInteractionSource() }
     val isEditing by fieldInteraction.collectIsFocusedAsState()
 
-    val noteFontFamily = when (fontFamilyKey) {
-        "mono" -> FontFamily.Monospace
-        "serif" -> FontFamily.Serif
-        else -> MaterialTheme.typography.bodyLarge.fontFamily ?: FontFamily.Default
-    }
-    val noteFontSize = when (textSizeKey) {
-        "small" -> 18.sp
-        "large" -> 28.sp
-        else -> 22.sp
-    }
+    val noteFontFamily =
+        noteFontFamilyFor(fontFamilyKey, appFontFamilyFor(appFontKey))
+    val noteFontSize = noteFontSizeFor(textSizeKey)
     // Button labels stay at the default size for "small" and grow with the setting.
     val buttonFontSize = when (textSizeKey) {
         "small" -> 14.sp
@@ -344,7 +368,7 @@ fun NoteScreen(
     // Once available screen space is exhausted, the field itself scrolls.
     val noteMaxLength = NoteViewModel.MAX_LENGTH_SMALL
     val noteMaxLines = NoteViewModel.maxLinesForTextSize(textSizeKey)
-    val noteLineHeight = noteFontSize * 1.45f
+    val noteLineHeight = noteLineHeightFor(textSizeKey, lineSpacingKey)
     val density = LocalDensity.current
     val noteCardHeight = with(density) {
         (noteLineHeight * noteMaxLines.toFloat()).toDp() + 42.dp
@@ -417,13 +441,31 @@ fun NoteScreen(
         derivedStateOf { imeInsets.getBottom(density) <= with(density) { 64.dp.toPx() } }
     }
     var keyboardWasOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(isKeyboardOpen, keyboardTargetOpen, keyboardHasInsets, isEditing) {
+    // A keyboard that closes because the app was backgrounded must NOT clear
+    // focus: clearing it restarts the IME and loses the composition, so
+    // Gboard drops word suggestions and falls back to a bare strip + number
+    // row. Only a keyboard closed while the app is resumed ends editing.
+    var appResumed by remember { mutableStateOf(true) }
+    DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> appResumed = false
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> appResumed = true
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(isKeyboardOpen, keyboardTargetOpen, keyboardHasInsets, isEditing, appResumed) {
         if (isKeyboardOpen || keyboardTargetOpen || keyboardHasInsets) {
             keyboardWasOpen = true
-        } else if (isEditing && keyboardWasOpen) {
+        } else if (isEditing && keyboardWasOpen && appResumed) {
             delay(LANDING_SETTLE_MS)
             finishEditing()
             keyboardWasOpen = false
+        } else if (isEditing && keyboardWasOpen) {
+            // App switched away; keep focus and composition intact.
         } else if (!isEditing) {
             keyboardWasOpen = false
         }
@@ -727,7 +769,9 @@ fun NoteScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .navigationBarsPadding()
+                    // Bottom inset comes from Scaffold's `innerPadding`; do
+                    // not add navigationBarsPadding again or the FABs get
+                    // pushed up twice as far on 3-button nav / gesture.
                     .imePadding()
             ) {
                 // Begin the visual swap during the final 64dp of dismissal.
@@ -882,8 +926,80 @@ fun NoteScreen(
             }
         )
     }
+
+    val shared = sharedSheetText
+    if (shared != null) {
+        SharedTextSheet(
+            text = shared,
+            onMakeNewNote = { viewModel.quickCapture(it) },
+            onAdd = {
+                if (!viewModel.appendActiveText(it, noteMaxLength)) notifyLimitReached()
+            },
+            onDismiss = { sharedSheetText = null },
+        )
+    }
 }
 
+/** Bottom sheet for text handed in by the system share sheet. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SharedTextSheet(
+    text: String,
+    onMakeNewNote: (String) -> Unit,
+    onAdd: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp)
+                .imePadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.share_sheet_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Text(
+                text = "“$text”",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 4,
+            )
+            Button(
+                onClick = {
+                    onMakeNewNote(text)
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                Text(stringResource(R.string.share_sheet_new_note))
+            }
+            OutlinedButton(
+                onClick = {
+                    onAdd(text)
+                    onDismiss()
+                },
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                Text(stringResource(R.string.share_sheet_add))
+            }
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun NoteEditorField(
     externalText: String,
@@ -906,12 +1022,24 @@ private fun NoteEditorField(
     // font holds more than a larger font allows, and must survive relaunch
     // and font-size changes unchanged. Within the absolute cap the field
     // scrolls, so pasted content stays reachable at any font scale.
-    var fieldValue by remember { mutableStateOf(TextFieldValue(externalText)) }
+    var fieldValue by androidx.compose.runtime.saveable.rememberSaveable(
+        stateSaver = TextFieldValue.Saver,
+    ) { mutableStateOf(TextFieldValue(externalText)) }
+    val currentValue by rememberUpdatedState(fieldValue)
     val scrollState = rememberScrollState()
     var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val currentLayout by rememberUpdatedState(textLayout)
     var viewportHeight by remember { mutableIntStateOf(0) }
     val focused by interactionSource.collectIsFocusedAsState()
+    // True while the keyboard is on screen: the editor only leaves the
+    // keyboard alone while the user is actually typing into it.
+    val imeVisible = WindowInsets.isImeVisible
+
     val contentPadding = with(LocalDensity.current) { 16.dp.roundToPx() }
+    // Handle to the Compose view so the double tap can drive the text
+    // field's own semantics (see selectEditorRange). The framework's
+    // legacy BasicTextField(TextFieldValue) has no touch double-tap.
+    val composeView = LocalView.current
     // The outer scroll container owns the viewport, so explicitly follow the caret
     // after text/selection changes and keyboard, font, or card-size changes.
     // Scroll position is deliberately not an effect key: manual scrolling stays put.
@@ -921,6 +1049,9 @@ private fun NoteEditorField(
         if (!focused || viewportHeight <= 0 || layout.layoutInput.text.text != fieldValue.text) {
             return@LaunchedEffect
         }
+        // Selection-range changes from a handle drag are NOT touched: moving
+        // the viewport to the (unchanged) other end would jump the view.
+        if (!fieldValue.selection.collapsed) return@LaunchedEffect
         val caret = layout.getCursorRect(fieldValue.selection.end.coerceIn(0, fieldValue.text.length))
         val target = caretScrollOffset(
             caretTop = kotlin.math.floor(caret.top).toInt() + contentPadding,
@@ -930,18 +1061,50 @@ private fun NoteEditorField(
             maxOffset = scrollState.maxValue,
             margin = contentPadding,
         )
+        // Keep the caret visible while typing or dragging its handle. Never
+        // animate here: an animation racing the pointer stream is what made
+        // long-press selection flicker and land on the wrong characters.
         if (target != scrollState.value) scrollState.scrollTo(target)
     }
 
-    // Sync external truth (database load, restore, archive clear) whole —
+// Sync external truth (database load, restore, archive clear) whole —
     // never capped. Deliberately keyed on externalText only so a font-size
     // change never resets the field or moves the cursor. Jumps back to the
     // top so restored content starts visible.
+    //
+    // The keyboard's own state survives the sync: while the user is typing,
+    // a note that only grew (the notification's inline reply appended to it)
+    // keeps the caret where they left it, and a word that is still being
+    // composed stays composed. Replacing the whole value would end the
+    // IME's composing region, and Gboard answers that by dropping the word
+    // suggestions and falling back to a bare strip (or its number row).
+    // A change that lands while the app sits in the background moves the
+    // caret to the end instead, so the newest text is what the user sees
+    // when they come back to it.
     LaunchedEffect(externalText) {
         if (externalText != fieldValue.text) {
-            val fresh = TextFieldValue(text = externalText, selection = TextRange(externalText.length))
-            fieldValue = fresh
-            scrollState.scrollTo(0)
+            val value = fieldValue
+            val typing = focused && imeVisible
+            val grew = externalText.startsWith(value.text)
+            val caret = if (typing && grew) {
+                value.selection.end.coerceIn(0, externalText.length)
+            } else {
+                externalText.length
+            }
+            val composition = if (typing && grew) {
+                value.composition?.takeIf { range ->
+                    range.start >= 0 && range.end <= externalText.length &&
+                        externalText.regionMatches(
+                            range.start, value.text, range.start, range.end - range.start,
+                        )
+                }
+            } else null
+            fieldValue = TextFieldValue(
+                text = externalText,
+                selection = TextRange(caret),
+                composition = composition,
+            )
+            if (!grew) scrollState.scrollTo(0)
         }
     }
 
@@ -960,9 +1123,14 @@ private fun NoteEditorField(
         value = fieldValue,
         onValueChange = { incoming ->
             val old = fieldValue
+            // Gboard's glide-delete sends a run of edits. The framework hides
+            // every drag handle itself on any text change; collapsing the
+            // incoming selection here would put a stale cursor back at the
+            // start of the deleted range, so leave the IME's selection alone.
             val cursor = old.selection.start
             val insertedNewline = old.selection.collapsed && old.composition == null &&
-                incoming.composition == null && incoming.text.length == old.text.length + 1 &&
+                incoming.composition == null &&
+                incoming.text.length == old.text.length + 1 &&
                 incoming.text == old.text.substring(0, cursor) + "\n" + old.text.substring(cursor)
             val lineStart = old.text.lastIndexOf('\n', (cursor - 1).coerceAtLeast(-1)) + 1
             val line = old.text.substring(lineStart, cursor)
@@ -973,44 +1141,55 @@ private fun NoteEditorField(
                     selection = TextRange(cursor + 1 + prefix.length)
                 )
             } else incoming
-            // Absolute backstop only: within budget everything is accepted
-            // whole — including long pastes — and the scrollable field
-            // keeps it reachable. Only input past the cap is cut, always
-            // with a hint, never silently.
-            if (new.text.length > maxLength) {
-                // Net deletions toward the budget are always accepted as-is,
-                // even while still over it: stored content is adopted whole,
-                // and editing back toward the cap must delete one character
-                // at a time — never truncate to the cap.
-                if (new.text.length < fieldValue.text.length) {
-                    fieldValue = new
-                    onTextChange(new.text)
-                    return@BasicTextField
-                }
-                val truncated = new.text.take(maxLength)
-                if (truncated == fieldValue.text) {
-                    // Pure overtype at the cap: keep the previous value
-                    // instance untouched — no flash, no cursor jump — and
-                    // hint that the limit is reached.
-                    onLimitReached()
-                    return@BasicTextField
-                }
-                // A longer overage (e.g. a paste): keep the fitting prefix.
-                fieldValue = TextFieldValue(text = truncated, selection = TextRange(truncated.length))
-                onTextChange(truncated)
+            // A full note accepts deletions and same-length replacements,
+            // but an insertion is swallowed whole. Truncating it would drop
+            // the character at the end of the note and replace it with the
+            // one typed in the middle (see acceptEditorInput).
+            val accepted = acceptEditorInput(fieldValue.text, new.text, maxLength)
+            if (accepted == null) {
+                // The insertion is swallowed whole, but the keyboard still
+                // holds it as composing text. The old value is re-asserted
+                // as it is - composition included - so the keyboard pulls the
+                // rejected character back out of its buffer without the word
+                // being ended. Clearing the composition here would end the
+                // word, and Gboard answers that by dropping the word
+                // suggestions and falling back to a bare strip.
+                fieldValue = old
+                onLimitReached()
+                return@BasicTextField
+            }
+            if (accepted != new.text) {
+                // A paste from below the limit: keep only the fitting prefix.
+                fieldValue = fieldValue.copy(text = accepted, selection = TextRange(accepted.length))
+                onTextChange(accepted)
                 onLimitReached()
                 return@BasicTextField
             }
             if (new.text.length == maxLength && fieldValue.text.length < maxLength) onLimitReached()
+            val textChanged = new.text != old.text
             fieldValue = new
-            onTextChange(new.text)
+            // A selection-only change (double tap, handle drag, the
+            // keyboard's own cursor moves) must not schedule a save.
+            if (textChanged) onTextChange(new.text)
         },
         onTextLayout = { textLayout = it },
         interactionSource = interactionSource,
+        // A plain autocorrecting text field, stated explicitly: the word
+        // suggestions in the keyboard's strip depend on the IME keeping its
+        // composing region, and this is the contract the editor wants. The
+        // other options stay at their defaults so the keyboard's layout is
+        // exactly what it was before.
+        keyboardOptions = KeyboardOptions(
+            autoCorrectEnabled = true,
+            keyboardType = KeyboardType.Text,
+        ),
         modifier = modifier
             .onSizeChanged { viewportHeight = it.height }
             .verticalScroll(scrollState)
-            .semantics { contentDescription = editorHint },
+            .semantics { contentDescription = editorHint }
+            // Keep the cursor/selection handles on top; they render in
+            // popups, so field clipping cannot flicker them.
+            .zIndex(1f),
         textStyle = TextStyle(
             fontFamily = fontFamily,
             fontSize = fontSize,
@@ -1040,10 +1219,147 @@ private fun NoteEditorField(
                         modifier = Modifier.clearAndSetSemantics {},
                     )
                 }
-                innerTextField()
+                // The wrapper sits exactly where the text is laid out, so
+                // tap coordinates match TextLayoutResult.getOffsetForPosition.
+                Box(
+                    modifier = Modifier.pointerInput(Unit) {
+                        // Double-tap word selection.
+                        //
+                        // Compose 1.7.6's legacy BasicTextField(TextFieldValue)
+                        // has no touch double-tap, and an app-side
+                        // `value.copy(selection = ...)` leaves the framework in
+                        // its cursor state, which draws a stray teardrop at
+                        // selection.start instead of native selection handles.
+                        // The framework's public `SemanticsActions.SetSelection`
+                        // action (the one accessibility services use) calls
+                        // `manager.enterSelectionMode()` + `state.onValueChange`,
+                        // so the framework itself shows both selection handles
+                        // and the Copy/Paste toolbar.
+                        //
+                        // This observer never consumes pointer events, runs in
+                        // `PointerEventPass.Final` (after the framework's own
+                        // tap in Main), and only counts genuine taps: down +
+                        // up, movement under `touchSlop`, shorter than
+                        // `longPressTimeoutMillis`. Long-press word selection,
+                        // selection-handle drags, scrolls and every IME gesture
+                        // are left untouched.
+                        var lastTapAt = 0L
+                        var lastTapRange: IntRange? = null
+                        awaitEachGesture {
+                            val down = awaitFirstDown(
+                                requireUnconsumed = false,
+                                pass = PointerEventPass.Final,
+                            )
+                            val downPosition = down.position
+                            val downTime = down.uptimeMillis
+                            val pointerId = down.id
+                            val slop = viewConfiguration.touchSlop
+                            var dragged = 0f
+                            var upTime = downTime
+                            var released = false
+                            while (!released) {
+                                val event = awaitPointerEvent(PointerEventPass.Final)
+                                val change = event.changes.firstOrNull { it.id == pointerId }
+                                if (change == null) break
+                                val moved = (change.position - downPosition).getDistance()
+                                if (moved > dragged) dragged = moved
+                                if (change.changedToUpIgnoreConsumed()) {
+                                    upTime = change.uptimeMillis
+                                    released = true
+                                } else if (event.changes.none { it.pressed }) {
+                                    released = true
+                                }
+                            }
+                            val isTap = released && dragged <= slop &&
+                                (upTime - downTime) < viewConfiguration.longPressTimeoutMillis
+                            if (isTap) {
+                                val range = wordRangeAtTap(downPosition, currentLayout, currentValue.text)
+                                if (range != null) {
+                                    val isDoubleTap = lastTapRange == range &&
+                                        (upTime - lastTapAt) <= viewConfiguration.doubleTapTimeoutMillis
+                                    if (isDoubleTap) {
+                                        lastTapAt = 0L
+                                        lastTapRange = null
+                                        // Ask the framework to select the word.
+                                        // If its semantics action is not
+                                        // reachable, at least highlight it.
+                                        if (!selectEditorRange(composeView, range.first, range.last + 1)) {
+                                            val current = currentValue
+                                            fieldValue = current.copy(
+                                                selection = TextRange(range.first, range.last + 1)
+                                            )
+                                        }
+                                    } else {
+                                        lastTapAt = upTime
+                                        lastTapRange = range
+                                    }
+                                }
+                            }
+                        }
+                    }
+                ) {
+                    innerTextField()
+                }
             }
         }
     )
+}
+
+/** Word under [position] in the laid-out text, or null when nothing is there. */
+private fun wordRangeAtTap(
+    position: Offset,
+    layout: TextLayoutResult?,
+    text: String,
+): IntRange? {
+    if (layout == null || text.isEmpty()) return null
+    val offset = layout.getOffsetForPosition(position).coerceIn(0, text.length)
+    val range = wordRangeAt(text, offset)
+    return if (range.isEmpty()) null else range
+}
+
+/**
+ * Selects `[start, end)` through the text field's own `SemanticsActions.SetSelection`
+ * action - the same entry point accessibility services use.
+ *
+ * On Compose 1.7.6's legacy `BasicTextField(TextFieldValue)`, an app-side
+ * `value.copy(selection = ...)` leaves the framework in its cursor state, so
+ * a stray teardrop is drawn at `selection.start` and no selection handles or
+ * toolbar appear. `SetSelection` runs `manager.enterSelectionMode()` and
+ * `state.onValueChange(...)`, so the framework draws both selection handles
+ * and the floating toolbar. `relativeToOriginalText = false` is required:
+ * `true` would make the framework *exit* selection mode.
+ *
+ * Returns false when the action is not reachable, so the caller can fall back.
+ */
+@android.annotation.SuppressLint("VisibleForTests")
+private fun selectEditorRange(
+    view: android.view.View?,
+    start: Int,
+    end: Int,
+): Boolean {
+    if (view == null || start < 0 || end <= start) return false
+    // The Compose root view exposes its semantics tree; AndroidComposeView
+    // itself is internal, `ViewRootForTest` is the public entry point.
+    val semanticsOwner =
+        (view as? androidx.compose.ui.platform.ViewRootForTest)?.semanticsOwner ?: return false
+    // The merged tree is preferred; the unmerged tree is a fallback in case
+    // a merging ancestor hid the action from the merged traversal.
+    val node = semanticsOwner.rootSemanticsNode.findSetSelectionNode()
+        ?: semanticsOwner.unmergedRootSemanticsNode.findSetSelectionNode()
+        ?: return false
+    val action = node.config
+        .getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.SetSelection) { null }
+        ?.action ?: return false
+    return action.invoke(start, end, false)
+}
+
+/** The first node in the semantics tree exposing `SetSelection`. */
+private fun androidx.compose.ui.semantics.SemanticsNode.findSetSelectionNode(): androidx.compose.ui.semantics.SemanticsNode? {
+    if (config.contains(androidx.compose.ui.semantics.SemanticsActions.SetSelection)) return this
+    for (child in children) {
+        child.findSetSelectionNode()?.let { return it }
+    }
+    return null
 }
 
 @Composable
@@ -1121,7 +1437,17 @@ private fun shareNote(context: Context, text: String) {
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    context.startActivity(Intent.createChooser(sendIntent, null))
+    // Sharing from Singlenote must not offer our own "Save as note" target:
+    // the note is already here. EXTRA_EXCLUDE_COMPONENTS is honoured from
+    // Android 11 on (below that the chooser simply ignores it).
+    context.startActivity(
+        Intent.createChooser(sendIntent, null).apply {
+            putExtra(
+                Intent.EXTRA_EXCLUDE_COMPONENTS,
+                arrayOf(android.content.ComponentName(context, ShareNoteActivity::class.java))
+            )
+        }
+    )
 }
 
 /**

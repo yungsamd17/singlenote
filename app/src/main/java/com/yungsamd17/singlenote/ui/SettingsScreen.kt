@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,15 +24,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.DashboardCustomize
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FontDownload
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Title
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -41,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -54,7 +62,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.onSizeChanged
@@ -71,9 +81,11 @@ import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.ACCENTS
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.FONTS
+import com.yungsamd17.singlenote.data.NotePreferences.Companion.LINE_SPACINGS
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZES
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEMES
 import com.yungsamd17.singlenote.util.AppLanguage
+import com.yungsamd17.singlenote.widget.rememberAddWidgetRequest
 
 /** Shared rounded settings cards: callers provide row content, never nested cards. */
 @Composable
@@ -117,10 +129,19 @@ fun SettingsSectionHeader(text: String) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable () -> Unit) {
+fun SettingsPage(
+    title: String,
+    onBack: () -> Unit,
+    snackbarHost: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {},
+    content: @Composable () -> Unit,
+) {
     val scroll = rememberSettingsScrollState()
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
+        snackbarHost = snackbarHost,
+        floatingActionButton = floatingActionButton,
         topBar = {
             // Centered like the note and archive toolbars: the title sits in
             // the middle, and the bar stays put. It never collapses on
@@ -138,6 +159,7 @@ fun SettingsPage(title: String, onBack: () -> Unit, content: @Composable () -> U
                         )
                     }
                 },
+                actions = actions,
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
                     navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
@@ -174,16 +196,21 @@ fun SettingsScreen(
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
     val accent by viewModel.accentColor.collectAsStateWithLifecycle()
     val font by viewModel.fontFamily.collectAsStateWithLifecycle()
+    val lineSpacing by viewModel.lineSpacing.collectAsStateWithLifecycle()
     val size by viewModel.textSize.collectAsStateWithLifecycle()
     val notifications by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val lockscreen by viewModel.lockscreenVisible.collectAsStateWithLifecycle()
+    val hideOnLockscreen by viewModel.hideOnLockscreen.collectAsStateWithLifecycle()
     val titleFirstLine by viewModel.notificationTitleFirstLine.collectAsStateWithLifecycle()
+    val editAction by viewModel.notificationEditAction.collectAsStateWithLifecycle()
     val dynamic by viewModel.dynamicColors.collectAsStateWithLifecycle()
     val amoled by viewModel.amoled.collectAsStateWithLifecycle()
     val monochrome by viewModel.monochrome.collectAsStateWithLifecycle()
     val appFont by viewModel.appFont.collectAsStateWithLifecycle()
     val appIcon by viewModel.appIcon.collectAsStateWithLifecycle()
     val ready by viewModel.ready.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val addWidget = rememberAddWidgetRequest(snackbarHostState)
     var dialog by remember { mutableStateOf("") }
     if (!ready) return
     val title =
@@ -194,9 +221,16 @@ fun SettingsScreen(
             "notifications" -> R.string.settings_section_notifications
             else -> R.string.settings_title
         }
-    SettingsPage(stringResource(title), onBack) {
+    SettingsPage(
+        stringResource(title),
+        onBack,
+        snackbarHost = {
+            SwipeableSnackbarHost(snackbarHostState, modifier = AppSnackbarHostModifier)
+        },
+    ) {
         when (screen) {
             "settings" -> {
+                SettingsSectionHeader(stringResource(R.string.settings_section_personalization))
                 SettingsGroup(
                     listOf(
                         {
@@ -223,20 +257,38 @@ fun SettingsScreen(
                                 { onOpenScreen("language") },
                             )
                         },
+                        {
+                            ValueRow(
+                                Icons.Outlined.Notifications,
+                                stringResource(R.string.settings_section_notifications),
+                                stringResource(R.string.settings_notifications_summary),
+                                { onOpenScreen("notifications") },
+                            )
+                        },
                     )
                 )
-                androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
+                SettingsSectionHeader(stringResource(R.string.settings_section_data_updates))
                 SettingsGroup(
-                    listOf({
-                        ValueRow(
-                            Icons.Outlined.Notifications,
-                            stringResource(R.string.settings_section_notifications),
-                            stringResource(R.string.settings_notifications_summary),
-                            { onOpenScreen("notifications") },
-                        )
-                    })
+                    listOf(
+                        {
+                            ValueRow(
+                                painterResource(R.drawable.ic_symbol_upload),
+                                stringResource(R.string.settings_backup),
+                                stringResource(R.string.settings_backup_summary),
+                                { onOpenScreen("backup") },
+                            )
+                        },
+                        {
+                            ValueRow(
+                                Icons.Outlined.Refresh,
+                                stringResource(R.string.settings_section_updates),
+                                stringResource(R.string.settings_updates_summary),
+                                { onOpenScreen("updates") },
+                            )
+                        },
+                    )
                 )
-                androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
+                SettingsSectionHeader(stringResource(R.string.settings_section_about))
                 SettingsGroup(
                     listOf({
                         ValueRow(
@@ -317,22 +369,50 @@ fun SettingsScreen(
                         )
                     })
                 )
-            }
-            "typography" -> {
-                SettingsSectionHeader(stringResource(R.string.settings_font_category))
+                SettingsSectionHeader(stringResource(R.string.settings_widget))
                 SettingsGroup(
                     listOf(
                         {
                             ValueRow(
-                                Icons.Outlined.FontDownload,
-                                stringResource(R.string.settings_app_font),
-                                stringResource(
-                                    if (appFont == "flex") R.string.font_google_flex
-                                    else R.string.font_system
-                                ),
-                                { dialog = "appFont" },
+                                Icons.Outlined.Widgets,
+                                stringResource(R.string.widget_customize),
+                                stringResource(R.string.widget_customize_desc),
+                                { onOpenScreen("widget") },
                             )
                         },
+                        {
+                            ValueRow(
+                                Icons.Outlined.DashboardCustomize,
+                                stringResource(R.string.widget_add_home),
+                                stringResource(R.string.widget_add_home_desc),
+                                addWidget,
+                            )
+                        },
+                    )
+                )
+            }
+            "typography" -> {
+                SettingsSectionHeader(stringResource(R.string.settings_section_app))
+                SettingsGroup(
+                    listOf({
+                        ValueRow(
+                            Icons.Outlined.FontDownload,
+                            stringResource(R.string.settings_app_font),
+                            stringResource(
+                                when (appFont) {
+                                    NotePreferences.APP_FONT_FLEX -> R.string.font_google_flex
+                                    NotePreferences.APP_FONT_INTER -> R.string.font_inter
+                                    NotePreferences.APP_FONT_SLAB -> R.string.font_slab
+                                    else -> R.string.font_system
+                                }
+                            ),
+                            { dialog = "appFont" },
+                        )
+                    })
+                )
+                SettingsSectionHeader(stringResource(R.string.settings_font_category))
+                SettingsGroup(
+                    listOf(
                         {
                             ValueRow(
                                 painterResource(R.drawable.ic_symbol_serif),
@@ -341,16 +421,43 @@ fun SettingsScreen(
                                 { dialog = "font" },
                             )
                         },
+                        {
+                            ValueRow(
+                                Icons.Outlined.FormatSize,
+                                stringResource(R.string.settings_text_size),
+                                sizeLabel(size),
+                                { dialog = "size" },
+                            )
+                        },
+                        {
+                            ValueRow(
+                                Icons.Outlined.FormatSize,
+                                stringResource(R.string.settings_line_spacing),
+                                lineSpacingLabel(lineSpacing),
+                                { dialog = "lineSpacing" },
+                            )
+                        },
                     )
                 )
-                SettingsSectionHeader(stringResource(R.string.settings_size_category))
+                // Its own section and its own card, under Note. Fixed height
+                // + clip so changing text size or spacing updates the preview
+                // in place without moving any buttons or cards.
+                SettingsSectionHeader(stringResource(R.string.settings_note_preview))
                 SettingsGroup(
                     listOf({
-                        ValueRow(
-                            Icons.Outlined.FormatSize,
-                            stringResource(R.string.settings_text_size),
-                            sizeLabel(size),
-                            { dialog = "size" },
+                        Text(
+                            text = stringResource(R.string.typography_preview),
+                            style =
+                                TextStyle(
+                                    fontFamily = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
+                                    fontSize = noteFontSizeFor(size),
+                                    lineHeight = noteLineHeightFor(size, lineSpacing),
+                                ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .height(140.dp)
+                                .clip(RoundedCornerShape(12.dp)),
                         )
                     })
                 )
@@ -369,12 +476,28 @@ fun SettingsScreen(
                             )
                         },
                         {
+                            // Second card: hiding the whole notification from
+                            // the lock screen is the stronger privacy switch,
+                            // so it sits right under the notifications toggle.
+                            ToggleRow(
+                                Icons.Outlined.Lock,
+                                stringResource(R.string.setting_hide_on_lockscreen),
+                                stringResource(R.string.setting_hide_on_lockscreen_desc),
+                                hideOnLockscreen,
+                                viewModel::setHideOnLockscreen,
+                                enabled = notifications,
+                            )
+                        },
+                        {
+                            // The stored pref is "show on lock screen"; the row
+                            // is presented as "hide until unlocked", so the
+                            // checked state and setter are inverted.
                             ToggleRow(
                                 painterResource(R.drawable.ic_symbol_notifications_unread),
                                 stringResource(R.string.setting_lockscreen_visible),
                                 stringResource(R.string.setting_lockscreen_visible_desc),
-                                lockscreen,
-                                viewModel::setLockscreenVisible,
+                                !lockscreen,
+                                { value -> viewModel.setLockscreenVisible(!value) },
                                 enabled = notifications,
                             )
                         },
@@ -385,6 +508,15 @@ fun SettingsScreen(
                                 stringResource(R.string.setting_notification_title_first_line_desc),
                                 titleFirstLine,
                                 viewModel::setNotificationTitleFirstLine,
+                                enabled = notifications,
+                            )
+                        },
+                        {
+                            ValueRow(
+                                Icons.Outlined.Edit,
+                                stringResource(R.string.setting_notification_edit_action),
+                                editActionLabel(editAction),
+                                { dialog = "editAction" },
                                 enabled = notifications,
                             )
                         },
@@ -463,15 +595,29 @@ fun SettingsScreen(
             "font" -> FONTS.map { it to fontLabel(it) }
             "size" -> SIZES.map { it to sizeLabel(it) }
             "appFont" ->
-                listOf(
-                    "system" to stringResource(R.string.font_system),
-                    "flex" to stringResource(R.string.font_google_flex),
-                )
+                NotePreferences.APP_FONTS.map { key ->
+                    key to
+                        stringResource(
+                            when (key) {
+                                NotePreferences.APP_FONT_FLEX -> R.string.font_google_flex
+                                NotePreferences.APP_FONT_INTER -> R.string.font_inter
+                                NotePreferences.APP_FONT_SLAB -> R.string.font_slab
+                                else -> R.string.font_system
+                            }
+                        )
+                }
             "icon" ->
                 listOf(
                     "default" to stringResource(R.string.accent_default),
                     "accent" to stringResource(R.string.settings_icon_accent),
                 ) + if (android.os.Build.VERSION.SDK_INT >= 31) listOf("dynamic" to stringResource(R.string.settings_icon_dynamic)) else emptyList()
+            "lineSpacing" -> LINE_SPACINGS.map { it to lineSpacingLabel(it) }
+            "editAction" ->
+                listOf(
+                    NotePreferences.EDIT_ACTION_OFF to stringResource(R.string.notification_edit_action_off),
+                    NotePreferences.EDIT_ACTION_NEW_NOTE to stringResource(R.string.notification_edit_action_new_note),
+                    NotePreferences.EDIT_ACTION_ADD_TO_NOTE to stringResource(R.string.notification_edit_action_add_to_note),
+                )
             else -> emptyList()
         }
     if (options.isNotEmpty())
@@ -484,6 +630,8 @@ fun SettingsScreen(
                         "font" -> R.string.settings_font
                         "size" -> R.string.settings_text_size
                         "appFont" -> R.string.settings_app_font
+                        "lineSpacing" -> R.string.settings_line_spacing
+                        "editAction" -> R.string.setting_notification_edit_action
                         else -> R.string.settings_app_icon
                     }
                 ),
@@ -518,6 +666,8 @@ fun SettingsScreen(
                     "font" -> font
                     "size" -> size
                     "appFont" -> appFont
+                    "lineSpacing" -> lineSpacing
+                    "editAction" -> editAction
                     else -> appIcon
                 },
             onSelect = { value ->
@@ -527,6 +677,8 @@ fun SettingsScreen(
                     "font" -> viewModel.setFontFamily(value)
                     "size" -> viewModel.setTextSize(value)
                     "appFont" -> viewModel.setAppFont(value)
+                    "lineSpacing" -> viewModel.setLineSpacing(value)
+                    "editAction" -> viewModel.setNotificationEditAction(value)
                     "icon" -> viewModel.setAppIcon(value)
                 }
                 dialog = ""
@@ -659,6 +811,7 @@ internal fun ValueRow(
     Row(
         modifier =
             Modifier.fillMaxWidth()
+                .heightIn(min = 64.dp)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                 .alpha(if (enabled) 1f else 0.38f)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -671,11 +824,13 @@ internal fun ValueRow(
         )
         Column(modifier = Modifier.padding(start = 20.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                text = value,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
+            if (value.isNotEmpty()) {
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }
@@ -695,7 +850,7 @@ internal fun ToggleRow(
 @Composable
 internal fun ToggleRow(
     icon: Painter, title: String, subtitle: String, checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true, summaryAccent: Boolean = false,
+    onCheckedChange: (Boolean) -> Unit, enabled: Boolean = true, summaryAccent: Boolean = true,
 ) {
     Row(
         modifier =
@@ -794,6 +949,14 @@ private fun SelectionDialog(
 }
 
 @Composable
+private fun editActionLabel(key: String): String =
+    when (key) {
+        NotePreferences.EDIT_ACTION_NEW_NOTE -> stringResource(R.string.notification_edit_action_new_note)
+        NotePreferences.EDIT_ACTION_ADD_TO_NOTE -> stringResource(R.string.notification_edit_action_add_to_note)
+        else -> stringResource(R.string.notification_edit_action_off)
+    }
+
+@Composable
 private fun themeLabel(key: String): String =
     when (key) {
         NotePreferences.THEME_LIGHT -> stringResource(R.string.theme_light)
@@ -817,7 +980,16 @@ private fun fontLabel(key: String): String =
     when (key) {
         NotePreferences.FONT_MONO -> stringResource(R.string.font_mono)
         NotePreferences.FONT_SERIF -> stringResource(R.string.font_serif)
+        NotePreferences.FONT_APP -> stringResource(R.string.font_use_app)
         else -> stringResource(R.string.font_default)
+    }
+
+@Composable
+private fun lineSpacingLabel(key: String): String =
+    when (key) {
+        NotePreferences.LINE_SPACING_COMPACT -> stringResource(R.string.settings_line_spacing_compact)
+        NotePreferences.LINE_SPACING_COMFORTABLE -> stringResource(R.string.settings_line_spacing_comfortable)
+        else -> stringResource(R.string.settings_line_spacing_default)
     }
 
 @Composable
