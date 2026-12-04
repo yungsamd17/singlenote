@@ -1,5 +1,6 @@
 package com.yungsamd17.singlenote.widget
 
+import android.app.WallpaperManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
@@ -38,9 +39,11 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
+import androidx.glance.layout.Row
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.FontFamily
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import androidx.work.WorkInfo
@@ -96,6 +99,10 @@ private suspend fun GlanceAppWidget.provideSinglenoteContent(
     val initialDynamic = appDynamic.first()
     val appMonochrome = NotePreferences.get(context).monochrome
     val initialMonochrome = appMonochrome.first()
+    val noteFont = NotePreferences.get(context).fontFamily
+    val initialNoteFont = noteFont.first()
+    val appFont = NotePreferences.get(context).appFont
+    val initialAppFont = appFont.first()
     val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
     val initialStyle = WidgetStyleStore.get(context, widgetId)
     val widgetStyle = WidgetStyleStore.observe(context, widgetId)
@@ -112,6 +119,8 @@ private suspend fun GlanceAppWidget.provideSinglenoteContent(
         val selectedAppAccent by appAccent.collectAsState(initial = initialAccent)
         val selectedDynamic by appDynamic.collectAsState(initial = initialDynamic)
         val selectedMonochrome by appMonochrome.collectAsState(initial = initialMonochrome)
+        val selectedNoteFont by noteFont.collectAsState(initial = initialNoteFont)
+        val selectedAppFont by appFont.collectAsState(initial = initialAppFont)
         val openIntent =
             Intent(context, MainActivity::class.java)
                 .setData(android.net.Uri.parse("singlenote://widget/$widgetId"))
@@ -123,6 +132,8 @@ private suspend fun GlanceAppWidget.provideSinglenoteContent(
             fallbackHint = fallbackHint,
             style = style,
             appAccent = selectedAppAccent,
+            noteFont = selectedNoteFont,
+            appFont = selectedAppFont,
             context = context,
             brand = context.getString(R.string.app_name),
             appDynamicColors = selectedDynamic,
@@ -260,6 +271,8 @@ private suspend fun renderWidgetInProcess(
         val appAccent = NotePreferences.get(context).accentColor.first()
         val appDynamic = NotePreferences.get(context).dynamicColors.first()
         val appMonochrome = NotePreferences.get(context).monochrome.first()
+        val noteFont = NotePreferences.get(context).fontFamily.first()
+        val appFont = NotePreferences.get(context).appFont.first()
         val fallbackHint = context.getString(R.string.hint_write_one_thing)
         val brand = context.getString(R.string.app_name)
         val openIntent =
@@ -282,6 +295,8 @@ private suspend fun renderWidgetInProcess(
                             fallbackHint = fallbackHint,
                             style = style,
                             appAccent = appAccent,
+                            noteFont = noteFont,
+                            appFont = appFont,
                             context = context,
                             brand = brand,
                             appDynamicColors = appDynamic,
@@ -306,16 +321,144 @@ private suspend fun renderWidgetInProcess(
         false
     }
 
+/** A widget size in pixels. */
+internal data class WidgetSizePx(val width: Int, val height: Int)
+
+/**
+ * Resolve the widget size in dp.
+ *
+ * Orientation-aware, like the platform does: portrait uses
+ * (MIN_WIDTH, MAX_HEIGHT), landscape uses (MAX_WIDTH, MIN_HEIGHT). On
+ * Android 12+ `OPTION_APPWIDGET_SIZES` (pixels) is preferred, choosing the
+ * entry matching the current orientation. Missing or zero values fall back
+ * to the other bound, then to the provider's declared minimum (pixels),
+ * then to sensible defaults. [density] converts pixels to dp.
+ */
+internal fun resolveWidgetSize(
+    minWidthDp: Int,
+    maxWidthDp: Int,
+    minHeightDp: Int,
+    maxHeightDp: Int,
+    sizesPx: List<WidgetSizePx>,
+    density: Float,
+    portrait: Boolean,
+    providerMinWidthPx: Int,
+    providerMinHeightPx: Int,
+    defaultWidthDp: Int = 110,
+    defaultHeightDp: Int = 40,
+): Pair<Float, Float> {
+    val safeDensity = density.coerceAtLeast(0.1f)
+    val candidates = sizesPx.filter { it.width > 0 && it.height > 0 }
+    if (candidates.isNotEmpty()) {
+        val match =
+            candidates.firstOrNull { if (portrait) it.height >= it.width else it.width >= it.height }
+                ?: candidates.first()
+        return (match.width / safeDensity) to (match.height / safeDensity)
+    }
+    val widthPrimary = if (portrait) minWidthDp else maxWidthDp
+    val widthSecondary = if (portrait) maxWidthDp else minWidthDp
+    val heightPrimary = if (portrait) maxHeightDp else minHeightDp
+    val heightSecondary = if (portrait) minHeightDp else maxHeightDp
+    val width =
+        firstPositive(widthPrimary, widthSecondary, minWidthDp, maxWidthDp)?.toFloat()
+            ?: ((providerMinWidthPx / safeDensity).takeIf { it > 0f } ?: defaultWidthDp.toFloat())
+    val height =
+        firstPositive(heightPrimary, heightSecondary, minHeightDp, maxHeightDp)?.toFloat()
+            ?: ((providerMinHeightPx / safeDensity).takeIf { it > 0f } ?: defaultHeightDp.toFloat())
+    return width to height
+}
+
+private fun firstPositive(vararg values: Int): Int? = values.firstOrNull { it > 0 }
+
+/**
+ * Conservative estimate of whether the note fits the viewport without
+ * scrolling. A slightly wide advance per character over-counts wrapped
+ * lines, so anything borderline returns false (use the scrolling branch)
+ * and the tap target is never shrunk. [lineSpacingMultiplier] approximates
+ * Android line height.
+ */
+internal fun widgetNoteFits(
+    noteText: String,
+    textSizePx: Float,
+    availableWidthPx: Float,
+    availableHeightPx: Float,
+    lineSpacingMultiplier: Float = 1.3f,
+): Boolean {
+    if (availableWidthPx <= 0f || availableHeightPx <= 0f) return false
+    if (noteText.isEmpty()) return true
+    val advance = (textSizePx * 0.62f).coerceAtLeast(1f)
+    val charsPerLine = (availableWidthPx / advance).coerceAtLeast(1f)
+    val lineHeight = (textSizePx * lineSpacingMultiplier).coerceAtLeast(1f)
+    var lines = 0
+    for (rawLine in noteText.split('\n')) {
+        val len = rawLine.length
+        lines += if (len == 0) 1 else kotlin.math.ceil(len / charsPerLine).toInt()
+    }
+    return lines * lineHeight <= availableHeightPx
+}
+
 /** The size the launcher gave the widget, used to lay the content out. */
 private fun widgetSize(context: Context, appWidgetId: Int): DpSize {
-    val options = AppWidgetManager.getInstance(context).getAppWidgetOptions(appWidgetId)
-    val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
-    val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 40)
-    return DpSize(width.dp, height.dp)
+    val appWidgetManager = AppWidgetManager.getInstance(context)
+    val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+    val density = context.resources.displayMetrics.density
+    val portrait =
+        context.resources.configuration.orientation != android.content.res.Configuration.ORIENTATION_LANDSCAPE
+    val sizesPx: List<WidgetSizePx> =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // OPTION_APPWIDGET_SIZES holds android.util.SizeF (or Size) per
+            // element; do not cast the whole list, convert element by element.
+            @Suppress("DEPRECATION", "UNCHECKED_CAST")
+            val raw =
+                try {
+                    (options.getParcelableArrayList<android.os.Parcelable>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+                        as? java.util.List<*>).orEmpty()
+                } catch (_: Throwable) { emptyList<Any?>() }
+            raw.mapNotNull { element ->
+                when (element) {
+                    is android.util.SizeF -> WidgetSizePx(element.width.toInt(), element.height.toInt())
+                    is android.util.Size -> WidgetSizePx(element.width, element.height)
+                    else -> null
+                }
+            }
+        } else emptyList()
+    val info = appWidgetManager.getAppWidgetInfo(appWidgetId)
+    val (widthDp, heightDp) = resolveWidgetSize(
+        minWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0),
+        maxWidthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0),
+        minHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0),
+        maxHeightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0),
+        sizesPx = sizesPx,
+        density = density,
+        portrait = portrait,
+        providerMinWidthPx = info?.minWidth ?: 0,
+        providerMinHeightPx = info?.minHeight ?: 0,
+    )
+    return DpSize(widthDp.dp, heightDp.dp)
 }
 
 private const val WORK_TIMEOUT_SECONDS = 5L
 private const val GLANCE_UPDATE_TIMEOUT_MS = 5_000L
+
+/**
+ * The wallpaper color behind the widget, or null when unavailable. The primary
+ * swatch is used rather than the system's light/dark hints: a wallpaper with a
+ * small bright subject (e.g. a light car on a dark background) gets a "light"
+ * hint even where the widget actually sits, which produced unreadable text.
+ */
+private fun wallpaperBackdrop(context: Context): Color? =
+    try {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O_MR1) null
+        else {
+            val primary =
+                WallpaperManager.getInstance(context)
+                    .getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
+                    ?.primaryColor ?: return null
+            Color(primary.red(), primary.green(), primary.blue())
+        }
+    } catch (_: Exception) {
+        null
+    }
 
 @Composable
 internal fun WidgetContent(
@@ -324,6 +467,8 @@ internal fun WidgetContent(
     fallbackHint: String,
     style: WidgetOptions,
     appAccent: String,
+    noteFont: String = "default",
+    appFont: String = "system",
     context: Context,
     brand: String,
     appDynamicColors: Boolean = false,
@@ -334,7 +479,11 @@ internal fun WidgetContent(
     // items while the app process lives. Previews and the in-process render
     // use one text block instead, so the note stays visible either way.
     scrollable: Boolean = true,
+    // The surface actually behind the widget. The config preview passes its
+    // own background; the real widget falls back to the wallpaper color.
+    backdropColor: Color? = null,
 ) {
+    val noteTypeface = widgetFontFamily(noteFont, appFont)
     val followApp = widgetAccentSetting(style.accent) == "app"
     val accentKey = if (followApp) appAccent else style.accent
     val monochrome = followApp && appMonochrome
@@ -361,15 +510,47 @@ internal fun WidgetContent(
             else -> androidx.glance.color.ColorProvider(day = light, night = dark)
         }
     val background = colors(lightBackground, darkBackground)
-    val foreground = colors(lightText, darkText)
-    val accent = colors(lightAccent, darkAccent)
+
+    // Pick the ink by WCAG contrast against the color the text actually sits
+    // on: the theme card composited over the real backdrop at this opacity.
+    // At full opacity that's the card color itself, so opaque widgets keep the
+    // theme's intended colors.
+    val systemDark =
+        context.resources.configuration.uiMode and
+            android.content.res.Configuration.UI_MODE_NIGHT_MASK ==
+            android.content.res.Configuration.UI_MODE_NIGHT_YES
+    val usesDarkBackground =
+        when (style.theme) {
+            "light" -> false
+            "dark" -> true
+            else -> systemDark
+        }
+    val themeBackground = if (usesDarkBackground) darkBackground else lightBackground
+    val backdrop = backdropColor ?: wallpaperBackdrop(context)
+    val effectiveBackground =
+        backdrop?.let { WidgetContrast.composite(themeBackground.copy(alpha = 1f), it, opacity) }
+    val prefersDarkInk =
+        effectiveBackground?.let { WidgetContrast.prefersDarkInk(lightText, darkText, it) }
+    val foreground =
+        if (prefersDarkInk == null) colors(lightText, darkText)
+        else ColorProvider(if (prefersDarkInk) lightText else darkText)
+    val accent =
+        if (prefersDarkInk == null) colors(lightAccent, darkAccent)
+        else ColorProvider(widgetAccent(context, accentKey, !prefersDarkInk, materialYou, monochrome))
     val textSize = widgetFontSize(style.size)
     val noteText = content.ifBlank { fallbackHint }
     val topPadding = if (style.showTitle) 10.dp else widgetNoteTopPadding(context, textSize)
     val cardModifier = GlanceModifier.fillMaxSize().background(background).cornerRadius(16.dp)
-    val interactiveModifier =
-        if (openIntent == null) cardModifier
-        else cardModifier.clickable(actionStartActivity(openIntent))
+    // ONE action everywhere. Glance `clickable` is applied to EVERY layer
+    // (card, column, list, row, spacer, text, title) because an Android
+    // `ListView` inside a clickable container swallows taps it cannot
+    // handle, which is why only the edges responded. Applying the same
+    // pending intent at every level means any tap - anywhere, short or
+    // long note, text or blank - fires it once.
+    val tapModifier =
+        if (openIntent == null) GlanceModifier
+        else GlanceModifier.clickable(actionStartActivity(openIntent))
+    val interactiveModifier = if (openIntent == null) cardModifier else cardModifier.clickable(actionStartActivity(openIntent))
     Box(
         modifier =
             interactiveModifier.padding(
@@ -380,49 +561,86 @@ internal fun WidgetContent(
             ),
         contentAlignment = Alignment.TopStart,
     ) {
-        Column(modifier = GlanceModifier.fillMaxSize()) {
+        Column(modifier = GlanceModifier.fillMaxSize().then(tapModifier)) {
             if (style.showTitle) {
-                Text(
-                    brand,
-                    modifier = if (openIntent == null) GlanceModifier else GlanceModifier.clickable(actionStartActivity(openIntent)),
-                    style =
-                        TextStyle(
-                            color = accent,
-                            fontSize = style.titleSize.sp,
-                            fontWeight = FontWeight.Medium,
-                        ),
-                    maxLines = 1,
+                val brandStyle =
+                    TextStyle(color = accent, fontSize = style.titleSize.sp, fontWeight = FontWeight.Medium)
+                val boldPrefix = context.getString(R.string.brand_bold_prefix)
+                if (brand.startsWith(boldPrefix)) {
+                    // Glance Text takes plain strings only: split the brand so
+                    // the "Single" part keeps the same bold mark as the app.
+                    Row {
+                        Text(
+                            boldPrefix,
+                            style = TextStyle(color = accent, fontSize = style.titleSize.sp, fontWeight = FontWeight.Bold),
+                            maxLines = 1,
+                            modifier = tapModifier,
+                        )
+                        Text(brand.removePrefix(boldPrefix), style = brandStyle, maxLines = 1, modifier = tapModifier)
+                    }
+                } else {
+                    Text(brand, style = brandStyle, maxLines = 1, modifier = tapModifier)
+                }
+            }
+            // Short notes don't depend on the measured size: render them
+            // statically so the card-level clickable covers the whole widget.
+            // Use the scrolling branch only when the note may overflow
+            // (erring toward scrolling), never shrinking the tap target.
+            val titleHeight =
+                if (style.showTitle) widgetTextHeight(context, style.titleSize) else 0.dp
+            val viewportHeight =
+                (LocalSize.current.height - topPadding - 14.dp - titleHeight).coerceAtLeast(0.dp)
+            // Glance does not provide androidx.compose.ui.platform.LocalDensity;
+            // read display metrics from the context instead.
+            val displayMetrics = context.resources.displayMetrics
+            val density = displayMetrics.density.coerceAtLeast(0.1f)
+            val scaledDensity = displayMetrics.scaledDensity.coerceAtLeast(0.1f)
+            val localSize = LocalSize.current
+            val textSizePx = textSize * scaledDensity
+            val availableWidthPx =
+                ((localSize.width.value - 28f) * density).coerceAtLeast(0f)
+            val availableHeightPx =
+                (viewportHeight.value * density).coerceAtLeast(0f)
+            val noteFits = runCatching {
+                widgetNoteFits(noteText, textSizePx, availableWidthPx, availableHeightPx)
+            }.getOrDefault(false)
+            val effectiveScrollable = scrollable && !noteFits
+
+            // Diagnostics is safe to call from composition; never throw.
+            runCatching {
+                Diagnostics.event(
+                    "widget",
+                    "size=" + localSize.width.value.toString() + "x" + localSize.height.value.toString() + "dp" +
+                        " viewport=" + viewportHeight.toString() +
+                        " branch=" + (if (effectiveScrollable) "scrolling" else "static") +
+                        " scrollableParam=" + scrollable +
+                        " noteFits=" + noteFits +
+                        " viewportPx=" + availableWidthPx.toInt() + "x" + availableHeightPx.toInt(),
                 )
             }
-            if (!scrollable) {
+
+            if (!effectiveScrollable) {
                 // No collection host to bind a list adapter to.
                 Text(
                     noteText,
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    style = TextStyle(color = foreground, fontSize = textSize.sp),
+                    modifier = GlanceModifier.fillMaxWidth().then(tapModifier),
+                    style = TextStyle(color = foreground, fontSize = textSize.sp, fontFamily = noteTypeface),
                 )
             } else {
-                val titleHeight =
-                    if (style.showTitle) widgetTextHeight(context, style.titleSize) else 0.dp
-                val viewportHeight =
-                    (LocalSize.current.height - topPadding - 14.dp - titleHeight).coerceAtLeast(
-                        0.dp
-                    )
-                LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
+                // A single wrap-content row grows with the full note; the
+                // spacer gives short notes a full-height area, including the
+                // blank list area.
+                LazyColumn(modifier = GlanceModifier.fillMaxSize().then(tapModifier)) {
                     item {
-                        val rowModifier =
-                            GlanceModifier.fillMaxWidth().let {
-                                if (openIntent == null) it
-                                else it.clickable(actionStartActivity(openIntent))
-                            }
-                        // A single wrap-content row grows with the full note. The spacer gives
-                        // short notes a full-height tap target, including the blank list area.
-                        Box(modifier = rowModifier, contentAlignment = Alignment.TopStart) {
-                            Spacer(GlanceModifier.width(1.dp).height(viewportHeight))
+                        Box(
+                            modifier = GlanceModifier.fillMaxWidth().then(tapModifier),
+                            contentAlignment = Alignment.TopStart,
+                        ) {
+                            Spacer(GlanceModifier.width(1.dp).height(viewportHeight).then(tapModifier))
                             Text(
                                 noteText,
-                                modifier = if (openIntent == null) GlanceModifier.fillMaxWidth() else GlanceModifier.fillMaxWidth().clickable(actionStartActivity(openIntent)),
-                                style = TextStyle(color = foreground, fontSize = textSize.sp),
+                                modifier = GlanceModifier.fillMaxWidth().then(tapModifier),
+                                style = TextStyle(color = foreground, fontSize = textSize.sp, fontFamily = noteTypeface),
                             )
                         }
                     }
@@ -507,6 +725,19 @@ private fun renderFromReceiver(context: Context, pendingResult: BroadcastReceive
 
 /** The receiver's renders outlive the broadcast, but not the process. */
 private val receiverScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+/**
+ * Glance can only name system font families (it renders a TypefaceSpan), so a
+ * bundled TTF cannot be sent to a widget. Map the note font to the closest
+ * system family instead of silently ignoring the choice.
+ */
+internal fun widgetFontFamily(noteFont: String, appFont: String): FontFamily? =
+    when (noteFont) {
+        "mono" -> FontFamily.Monospace
+        "serif" -> FontFamily.Serif
+        "app" -> if (appFont == "slab") FontFamily.Serif else FontFamily.SansSerif
+        else -> null
+    }
 
 internal fun widgetFontSize(size: String): Int =
     when (size) {
