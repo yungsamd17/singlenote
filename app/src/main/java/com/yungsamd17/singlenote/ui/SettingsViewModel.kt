@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.yungsamd17.singlenote.data.NoteStore
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.ACCENT_DEFAULT
+import com.yungsamd17.singlenote.data.NotePreferences.Companion.EDIT_ACTION_NEW_NOTE
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.FONT_DEFAULT
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.LINE_SPACING_DEFAULT
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_MEDIUM
@@ -52,14 +53,27 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
     val lockscreenVisible: StateFlow<Boolean> = store.lockscreenVisible
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
 
+    // Off by default: the pinned notification stays on the lock screen.
+    val hideOnLockscreen: StateFlow<Boolean> = store.hideOnLockscreen
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
     // Off by default: the notification keeps its own title until the user
     // asks for the note's first line instead.
     val notificationTitleFirstLine: StateFlow<Boolean> = store.notificationTitleFirstLine
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
+    // New note by default, matching the DataStore default: the inline reply
+    // starts a new note and archives the one on screen, so a reply never
+    // overwrites it.
+
     fun setNotificationTitleFirstLine(value: Boolean) {
         viewModelScope.launch { store.setNotificationTitleFirstLine(value) }
     }
+
+    fun setHideOnLockscreen(value: Boolean) {
+        viewModelScope.launch { store.setHideOnLockscreen(value) }
+    }
+
 
     // On by default, matching the DataStore default: a launch-time GitHub
     // check offers a "new version" dialog until the user opts out.
@@ -122,6 +136,7 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
             // flows, so the new pref is awaited on its own.
             store.lineSpacing.first()
             store.lockscreenVisible.first()
+            store.hideOnLockscreen.first()
             store.notificationTitleFirstLine.first()
             store.updateChecksEnabled.first()
             store.dynamicColors.first()

@@ -7,15 +7,37 @@ with laid-out note content until it reaches the available screen space. Longer
 content scrolls inside the card. Typing, pasting, moving the caret and keyboard /
 font / viewport changes bring the active line into view with a small margin.
 Manual scrolling remains available between edits; the viewport does not jump to
-the end on every keystroke. Selection, IME composition, list-prefix insertion,
-character limits and debounce/stop saving retain their existing behavior. The
-character indicator appears after 500 characters; it shows the remaining count
-at 20 or fewer, and gives visual and haptic feedback at the limit.
+the end on every keystroke. Selection uses the legacy `BasicTextField` value
+overload (`BasicTextField(TextFieldValue)`): double tap selects a word through
+the field's public `SemanticsActions.SetSelection` action (native selection
+handles and Copy/Paste toolbar); long press and handle drags select ranges;
+dragging a cursor or selection handle near an edge scrolls smoothly; and
+Gboard's glide-delete hides the drag handles. The caret-follow effect keeps a
+collapsed caret in view but never moves the viewport on selection-range
+changes, so dragging the start handle does not jump to the end of the
+selection. The cursor/selection handles render in popups and are kept on top;
+the framework itself recomputes `showCursorHandle`, which is not controllable
+from app code. At the character limit insertions are rejected whole (typing in
+the middle must not consume the last character); deletions and same-length
+replacements still work. The character indicator appears after 500 characters;
+it shows the remaining count at 20 or fewer, and gives visual and haptic
+feedback at the limit.
 
 The bottom action follows keyboard insets. Keyboard dismissal keeps the input
 connection focused until the keyboard is fully closed and settled. A quick
 reopen cancels pending focus clearing. Preserve the Done/Pinned fade timing when
 changing layout; early focus clearing can change the keyboard layout mid-dismissal.
+
+A selection-only change never schedules a save. The editor leaves the IME's
+composing region alone (that cancels the composing region, and Gboard answers
+it by dropping the word suggestions and falling back to a bare strip or its
+number row); a rejected insertion re-asserts the previous value with its
+composition intact. A paste from below the limit keeps only the fitting prefix.
+An external change (the notification's inline reply, a restore, quick capture)
+is written into the field without disturbing the keyboard: while the user is
+typing, a note that only grew keeps the caret where they left it; a change that
+lands while the app sits in the background moves the caret to the end of the
+note instead, so the newest text is what they see when they come back to it.
 
 ## Settings layout and scrolling
 
@@ -34,10 +56,10 @@ Switch cards toggle across their full row; disabled controls are dimmed and iner
 | Page | Controls and behavior |
 |---|---|
 | Appearance | Existing theme/accent choices, wallpaper colors on Android 12+, pure-black dark background, launcher icon on Android 12+, and a Widget section with a **Customize widget** row plus an **Add widget to home screen** row (dashboard-customize icon). The customize screen, titled **Customize widget**, shows the widget preview, the same style rows and a save FAB only when the style is dirty. Changing the note or app font refreshes widgets immediately |
-| Typography | Note preview card; app font (system, Google Sans Flex, Inter, Roboto Slab); font type (default/mono/serif/use app font), text size and line spacing in one section. The chosen note font is used by the editor, archive and widget |
+| Typography | App font (system, Google Sans Flex, Inter, Roboto Slab); font type (default/mono/serif/use app font), text size and line spacing in one Note section; then a separate Note preview section with its own card. The preview has a fixed height and is clipped, so changing size or spacing updates it in place without moving any buttons or cards. The chosen note font is used by the editor, archive and widget |
 | Language | Translation contribution link; System plus English, then the rest alphabetically by their English name (Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Русский, Slovenčina, Türkçe) with Chinese (Simplified) last, each row with a round region badge, the English name on top of the native one and a check mark in a light accent tint in the badge of the selected row. The hub row names the language in use: "System (English)" while the app follows the device, the language name when one is picked explicitly. Picking "Your device language" always takes effect, even when the device already runs that language |
-| Notifications | Pinned notification and lock-screen content; lock-screen switch is disabled when notifications are off. The pinned notification carries an **Open** and a **New note** action; the quick capture archives the note on screen (never deletes it) and opens an empty editor with the cursor in it. A pinned note stays pinned: the new note takes over the notification |
-| Backup & restore | Toggles for what to include (active note, archive, app settings, widget settings) and what to restore; create a versioned `singlenote-backup` JSON file through the document picker; restore with a Merge/Replace choice; notes-only JSON/text export and import retained for compatibility. Import files are size-capped and notes are deduplicated before writing. The Privacy screen carries the matching file-storage notice |
+| Notifications | Pinned notification and lock-screen content; lock-screen switches are disabled when notifications are off. The cards are ordered **Show notifications**, **Hide note on lock screen**, **Hide note until unlocked**, **Notification title**, **Edit action behavior**. **Pinned notification** describes that swiping the notification away unpins the note (it does not respawn), and the channel is silent. **Hide note on lock screen** (off by default) hides the whole notification on the lock screen; **Hide note until unlocked** hides the content behind a placeholder. **Edit action behavior** is New note (default), Add to note or Off: with an action chosen the notification gains an **Edit** button with an inline reply field. The reply edits the note in a background receiver without opening the app; New note archives the note on screen when it has content (an empty note is replaced instead of archived) and starts the reply as a new note, Add to note appends on a new line. The pinned notification also carries **Open** and **New note** actions; quick capture archives the note on screen (never deletes it) and opens an empty editor with the cursor in it. A pinned note stays pinned: the new note takes over the notification |
+| Backup & restore | Toggles for what to include (active note, archive, app settings, widget settings) and what to restore; create a versioned `singlenote-backup` JSON file through the document picker; restore with a Merge/Replace choice; notes-only JSON/text export and import retained for compatibility. Each action's dialog carries a longer description than its one-line card. Scheduled backup stays off with a "choose a folder" hint until a destination folder is picked. Import files are size-capped and notes are deduplicated before writing. The Privacy screen carries the matching file-storage notice |
 | About | Accent brand/version/update card, app description, legal links, project/support links, and Changelog last |
 
 Dynamic colors disable manual accent selection while active. Turning them off
@@ -73,14 +95,21 @@ uses the same styling and keeps its Download action.
 ## Widget
 
 Widget appearance controls share the segmented card style. Each widget has its
-own saved theme/accent, note/title sizes, title visibility, opacity and tap action.
+own saved theme/accent, note/title sizes (note default 22, title default 16), title visibility, opacity and tap action.
 The settings of the last widget are remembered as well, so removing a widget and
 adding it again starts with the same settings instead of the defaults. A full
 backup includes widget styles; restoring them writes the remembered settings to
 the widgets currently on the home screen.
 
-Long widget notes scroll inside the card with no visible scroll indicator. Tap
-anywhere on the card, including blank space, to run its selected action. The
+Long widget notes scroll inside the card with no visible scroll indicator; a
+note that clearly fits is rendered without a scrollable list so the whole card
+is one tap target. Widget size is resolved orientation-aware (portrait
+MIN_WIDTH/MAX_HEIGHT, landscape MAX_WIDTH/MIN_HEIGHT, `OPTION_APPWIDGET_SIZES`
+on Android 12+ — whose elements are `android.util.SizeF` — then the provider
+minimum, then defaults); diagnostics log the resolved size, viewport and chosen
+branch. Glance does not provide `androidx.compose.ui.platform.LocalDensity`, so
+pixels are computed from `context.resources.displayMetrics`. Tap anywhere on the
+card, including blank space, to run its selected action. The
 customization screen opens with a **Widget preview** section that renders the
 live Glance preview, so placeholder text is visible without a widget host. The
 system widget configuration screen — shown when adding a widget or editing one
@@ -88,8 +117,9 @@ from the home screen — uses the same title, top bar and preview section, but n
 back or add actions; its bottom button finishes the system flow. Both screens
 start with a synchronously built preview so the area is never blank while
 Glance composes the live one. Legacy per-widget Material You choices now follow
-the app. Android launchers control widget dimensions; resize the widget in the
-launcher to display more content at once.
+the app. New widgets start at 3×2 cells; Android launchers still control final
+widget dimensions, so resize the widget in the launcher to display more content
+at once. A single press anywhere on the widget runs its action on the first tap.
 
 The system widget picker is opened from two places: the Add widget row in
 Settings → Appearance and the dashboard-customize button in the customize

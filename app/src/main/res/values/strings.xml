@@ -38,6 +38,8 @@
     <string name="notification_hidden_body">Unlock to read your note</string>
     <string name="notification_action_new_note">New note</string>
     <string name="notification_action_open">Open</string>
+    <string name="notification_action_edit">Edit</string>
+    <string name="notification_edit_reply_label">Type your text</string>
     <string name="tile_label">Singlenote</string>
     <string name="tile_no_note">Write a note first</string>
     <string name="tile_content_desc">%1$s: %2$s</string>
@@ -102,9 +104,11 @@
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_section_about">About</string>
     <string name="setting_show_notifications">Pinned notification</string>
-    <string name="setting_show_notifications_desc">Allow pinning the current note as a persistent notification</string>
+    <string name="setting_show_notifications_desc">Allow pinning the current note. Swiping it away unpins the note.</string>
     <string name="setting_lockscreen_visible">Hide note until unlocked</string>
     <string name="setting_lockscreen_visible_desc">Keep the note hidden on the lock screen until you unlock the device</string>
+    <string name="setting_hide_on_lockscreen">Hide note on lock screen</string>
+    <string name="setting_hide_on_lockscreen_desc">Hide the pinned notification completely on the lock screen</string>
     <string name="setting_notification_title_first_line">Show first line of note in title</string>
     <string name="setting_notification_title_first_line_desc">Use the first line of your note as the pinned notification title</string>
     <string name="change">Change</string>
@@ -126,6 +130,7 @@
     <string name="changelog_title">Changelog</string>
     <string name="changelog_subtitle">Release notes</string>
     <string name="changelog_version_title">Changelog v%1$s</string>
+    <string name="changelog_released">Released %1$s</string>
     <string name="action_ok">OK</string>
     <string name="changelog_error">Couldn’t load the changelog. Check your connection and try again.</string>
     <string name="changelog_empty_notes">No notes for this release.</string>
@@ -146,11 +151,8 @@
     <string name="email_title">Email</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Privacy Policy</string>
-    <string name="terms_body">Singlenote is a minimal, offline-first note app by yungsamd17, provided free of charge.\n\nUSE\nYou may use, copy, modify, merge, publish and distribute the app under the terms of its MIT License. You may not misrepresent the origin of the app or use its name to endorse derived products.\n\nYOUR NOTES\nYour note never leaves your device. There are no accounts, no analytics and no tracking.\n\nLIABILITY\nThe app is provided as-is, without warranty of any kind. The author is not liable for any loss or damage arising from its use.\n\nFull Terms: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
-
-AUTOMATIC BACKUPS
-You may schedule full backups into a folder you choose; what happens to those files, including any synchronization by your provider, is your responsibility.</string>
-    <string name="privacy_body">Singlenote is offline-first and collects nothing.\n\nDATA COLLECTED\nNone. No accounts, no analytics, no ads, no tracking identifiers.\n\nON YOUR DEVICE\nYour note and settings stay in the app’s private storage on your device. They are stored unencrypted (plaintext database and preferences): anyone with access to your unlocked device can read them. Auto-backup is disabled, so nothing is copied to your Google account; uninstalling the app deletes everything.\n\nCOPY AND SHARE\nCopy puts plain text on the system clipboard; the system may show a preview, and it may linger in keyboard history. Share sends plain text to the app you choose.\n\nPERMISSIONS\nNotifications (optional): only to pin your note so it stays visible. Foreground service (only while a note is pinned): keeps the notification and its lock-screen updates alive on devices that stop background work. Boot receiver: re-posts the pinned note after a restart. No location, camera or microphone access.\n\nNETWORK\nChecking for updates contacts GitHub once at launch when "Check for updates on launch" is on (the default), and whenever you open release notes or tap "Check for updates" in Settings → Updates. You can turn launch checks off there. No accounts, no analytics, nothing else is ever sent anywhere.\n\nFILE AND SHARE ACCESS\nBackup files and text shared into Singlenote are optional actions, not app permissions. The document picker only opens the file you choose; sharing into the app needs no access to your files.\nBackup files stay where you save them until you delete them.
+    <string name="terms_body">Singlenote is a minimal, offline-first note app by yungsamd17, provided free of charge.\n\nUSE\nYou may use, copy, modify, merge, publish and distribute the app under the terms of its MIT License. You may not misrepresent the origin of the app or use its name to endorse derived products.\n\nYOUR NOTES\nYour note never leaves your device. There are no accounts, no analytics and no tracking.\n\nLIABILITY\nThe app is provided as-is, without warranty of any kind. The author is not liable for any loss or damage arising from its use.\n\nAUTOMATIC BACKUPS\nYou may schedule full backups into a folder you choose; what happens to those files, including any synchronization by your provider, is your responsibility.\n\nFull Terms: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+    <string name="privacy_body">Singlenote is offline-first and collects nothing.\n\nDATA COLLECTED\nNone. No accounts, no analytics, no ads, no tracking identifiers.\n\nON YOUR DEVICE\nYour note and settings stay in the app’s private storage on your device. They are stored unencrypted (plaintext database and preferences): anyone with access to your unlocked device can read them. Auto-backup is disabled, so nothing is copied to your Google account; uninstalling the app deletes everything.\n\nCOPY AND SHARE\nCopy puts plain text on the system clipboard; the system may show a preview, and it may linger in keyboard history. Share sends plain text to the app you choose. Text shared into Singlenote can become a new note (your current note is archived first, never deleted, and you can Undo) or be added to its end; the notification\'s Edit action edits the note in the background without opening the app. Swiping the pinned notification away unpins the note.\n\nPERMISSIONS\nNotifications (optional): only to pin your note so it stays visible. Foreground service (only while a note is pinned): keeps the notification and its lock-screen updates alive on devices that stop background work. Boot receiver: re-posts the pinned note after a restart. No location, camera or microphone access.\n\nNETWORK\nChecking for updates contacts GitHub once at launch when "Check for updates on launch" is on (the default), and whenever you open release notes or tap "Check for updates" in Settings → Updates. You can turn launch checks off there. No accounts, no analytics, nothing else is ever sent anywhere.\n\nFILE AND SHARE ACCESS\nBackup files and text shared into Singlenote are optional actions, not app permissions. The document picker only opens the file you choose; sharing into the app needs no access to your files.\nBackup files stay where you save them until you delete them.
 
 AUTOMATIC BACKUPS
 When enabled, a full backup is written on your chosen schedule to the folder you picked; the last seven automatic backups are kept. Manual exports are never removed. Scheduling uses WorkManager, a local job scheduler; no Google service is contacted.</string>
@@ -277,7 +279,8 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="backup_include_widgets">Widget settings</string>
     <string name="backup_include_widgets_desc">Widget look and tap actions</string>
     <string name="backup_create">Create backup</string>
-    <string name="backup_create_message">Choose what to include, then pick where to save the file.</string>
+    <string name="backup_create_message">Save a copy of your notes and settings to a file.</string>
+    <string name="backup_create_dialog_message">Choose which notes and settings to include, then pick where to save the JSON file.</string>
     <string name="backup_section_restore">Restore</string>
     <string name="backup_restore_notes">Restore notes</string>
     <string name="backup_restore_notes_desc">Active and archived notes from the backup</string>
@@ -286,7 +289,8 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="backup_restore_widgets">Restore widget settings</string>
     <string name="backup_restore_widgets_desc">Replaces the styles of your widgets</string>
     <string name="backup_restore_file">Restore from file</string>
-    <string name="backup_restore_message">Select what to put back. Notes can be merged or replaced.</string>
+    <string name="backup_restore_message">Restore data from a backup file.</string>
+    <string name="backup_restore_dialog_message">Pick a backup file and choose what to restore. Notes can be merged with yours or replace them.</string>
     <string name="backup_merge">Merge notes</string>
     <string name="backup_merge_desc">Keep your notes and add only new ones</string>
     <string name="backup_replace">Replace notes</string>
@@ -305,6 +309,9 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="settings_section_personalization">Personalization</string>
     <string name="settings_section_data_updates">Data &amp; updates</string>
     <string name="share_note_label">Save as note</string>
+    <string name="share_sheet_title">Shared text</string>
+    <string name="share_sheet_new_note">Make new note</string>
+    <string name="share_sheet_add">Add to the end</string>
     <string name="typography_preview">Your note at a glance\nA second line shows the spacing.</string>
     <string name="settings_line_spacing">Line spacing</string>
     <string name="settings_line_spacing_default">Default</string>
@@ -331,7 +338,9 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="diagnostics_clear">Clear log</string>
     <string name="diagnostics_cleared">Log cleared</string>
     <string name="backup_notes_export_short">JSON with dates or plain text</string>
+    <string name="backup_notes_export_dialog_message">JSON keeps dates and can be imported back. Plain text saves note content only.</string>
     <string name="backup_notes_import_short">Add notes from a Singlenote file</string>
+    <string name="backup_notes_import_dialog_message">Pick a Singlenote JSON or text file. Matching notes are skipped so nothing is added twice.</string>
     <string name="backup_nothing_restored">Nothing was restored</string>
     <string name="brand_bold_prefix">Single</string>
     <string name="backup_section_auto">Automatic backups</string>
@@ -344,6 +353,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="backup_auto_picker_failed">Could not use that folder</string>
     <string name="backup_auto_title">Scheduled backup</string>
     <string name="backup_auto_status_never">Not backed up yet</string>
+    <string name="backup_auto_needs_folder">Choose a folder below to turn this on</string>
     <string name="backup_auto_status_done">Last backup: %1$s</string>
     <string name="backup_auto_schedule_message">Choose how often a full backup is saved.</string>
     <string name="backup_auto_frequency_custom">Custom</string>

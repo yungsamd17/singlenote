@@ -38,6 +38,8 @@
     <string name="notification_hidden_body">解锁后查看你的笔记</string>
     <string name="notification_action_new_note">新建笔记</string>
     <string name="notification_action_open">打开</string>
+    <string name="notification_action_edit">编辑</string>
+    <string name="notification_edit_reply_label">输入你的文字</string>
     <string name="tile_label">Singlenote</string>
     <string name="tile_no_note">先写一条笔记</string>
     <string name="tile_content_desc">%1$s: %2$s</string>
@@ -123,11 +125,13 @@
     <string name="settings_section_notifications">通知</string>
     <string name="settings_section_about">关于应用</string>
     <string name="setting_show_notifications">固定通知</string>
-    <string name="setting_show_notifications_desc">允许将当前笔记固定为持久通知</string>
+    <string name="setting_show_notifications_desc">固定当前笔记。滑走通知即取消固定。</string>
     <string name="setting_lockscreen_visible">解锁前隐藏笔记</string>
     <string name="setting_lockscreen_visible_desc">在解锁设备前，将笔记隐藏在锁屏上</string>
     <string name="setting_notification_title_first_line">在标题中显示笔记首行</string>
     <string name="setting_notification_title_first_line_desc">使用笔记的第一行作为固定通知的标题</string>
+    <string name="setting_hide_on_lockscreen">在锁屏上隐藏笔记</string>
+    <string name="setting_hide_on_lockscreen_desc">在锁屏上完全隐藏已固定的通知</string>
     <string name="change">更改</string>
     <string name="about_title">关于应用</string>
     <string name="about_subtitle">版本、条款、隐私等</string>
@@ -147,6 +151,7 @@
     <string name="changelog_title">更新日志</string>
     <string name="changelog_subtitle">发布说明</string>
     <string name="changelog_version_title">版本 %1$s 更新日志</string>
+    <string name="changelog_released">发布于 %1$s</string>
     <string name="action_ok">确定</string>
     <string name="changelog_error">无法加载更新日志。请检查连接后重试。</string>
     <string name="changelog_empty_notes">此版本暂无更新说明。</string>
@@ -167,11 +172,8 @@
     <string name="email_title">邮箱</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">隐私政策</string>
-    <string name="terms_body">Singlenote 是由 yungsamd17 开发的极简离线优先笔记应用，免费提供。\n\n使用\n您可依据 MIT 许可证使用、复制、修改、合并、发布和分发本应用。不得虚假陈述应用来源或用其名称背书衍生产品。\n\n您的笔记\n您的笔记永不离开设备。无账号、无分析、无追踪。\n\n责任\n本应用按"原样"提供，不作任何明示或暗示担保。作者不对因使用本应用导致的任何损失或损害负责。\n\n完整条款: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
-
-自动备份
-您可以将完整备份计划保存到所选文件夹；这些文件的处理由您负责。</string>
-    <string name="privacy_body">Singlenote 采用离线优先设计，不收集任何数据。\n\n收集的数据\n无。无账号、无分析、无广告、无追踪标识符。\n\n在您的设备上\n您的笔记和设置保留在设备上的应用私有存储中。它们以未加密形式存储（纯文本数据库和偏好设置）：任何有权访问您解锁设备的人都可读取它们。自动备份已禁用，因此不会复制到您的 Google 账号; 卸载应用会删除所有内容。\n\n复制和分享\n复制将纯文本放入系统剪贴板; 系统可能显示预览，且可能残留在键盘历史中。分享将纯文本发送给您选择的应用。\n\n权限\n通知（可选）：仅用于固定笔记使其保持可见。前台服务（仅在笔记固定时）：即使设备会停止后台任务，也保持通知及其锁屏更新处于活动状态。开机接收器：重启后恢复固定的笔记。不访问位置、相机或麦克风。\n\n网络\n当“启动时检查更新”开启时（默认开启），检查更新会在启动时联系 GitHub 一次；打开发布说明或在“设置 → 更新”中点击“检查更新”时也会联系。您可以在那里关闭启动时检查。无账号、无分析，不会向其他任何地方发送任何内容。\n\n文件访问与分享\n备份和分享到 Singlenote 的文字是可选操作，并非应用权限。文件选择器只会打开你选择的文件；分享到应用不需要访问你的文件。\n备份会一直保存在你选择的位置，直到你删除它们。
+    <string name="terms_body">Singlenote 是由 yungsamd17 开发的极简离线优先笔记应用，免费提供。\n\n使用\n您可依据 MIT 许可证使用、复制、修改、合并、发布和分发本应用。不得虚假陈述应用来源或用其名称背书衍生产品。\n\n您的笔记\n您的笔记永不离开设备。无账号、无分析、无追踪。\n\n责任\n本应用按"原样"提供，不作任何明示或暗示担保。作者不对因使用本应用导致的任何损失或损害负责。\n\n自动备份\n您可以将完整备份计划保存到所选文件夹；这些文件的处理由您负责。\n\n完整条款: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+    <string name="privacy_body">Singlenote 采用离线优先设计，不收集任何数据。\n\n收集的数据\n无。无账号、无分析、无广告、无追踪标识符。\n\n在您的设备上\n您的笔记和设置保留在设备上的应用私有存储中。它们以未加密形式存储（纯文本数据库和偏好设置）：任何有权访问您解锁设备的人都可读取它们。自动备份已禁用，因此不会复制到您的 Google 账号; 卸载应用会删除所有内容。\n\n复制和分享\n复制将纯文本放入系统剪贴板; 系统可能显示预览，且可能残留在键盘历史中。分享将纯文本发送给您选择的应用。 分享到 Singlenote 的文字可成为新笔记（当前笔记会先归档，不会删除，且可撤销）或添加到末尾；通知中的“编辑”操作会在后台修改笔记，不会打开应用。滑走已固定的通知会取消固定笔记。\n\n权限\n通知（可选）：仅用于固定笔记使其保持可见。前台服务（仅在笔记固定时）：即使设备会停止后台任务，也保持通知及其锁屏更新处于活动状态。开机接收器：重启后恢复固定的笔记。不访问位置、相机或麦克风。\n\n网络\n当“启动时检查更新”开启时（默认开启），检查更新会在启动时联系 GitHub 一次；打开发布说明或在“设置 → 更新”中点击“检查更新”时也会联系。您可以在那里关闭启动时检查。无账号、无分析，不会向其他任何地方发送任何内容。\n\n文件访问与分享\n备份和分享到 Singlenote 的文字是可选操作，并非应用权限。文件选择器只会打开你选择的文件；分享到应用不需要访问你的文件。\n备份会一直保存在你选择的位置，直到你删除它们。
 
 自动备份
 启用后，会按所选计划将完整备份写入所选文件夹；保留最近 7 份自动备份。手动导出的文件不会被删除。 计划使用本地 WorkManager 任务调度器；不会联系任何 Google 服务。</string>
@@ -277,7 +279,8 @@
     <string name="backup_include_widgets">小组件设置</string>
     <string name="backup_include_widgets_desc">小组件外观和点击操作</string>
     <string name="backup_create">创建备份</string>
-    <string name="backup_create_message">选择要包含的内容，然后选择保存文件的位置。</string>
+    <string name="backup_create_message">将笔记和设置的副本保存到文件中。</string>
+    <string name="backup_create_dialog_message">选择要包含哪些笔记和设置，以及 JSON 文件的保存位置。</string>
     <string name="backup_section_restore">恢复</string>
     <string name="backup_restore_notes">恢复笔记</string>
     <string name="backup_restore_notes_desc">备份中的当前笔记和归档笔记</string>
@@ -286,7 +289,8 @@
     <string name="backup_restore_widgets">恢复小组件设置</string>
     <string name="backup_restore_widgets_desc">替换小组件的样式</string>
     <string name="backup_restore_file">从文件恢复</string>
-    <string name="backup_restore_message">选择要恢复的内容。笔记可以合并或替换。</string>
+    <string name="backup_restore_message">从备份文件恢复数据。</string>
+    <string name="backup_restore_dialog_message">选择备份文件以及要恢复的内容。笔记可以合并或替换。</string>
     <string name="backup_merge">合并笔记</string>
     <string name="backup_merge_desc">保留现有笔记，仅添加新笔记</string>
     <string name="backup_replace">替换笔记</string>
@@ -305,6 +309,9 @@
     <string name="settings_section_personalization">个性化</string>
     <string name="settings_section_data_updates">数据与更新</string>
     <string name="share_note_label">保存为笔记</string>
+    <string name="share_sheet_title">分享的文本</string>
+    <string name="share_sheet_new_note">新建笔记</string>
+    <string name="share_sheet_add">添加到末尾</string>
     <string name="typography_preview">一眼看清你的笔记\n第二行展示行距效果。</string>
     <string name="settings_line_spacing">行距</string>
     <string name="settings_line_spacing_default">默认</string>
@@ -331,7 +338,9 @@
     <string name="diagnostics_clear">清除日志</string>
     <string name="diagnostics_cleared">日志已清除</string>
     <string name="backup_notes_export_short">带日期的 JSON 或纯文本</string>
+    <string name="backup_notes_export_dialog_message">JSON 保留日期且可重新导入；纯文本仅保存笔记内容。</string>
     <string name="backup_notes_import_short">从 Singlenote 文件添加笔记</string>
+    <string name="backup_notes_import_dialog_message">选择 Singlenote 的 JSON 或文本文件；已存在的笔记会被跳过。</string>
     <string name="backup_nothing_restored">未恢复任何内容</string>
     <string name="brand_bold_prefix">Single</string>
     <string name="backup_section_auto">自动备份</string>
@@ -344,6 +353,7 @@
     <string name="backup_auto_picker_failed">无法使用该文件夹</string>
     <string name="backup_auto_title">计划备份</string>
     <string name="backup_auto_status_never">尚未备份</string>
+    <string name="backup_auto_needs_folder">请在下方选择文件夹以启用</string>
     <string name="backup_auto_status_done">上次备份：%1$s</string>
     <string name="backup_auto_schedule_message">选择完整备份的保存频率。</string>
     <string name="backup_auto_frequency_custom">自定义</string>

@@ -19,6 +19,10 @@ data class PinnedNotificationContent(
     val visibility: Int,
     val publicTitle: String,
     val publicBody: String,
+    // When the note is hidden from the lock screen entirely, no public
+    // version may be attached: Android would otherwise render that public
+    // version on the lock screen instead of hiding the notification.
+    val hidePublicVersion: Boolean = false,
 )
 
 /**
@@ -33,7 +37,8 @@ data class PinnedNotificationContent(
  * (USER_PRESENT or an unlocked activity resume), never inferred from the
  * keyguard API, which lies on some OEM ROMs while the lock screen is up.
  * [forceConcealed] overrides even a revealed flag for screen events, so a
- * wake can never briefly show the note.
+ * wake can never briefly show the note. [hideOnLockscreen] is the separate
+ * opt-in that keeps the notification itself off the lock screen.
  */
 fun pinnedNotificationContent(
     note: Note?,
@@ -41,6 +46,7 @@ fun pinnedNotificationContent(
     pinned: Boolean,
     titleFirstLine: Boolean,
     lockscreenVisible: Boolean,
+    hideOnLockscreen: Boolean,
     noteRevealed: Boolean,
     forceConcealed: Boolean,
     defaultTitle: String,
@@ -64,16 +70,22 @@ fun pinnedNotificationContent(
     // Conceal by default. Only an explicit reveal (USER_PRESENT / foreground
     // resume while unlocked) can show the note, and a screen event always
     // forces the placeholder back — no reliance on keyguard readings.
-    val concealed = !lockscreenVisible && (!noteRevealed || forceConcealed)
+    val locked = !noteRevealed || forceConcealed
+    // "Hide note on lock screen" is a separate opt-in from "Hide note until
+    // unlocked": the note stays in the unlocked shade, but the whole
+    // notification (including the placeholder) is kept off the lock screen.
+    val hideFromLockscreen = hideOnLockscreen && locked
+    val concealed = (hideFromLockscreen || !lockscreenVisible) && locked
 
     // Opted in: fully public. Opted out and concealed: private with a generic
     // public version, so the placeholder is visible on the lock screen.
-    // Opted out but revealed (full note): SECRET — the platform hides the
-    // whole notification on a secure lock screen even in the gap between the
-    // lock screen appearing and our SCREEN_OFF receiver concealing the post.
-    // SECRET notifications still appear normally in the unlocked shade.
+    // Hidden from the lock screen (or a revealed private note): SECRET — the
+    // platform hides the whole notification on a secure lock screen even in
+    // the gap between the lock screen appearing and our SCREEN_OFF receiver
+    // concealing the post. SECRET notifications appear in the unlocked shade.
     val visibility =
         when {
+            hideFromLockscreen -> NotificationCompat.VISIBILITY_SECRET
             lockscreenVisible -> NotificationCompat.VISIBILITY_PUBLIC
             concealed -> NotificationCompat.VISIBILITY_PRIVATE
             else -> NotificationCompat.VISIBILITY_SECRET
@@ -83,6 +95,7 @@ fun pinnedNotificationContent(
         title = if (concealed) defaultTitle else fullTitle,
         body = if (concealed) hiddenBody else fullBody,
         visibility = visibility,
+        hidePublicVersion = hideFromLockscreen,
         // Always give Android a generic public version. Without one the
         // system builds it from the full notification, which can carry the
         // note text (or its first line as the title) onto the lock screen in

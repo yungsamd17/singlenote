@@ -11,6 +11,7 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_MEDIUM
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_SMALL
 import com.yungsamd17.singlenote.data.ArchiveStore
 import com.yungsamd17.singlenote.data.NoteStore
+import com.yungsamd17.singlenote.util.MAX_NOTE_LENGTH
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -83,6 +84,16 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
 
     private var currentNoteId: Long? = null
     private var saveJob: Job? = null
+    // The content the stored row held at the last sync point: either what
+    // this ViewModel wrote itself or what it adopted from another writer.
+    // Room re-emits the same row whenever anything in the table changes, so
+    // this marker tells our own echo (and a stale re-emission) apart from a
+    // real edit made elsewhere, such as the notification's inline reply.
+    private var lastKnownContent: String = ""
+    // The timestamp of the row we handled last. Room's flow can hand over
+    // an older snapshot after a newer one when the editor is busy, and that
+    // stale row must never overwrite what is on screen.
+    private var lastUpdatedAt: Long = 0L
     // True while a quick action (the notification, the tile, the widget)
     // puts a new note in the place of a pinned one. The new note takes the
     // pin, so the blank editor must not unpin it the way an emptied note
@@ -120,6 +131,34 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
         _text.value = capped
         if (capped.isBlank()) unpinIfPinned()
         scheduleSave()
+    }
+
+    /**
+     * Share-sheet choice: replace the note on screen with the shared text.
+     * The note keeps its id (and its pin, if any), so this is an edit of the
+     * same note rather than a new one.
+     */
+    fun replaceActiveText(text: String) {
+        if (text.isBlank()) return
+        saveJob?.cancel()
+        onTextChange(text)
+        flushSave()
+    }
+
+    /**
+     * Share-sheet or notification Edit choice: append the text on a new line.
+     * Returns false when the note is full, so the caller can show the limit
+     * hint instead of silently adding text past the budget.
+     */
+    fun appendActiveText(text: String, maxLength: Int): Boolean {
+        if (text.isBlank()) return true
+        val current = _text.value
+        val updated = if (current.isBlank()) text else "$current\n$text"
+        if (updated.length > maxLength) return false
+        saveJob?.cancel()
+        onTextChange(updated)
+        flushSave()
+        return true
     }
 
     fun refreshFromDatabase() {
@@ -323,23 +362,100 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
         }
     }
 
-    private suspend fun persist() = store.saveActive(_text.value)
+    private suspend fun persist() {
+        val content = _text.value
+        // Mark the write before it lands: the Room flow can emit the new row
+        // while this call is still returning, and the marker has to be in
+        // place before that emission is handled.
+        lastKnownContent = content
+        store.saveActive(content)
+    }
 
+    /**
+     * Takes over the stored note.
+     *
+     * The row can change under us: the notification's inline reply writes to
+     * the database while the app sits in the background, and the archive
+     * screen can restore a note while this ViewModel is alive. A row that
+     * changed its content without changing its id is an outside edit and has
+     * to reach the editor - the old "same id means nothing changed" rule
+     * silently dropped those edits, so the notification showed the addition
+     * while the app kept showing the old text.
+     */
     private fun adopt(note: Note?) {
-        if (note?.id == currentNoteId) return
+        val content = note?.content.orEmpty()
+        val id = note?.id
+        val updatedAt = note?.updatedAt ?: 0L
+        if (id == null) {
+            // The row is gone: the note was archived or deleted. When this
+            // ViewModel did it, the editor was already cleared and the
+            // repository already dropped the pin, so there is nothing left
+            // to adopt - and touching the pin here would race an outside
+            // writer that puts a new note (and its pin) in place.
+            if (currentNoteId == null) return
+            // Another writer removed the note: the editor follows.
+            saveJob?.cancel()
+            currentNoteId = null
+            lastKnownContent = content
+            lastUpdatedAt = updatedAt
+            _text.value = content
+            return
+        }
+        if (id == currentNoteId) {
+            // An older snapshot of our own write: the flow delivered it
+            // after a newer row. It must not replace what is on screen.
+            if (updatedAt < lastUpdatedAt) return
+            // The row still holds what we last wrote or read: our own echo,
+            // or a re-emission of the same row after an unrelated change.
+            if (content == lastKnownContent) {
+                lastUpdatedAt = updatedAt
+                return
+            }
+            // Already on screen: only the marker has to move.
+            if (content == _text.value) {
+                lastKnownContent = content
+                lastUpdatedAt = updatedAt
+                return
+            }
+            // Somebody else changed the note under us. Keystrokes that are
+            // still unsaved are kept and the other writer's addition is
+            // carried over, so a reply is never dropped by a half-typed word.
+            val base = lastKnownContent
+            val local = _text.value
+            val merged = if (base.isNotEmpty() && content.startsWith(base) && local.startsWith(base)) {
+                local + content.substring(base.length)
+            } else content
+            saveJob?.cancel()
+            lastKnownContent = content
+            lastUpdatedAt = updatedAt
+            _text.value = merged
+            // The merged text is not what the other writer stored, so it has
+            // to be written back.
+            if (merged != content) scheduleSave()
+            return
+        }
+        // A different row: the note was archived, replaced, restored, or a
+        // new one was created (the notification's New note reply).
         saveJob?.cancel()
-        currentNoteId = note?.id
+        currentNoteId = id
+        lastKnownContent = content
+        lastUpdatedAt = updatedAt
         // Never truncate here: a note saved under a smaller font holds more
         // characters than a larger font allows, and must survive relaunch
         // unchanged regardless of the current text-size setting.
-        _text.value = note?.content.orEmpty()
-        if (note?.content.isNullOrBlank()) {
+        _text.value = content
+        if (content.isBlank()) {
             if (keepPinnedForNextNote) {
                 // A quick action put a new note in the place of the pinned
                 // one: the new note takes the pin, so the notification comes
                 // back as soon as there is something to show.
                 keepPinnedForNextNote = false
             } else {
+                // The row is still there but empty: the note was emptied, so
+                // the pin goes with it. A row that vanished was archived or
+                // deleted, and both of those already drop the pin in the
+                // repository - touching it here would race an outside
+                // writer that puts a new note, and its pin, in place.
                 unpinIfPinned()
             }
         } else {
@@ -370,7 +486,7 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
         // guard — so the note holds as many characters as visibly fit its
         // fixed card. Smaller font fits more. The ViewModel backstop above
         // stays at the absolute max so stored notes are never truncated.
-        const val MAX_LENGTH_SMALL = 1000
+        const val MAX_LENGTH_SMALL = MAX_NOTE_LENGTH
         const val MAX_LENGTH_MEDIUM = 600
         const val MAX_LENGTH_LARGE = 400
 

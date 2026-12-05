@@ -24,9 +24,9 @@ visible everywhere — home screen widget, pinned notification, and quick settin
 See the [changelog](CHANGELOGS.md) for release history and pending changes.
 
 - **Notes & archive** — one autosaved note, plus an archive to restore, delete and sort older ones
-- **Quick access** — widget, pinned notification, quick-settings tile and launcher shortcuts for a new note, the archive and settings
+- **Quick access** — widget (3×2 by default), pinned notification with an optional inline Edit reply (edits the note without opening the app), quick-settings tile and launcher shortcuts for a new note, the archive and settings
 - **Backup & restore** — full local backups and notes-only export/import, with optional scheduled copies to a folder you pick
-- **Share & copy** — copy or share from the top bar; shared text or links become a new note
+- **Share & copy** — copy or share from the top bar; shared text or links open a sheet to replace your note or add to its end
 - **Personalization** — themes, accents, dynamic colors, AMOLED/monochrome, app and note fonts, spacing and text sizes
 - **Widgets** — live preview and adjustable style, size, text and tap action when adding or long-pressing a widget
 - **Updates & languages** — release notes, update checks and 12 languages that follow the system; pick one in Settings → Language

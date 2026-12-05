@@ -14,11 +14,11 @@ If you enable **automatic backups** there, a full backup is written on your chos
 
 ## Copy and share
 
-Copy puts plain text on the system clipboard; the system may show a preview, and it may linger in keyboard history. Share sends plain text to the app you choose. The system share sheet also offers **Save as note**: text you share into Singlenote becomes a new note on this device (the current note is archived first, as with New note). Nothing is uploaded. Backup and notes-only export write unencrypted JSON or plain-text files to the location you select through the Android document picker; no storage permission is requested. A document provider may store or synchronize those files according to its own settings. Importing a backup reads the file you pick and can replace the selected data on this device. See [ARCHIVE.md](ARCHIVE.md).
+Copy puts plain text on the system clipboard; the system may show a preview, and it may linger in keyboard history. Share sends plain text to the app you choose. The system share sheet also offers **Save as note**: sharing text into Singlenote opens the app with a sheet where you can **Make new note** (your current note is archived first, never deleted, and you can Undo) or add the text to its end. The pinned notification always shows **New note** and **Edit** actions with an inline reply field. **Edit** adds the text you type to the note in the background without opening the app; **New note** opens the same inline input but starts a new note (your current note is archived first, never deleted, and a pinned note keeps its pin). There is no setting to turn these off. Nothing is uploaded. Backup and notes-only export write unencrypted JSON or plain-text files to the location you select through the Android document picker; no storage permission is requested. A document provider may store or synchronize those files according to its own settings. Importing a backup reads the file you pick and can replace the selected data on this device. See [ARCHIVE.md](ARCHIVE.md).
 
 ## Permissions
 
-- **Notifications (optional):** only to pin your note so it stays visible.
+- **Notifications (optional):** only to pin your note so it stays visible and to deliver the optional inline Edit reply to a background receiver. Swiping the pinned notification away unpins the note; the app does not re-post it.
 - **Foreground service (only while a note is pinned):** keeps the pinned notification and its lock/unlock updates alive on devices that stop background work. It only shows the pinned-note notification.
 - **Boot receiver:** re-posts the pinned note after a restart.
 - **Document picker (on demand):** backup and import use the system file picker, which grants access to the single file you choose. No storage permission is requested or held.
@@ -28,7 +28,7 @@ The app never asks for location, camera or microphone access.
 
 ## File and share access
 
-These are optional actions, not app permissions. Manual backups use the Android document picker, which opens only the file you choose. Automatic backups write to the folder you choose once, with the permission the system grants for that folder. Sharing text into Singlenote through the system share sheet needs no access to your files; the text becomes a new note on this device.
+These are optional actions, not app permissions. Manual backups use the Android document picker, which opens only the file you choose. Automatic backups write to the folder you choose once, with the permission the system grants for that folder. Sharing text into Singlenote through the system share sheet needs no access to your files; the sheet lets you make the text a new note (your current note is archived first, never deleted, and you can Undo) or add the text to its end on this device.
 
 ## Network
 

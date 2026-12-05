@@ -6,6 +6,10 @@ import org.json.JSONArray
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /**
  * Public GitHub release info, fetched on demand only (changelog sheet,
@@ -25,6 +29,8 @@ object GithubReleases {
         val body: String,
         val htmlUrl: String,
         val apkUrl: String?,
+        // GitHub's ISO-8601 publication timestamp, shown in the changelog.
+        val publishedAt: String? = null,
     )
 
     suspend fun fetch(limit: Int = 20): List<Release> = withContext(Dispatchers.IO) {
@@ -94,11 +100,28 @@ object GithubReleases {
                 name = item.optString("name").ifBlank { item.optString("tag_name") },
                 body = item.optString("body"),
                 htmlUrl = item.optString("html_url"),
-                apkUrl = apkUrl
+                apkUrl = apkUrl,
+                publishedAt = item.optString("published_at").ifBlank { null }
             )
         }
         return releases
     }
+
+    /**
+     * Formats GitHub's publication timestamp for the changelog in the
+     * device's locale. Returns null for a missing or unparseable value so the
+     * date row can be left out instead of showing "Released null".
+     */
+    internal fun formatReleaseDate(iso: String?): String? =
+        try {
+            if (iso.isNullOrBlank()) null
+            else {
+                val date = Instant.parse(iso).atZone(ZoneId.systemDefault()).toLocalDate()
+                DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault()).format(date)
+            }
+        } catch (_: Exception) {
+            null
+        }
 
     private const val API = "https://api.github.com/repos/yungsamd17/singlenote"
 }

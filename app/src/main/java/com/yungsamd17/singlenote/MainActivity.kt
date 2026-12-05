@@ -102,6 +102,7 @@ class MainActivity : ComponentActivity() {
                 body = context.getString(R.string.update_test_body),
                 htmlUrl = "https://github.com/yungsamd17/singlenote/releases",
                 apkUrl = null,
+                publishedAt = "2026-12-01T09:00:00Z",
             )
     }
     private var widgetAction by mutableStateOf<String?>(null)
@@ -338,7 +339,9 @@ class MainActivity : ComponentActivity() {
                         navController.navigate(route) { launchSingleTop = true }
                     }
                     LaunchedEffect(widgetAction, quickCapture, sharedText) {
-                        if ((widgetAction != null || quickCapture || sharedText != null) && navController.currentDestination?.route != "note") {
+                        if ((widgetAction != null || quickCapture || sharedText != null) &&
+                            navController.currentDestination?.route != "note"
+                        ) {
                             navController.navigate("note") { popUpTo("note") { inclusive = false }; launchSingleTop = true }
                         }
                     }

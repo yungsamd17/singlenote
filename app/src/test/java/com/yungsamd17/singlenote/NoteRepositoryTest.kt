@@ -108,6 +108,7 @@ class NoteRepositoryTest {
         override val pinned = MutableStateFlow(false)
         override val notificationsEnabled = MutableStateFlow(true)
         override val lockscreenVisible = MutableStateFlow(false)
+        override val hideOnLockscreen = MutableStateFlow(false)
         override val notificationTitleFirstLine = MutableStateFlow(false)
         override val updateChecksEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(THEME_SYSTEM)
@@ -128,9 +129,14 @@ class NoteRepositoryTest {
             lockscreenVisible.value = value
         }
 
+        override suspend fun setHideOnLockscreen(value: Boolean) {
+            hideOnLockscreen.value = value
+        }
+
         override suspend fun setNotificationTitleFirstLine(value: Boolean) {
             notificationTitleFirstLine.value = value
         }
+
 
         override suspend fun setUpdateChecksEnabled(value: Boolean) {
             updateChecksEnabled.value = value

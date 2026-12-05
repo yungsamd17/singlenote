@@ -42,7 +42,14 @@ silently drift from the entity. `NoteDaoTest` runs the DAO against SQLite, inclu
 the unique active-slot guard.
 
 `NoteViewModel` updates editor state immediately, debounce-saves after 500 ms,
-and flushes on lifecycle stop. Stored notes remain intact when changing font or
+and flushes on lifecycle stop. It also watches the active-note row, so a write
+from another writer (the notification's inline reply) reaches a resumed editor:
+the row's content is compared with the content the ViewModel last wrote or read,
+so its own echo is ignored while a real outside change is adopted, with
+unsaved keystrokes kept and the outside addition carried over. A row that is
+older than the one already handled is a late snapshot from Room's flow and is
+dropped, so it can never replace what is on screen. Stored notes
+remain intact when changing font or
 size. Repository content-change broadcasts are throttled with a trailing update;
 archive, restore, delete and other explicit mutations notify immediately. Avoid
 adding a second writer or bypassing repository invalidation. Full-backup restores
@@ -100,14 +107,24 @@ Launcher caching and monochrome themed icons remain under launcher control.
   so a widget that is added again starts with them.
 - `tile/`: quick-settings service displays a note preview and launches the editor for a new note, archiving the active note first.
 - `notify/`: pinned-note notification, content visibility, actions and boot/update
-  restoration. Turning off notifications also clears the pinned preference.
+  restoration. The channel is silent. `PinnedNotificationContent` also decides
+  whether the post is hidden entirely from the lock screen; `PinActionReceiver`
+  is the notification's delete intent and unpins the note when the user swipes
+  the post away (it never respawns). `NotificationReplyReceiver` handles the
+  Edit action's inline reply in the background, so the app never opens; the
+  action is New note by default (it archives the note on screen when it has
+  content and starts the reply as a new note), with Add to note and Off as the
+  other choices. Turning off notifications also clears the pinned preference.
 - `util/AppShortcuts.kt`: dynamic launcher shortcuts (New note, Archive,
   Settings). They are published at runtime and after a language change, and
   their intents carry the same action token as the widget and notification.
 - `ShareNoteActivity`: exported `ACTION_SEND` / `text/plain` share-sheet target.
   It forwards only the shared text to MainActivity with the app's own token;
-  MainActivity runs the same quick-capture path as the tile and notification
-  (archive the current note, keep the pin, start a new note with the text).
+  NoteScreen shows a bottom sheet to replace the current note or append the
+  text to its end. The notification's optional Edit action is a RemoteInput
+  reply delivered to a receiver that edits the note in the background (New
+  note archives the note on screen when it has content; Add to note appends on
+  a new line).
 
 Keep notification permission handling, intent validation and broadcast package
 scoping intact. Follow-app widget accents refresh when the app accent changes.

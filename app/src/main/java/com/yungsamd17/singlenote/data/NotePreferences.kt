@@ -25,6 +25,7 @@ interface PreferencesStore {
     val pinned: Flow<Boolean>
     val notificationsEnabled: Flow<Boolean>
     val lockscreenVisible: Flow<Boolean>
+    val hideOnLockscreen: Flow<Boolean>
     val notificationTitleFirstLine: Flow<Boolean>
     val updateChecksEnabled: Flow<Boolean>
     val themeMode: Flow<String>
@@ -44,7 +45,10 @@ interface PreferencesStore {
 
     suspend fun setLockscreenVisible(value: Boolean)
 
+    suspend fun setHideOnLockscreen(value: Boolean)
+
     suspend fun setNotificationTitleFirstLine(value: Boolean)
+
 
     suspend fun setUpdateChecksEnabled(value: Boolean)
 
@@ -241,10 +245,18 @@ class NotePreferences private constructor(private val context: Context) : Prefer
     // setting keep their stored choice.
     override val lockscreenVisible: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_LOCKSCREEN_VISIBLE] ?: true }
+    // Off by default: the note stays visible on the lock screen as before.
+    // Turning this on hides the whole pinned notification from the lock
+    // screen (no note and no placeholder), while keeping it in the shade.
+    override val hideOnLockscreen: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[KEY_HIDE_ON_LOCKSCREEN] ?: false }
     // Off by default: the pinned notification keeps its own title until the
     // user asks for the note's first line to take its place.
     override val notificationTitleFirstLine: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_NOTIFICATION_TITLE_FIRST_LINE] ?: false }
+    // "New note" by default: the notification's inline reply starts a new
+    // note and archives the one on screen, so a reply never overwrites it.
+    // Off stays available for users who do not want the action at all.
     // On by default: a launch-time check offers a "new version" dialog, which
     // can be dismissed forever from the dialog or from Settings.
     override val updateChecksEnabled: Flow<Boolean> =
@@ -272,9 +284,14 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         context.settingsDataStore.edit { it[KEY_LOCKSCREEN_VISIBLE] = value }
     }
 
+    override suspend fun setHideOnLockscreen(value: Boolean) {
+        context.settingsDataStore.edit { it[KEY_HIDE_ON_LOCKSCREEN] = value }
+    }
+
     override suspend fun setNotificationTitleFirstLine(value: Boolean) {
         context.settingsDataStore.edit { it[KEY_NOTIFICATION_TITLE_FIRST_LINE] = value }
     }
+
 
     override suspend fun setUpdateChecksEnabled(value: Boolean) {
         context.settingsDataStore.edit { it[KEY_UPDATE_CHECKS] = value }
@@ -332,6 +349,7 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_PINNED = booleanPreferencesKey(KEY_PINNED_NAME)
         val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
         val KEY_LOCKSCREEN_VISIBLE = booleanPreferencesKey("lockscreen_visible")
+        val KEY_HIDE_ON_LOCKSCREEN = booleanPreferencesKey("hide_on_lockscreen")
         val KEY_NOTIFICATION_TITLE_FIRST_LINE = booleanPreferencesKey("notification_title_first_line")
         val KEY_UPDATE_CHECKS = booleanPreferencesKey("update_checks_enabled")
         val KEY_THEME = stringPreferencesKey("theme_mode")
@@ -362,6 +380,9 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         const val SIZE_SMALL = "small"
         const val SIZE_MEDIUM = "medium"
         const val SIZE_LARGE = "large"
+
+        const val EDIT_ACTION_NEW_NOTE = "new_note"
+        const val EDIT_ACTION_ADD_TO_NOTE = "add_to_note"
 
         const val ACCENT_DEFAULT = "default"
         const val ACCENT_BLUE = "blue"

@@ -8,12 +8,29 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Add a widget from the app.** Settings → Appearance and the toolbar of the customize screen can open the system widget picker. Both ask for confirmation first; if a widget is already on the home screen, the dialog explains that the launcher must remove it first and clears its saved style so the next widget starts from the remembered look.
+- **Edit from the notification.** Settings → Notifications has an **Edit action behavior** chooser: New note (the default), Add to note or Off. The pinned notification gains an **Edit** button with an inline reply field: type the text there and it edits the note in the background, without bringing the app to the foreground. New note archives the current note first (an empty note is replaced instead of archived); Add to note appends on a new line. It works from a cold start, not only when the app is open.
+- **Hide note on lock screen.** A separate Notifications toggle hides the pinned notification completely while the lock screen is up, including its placeholder. It is off by default and independent of **Hide note until unlocked**.
+- **Release dates in the changelog.** The changelog sheet now shows when the installed version was published, under its version heading.
+- **Add widget from the app.** Settings → Appearance and the toolbar of the customize screen can open the system widget picker. Both ask for confirmation first; if a widget is already on the home screen, the dialog explains that the launcher must remove it first and clears its saved style so the next widget starts from the remembered look.
+- **Word selection with a double tap.** Double-tapping a word in the editor selects the whole word. The cursor follows the top and bottom edges of the text box smoothly while its handle is dragged, and handles disappear as soon as glide-delete starts removing text.
 
 ### Changed
 
+- **Swiping the pinned notification away unpins the note.** The notification no longer respawns after dismissal; its description now says so. The pinned channel is silent by default, so re-posting it makes no sound.
+- **Share sheet choices.** Sharing text into Singlenote now opens a bottom sheet with **Replace my note**, **Add to the end** and **Cancel**, instead of silently creating a new note. Sharing text *from* Singlenote no longer offers our own **Save as note** target in the chooser.
+- **Widget size and taps.** New widgets start at 3×2 cells instead of 2×1. A single press anywhere on the widget now performs the chosen action on the first tap, without a highlight step on the note text.
+- **Archive timestamp placement.** "Edited/Archived X minutes ago" moved below the note and uses a font smaller than the smallest note text option.
+- **Shorter backup card descriptions.** Create backup and Restore from file now say what the dialogs do in one line. The dialogs themselves have their own, more detailed two-line descriptions. Scheduled backup now says that a folder must be chosen before it can be turned on.
 - **Widget customization screens match.** The system configuration screen — used when adding a widget or editing one from the home screen — now has the same **Customize widget** top bar and **Widget preview** section as the in-app screen, with no extra buttons. Both previews show a first-frame placeholder instead of a blank box while Glance renders the live one.
 - **Clearer widget labels.** The Appearance section is now just **Widget**, and the customization screen title matches its **Customize widget** row. The old Add widget card was removed from the body of that screen; the toolbar button replaces it.
+- **Reordered Notifications cards.** **Hide note on lock screen** now sits directly under **Show notifications**, ahead of **Hide note until unlocked**, so the two lock-screen switches are next to each other.
+
+### Fixed
+
+- **Typing at the character limit no longer steals the last character.** Inserting text in the middle of a full note is now rejected outright; only deletions and same-length replacements are allowed at the cap.
+- **Text selection and double-tap word selection work again.** The selection hand-off no longer races the text field's own tap handling, and Gboard's glide-delete hides the handles on the first deletion.
+- **A note edited from the notification now shows up in the app.** With **Add to note**, the reply was written to the note but the editor kept showing the old text when the app was sitting in the background; reopening it from recents brought back the stale version. The editor now follows the stored note, and keystrokes that were not saved yet are kept and carried along with the outside edit.
+- **The keyboard keeps its word suggestions while typing.** The editor no longer cancels Gboard's composing region while you type, so the suggestion strip stays useful instead of turning into a number row or a bare word strip. A note edited from the notification while the app is open no longer disturbs the keyboard either: the caret stays where you left it and a half-typed word survives.
 
 ## [1.1.0] - 2026-11-27
 

@@ -133,6 +133,14 @@
             </intent-filter>
         </receiver>
 
+        <!-- The delete intent of the pinned notification: swiping it away
+             unpins the note instead of re-posting the notification. -->
+        <!-- Inline reply from the pinned notification's Edit action: edits
+             the note in the background without opening the app. -->
+        <receiver
+            android:name=".notify.NotificationReplyReceiver"
+            android:exported="false" />
+
         <receiver
             android:name=".notify.PinActionReceiver"
             android:exported="false" />

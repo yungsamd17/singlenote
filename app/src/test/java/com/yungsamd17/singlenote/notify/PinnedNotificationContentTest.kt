@@ -29,6 +29,7 @@ class PinnedNotificationContentTest {
         pinned: Boolean = true,
         titleFirstLine: Boolean = false,
         lockscreenVisible: Boolean = false,
+        hideOnLockscreen: Boolean = false,
         noteRevealed: Boolean = true,
         forceConcealed: Boolean = false,
     ) = pinnedNotificationContent(
@@ -37,6 +38,7 @@ class PinnedNotificationContentTest {
         pinned = pinned,
         titleFirstLine = titleFirstLine,
         lockscreenVisible = lockscreenVisible,
+        hideOnLockscreen = hideOnLockscreen,
         noteRevealed = noteRevealed,
         forceConcealed = forceConcealed,
         defaultTitle = defaultTitle,
@@ -166,6 +168,49 @@ class PinnedNotificationContentTest {
         // style and public version) must be free of the note text.
         listOf(result.title, result.body, result.publicTitle, result.publicBody)
             .forEach { assertFalse(it.contains(secret)) }
+    }
+
+    @Test
+    fun hidingFromTheLockScreenKeepsTheNoteInTheShade() {
+        val locked = content(
+            note = note("secret line"),
+            hideOnLockscreen = true,
+            noteRevealed = false,
+        )!!
+
+        assertEquals(defaultTitle, locked.title)
+        assertEquals(hiddenBody, locked.body)
+        assertEquals(NotificationCompat.VISIBILITY_SECRET, locked.visibility)
+        // No public version: Android must not render a placeholder either.
+        assertEquals(true, locked.hidePublicVersion)
+    }
+
+    @Test
+    fun hidingFromTheLockScreenShowsTheNoteAfterUnlock() {
+        val unlocked = content(
+            note = note("secret line"),
+            lockscreenVisible = true,
+            hideOnLockscreen = true,
+            noteRevealed = true,
+        )!!
+
+        assertEquals("secret line", unlocked.body)
+        assertEquals(false, unlocked.hidePublicVersion)
+        assertEquals(NotificationCompat.VISIBILITY_PUBLIC, unlocked.visibility)
+    }
+
+    @Test
+    fun aScreenEventHidesTheNoteEvenWhenTheLockScreenOptionIsOn() {
+        val result = content(
+            note = note("secret line"),
+            hideOnLockscreen = true,
+            noteRevealed = true,
+            forceConcealed = true,
+        )!!
+
+        assertEquals(hiddenBody, result.body)
+        assertEquals(NotificationCompat.VISIBILITY_SECRET, result.visibility)
+        assertEquals(true, result.hidePublicVersion)
     }
 
     @Test
