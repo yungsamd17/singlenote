@@ -154,7 +154,11 @@ object PinNotification {
         // fresh note (the current note is archived, never deleted; a pinned
         // note keeps its pin). No setting; always shown.
         val quickCaptureAction =
-            NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_NEW_NOTE)
+            NotificationReplyReceiver.replyIntent(
+                context,
+                NotePreferences.EDIT_ACTION_NEW_NOTE,
+                NotificationReplyReceiver.REQUEST_NEW_NOTE_REPLY,
+            )
         // Inline reply: the text goes straight to a background receiver, which
         // edits the note without bringing the app to the foreground. New note
         // by default; gated by the same token as the other notification

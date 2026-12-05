@@ -78,11 +78,15 @@ class NotificationReplyReceiver : BroadcastReceiver() {
         const val KEY_TEXT_REPLY = "notification_reply"
         const val EXTRA_MODE = "notification_edit_mode"
         private const val REQUEST_REPLY = 1004
+        const val REQUEST_NEW_NOTE_REPLY = 1005
 
-        fun replyIntent(context: Context, mode: String): PendingIntent =
+        fun replyIntent(context: Context, mode: String, requestCode: Int = REQUEST_REPLY): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
-                REQUEST_REPLY,
+                // Distinct request codes: New note and Edit must NOT share a
+                // PendingIntent, or FLAG_UPDATE_CURRENT lets the last-built
+                // one overwrite EXTRA_MODE and both actions behave alike.
+                requestCode,
                 Intent(context, NotificationReplyReceiver::class.java)
                     .setAction(ACTION_REPLY)
                     .putExtra(EXTRA_MODE, mode)
