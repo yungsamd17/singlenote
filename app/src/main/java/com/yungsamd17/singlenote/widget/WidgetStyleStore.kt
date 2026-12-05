@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 internal data class WidgetOptions(
     val theme: String = "system",
     val accent: String = "app",
-    val size: String = "medium",
+    val size: String = "22",
     val action: String = "open",
-    val titleSize: Int = 12,
+    val titleSize: Int = 16,
     val showTitle: Boolean = true,
     val opacity: Int = 100,
 )
@@ -148,9 +148,9 @@ internal object WidgetStyleStore {
         return WidgetOptions(
             theme = storage.getString(key, "system"),
             accent = widgetAccentSetting(storage.getString("$key.accent", "app")),
-            size = storage.getString("$key.size", "medium"),
+            size = storage.getString("$key.size", "22"),
             action = storage.getString("$key.action", "open"),
-            titleSize = storage.getInt("$key.titleSize", 12).coerceIn(8, 24),
+            titleSize = storage.getInt("$key.titleSize", 16).coerceIn(8, 24),
             showTitle = storage.getBoolean("$key.showTitle", true),
             opacity = storage.getInt("$key.opacity", 100).coerceIn(0, 100),
         )
