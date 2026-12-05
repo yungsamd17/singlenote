@@ -44,7 +44,6 @@ class NoteViewModelTest {
         override val lockscreenVisible = MutableStateFlow(false)
         override val hideOnLockscreen = MutableStateFlow(false)
         override val notificationTitleFirstLine = MutableStateFlow(false)
-        override val notificationEditAction = MutableStateFlow("off")
         override val updateChecksEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(THEME_SYSTEM)
         override val fontFamily = MutableStateFlow(FONT_DEFAULT)
@@ -109,9 +108,6 @@ class NoteViewModelTest {
             notificationTitleFirstLine.value = value
         }
 
-        override suspend fun setNotificationEditAction(value: String) {
-            notificationEditAction.value = value
-        }
 
         override suspend fun setUpdateChecksEnabled(value: Boolean) {
             updateChecksEnabled.value = value

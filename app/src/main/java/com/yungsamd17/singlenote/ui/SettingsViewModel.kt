@@ -65,8 +65,6 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
     // New note by default, matching the DataStore default: the inline reply
     // starts a new note and archives the one on screen, so a reply never
     // overwrites it.
-    val notificationEditAction: StateFlow<String> = store.notificationEditAction
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), EDIT_ACTION_NEW_NOTE)
 
     fun setNotificationTitleFirstLine(value: Boolean) {
         viewModelScope.launch { store.setNotificationTitleFirstLine(value) }
@@ -76,9 +74,6 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
         viewModelScope.launch { store.setHideOnLockscreen(value) }
     }
 
-    fun setNotificationEditAction(value: String) {
-        viewModelScope.launch { store.setNotificationEditAction(value) }
-    }
 
     // On by default, matching the DataStore default: a launch-time GitHub
     // check offers a "new version" dialog until the user opts out.
@@ -143,7 +138,6 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
             store.lockscreenVisible.first()
             store.hideOnLockscreen.first()
             store.notificationTitleFirstLine.first()
-            store.notificationEditAction.first()
             store.updateChecksEnabled.first()
             store.dynamicColors.first()
             store.amoled.first()

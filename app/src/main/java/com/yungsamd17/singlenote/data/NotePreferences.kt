@@ -27,7 +27,6 @@ interface PreferencesStore {
     val lockscreenVisible: Flow<Boolean>
     val hideOnLockscreen: Flow<Boolean>
     val notificationTitleFirstLine: Flow<Boolean>
-    val notificationEditAction: Flow<String>
     val updateChecksEnabled: Flow<Boolean>
     val themeMode: Flow<String>
     val fontFamily: Flow<String>
@@ -50,7 +49,6 @@ interface PreferencesStore {
 
     suspend fun setNotificationTitleFirstLine(value: Boolean)
 
-    suspend fun setNotificationEditAction(value: String)
 
     suspend fun setUpdateChecksEnabled(value: Boolean)
 
@@ -259,10 +257,6 @@ class NotePreferences private constructor(private val context: Context) : Prefer
     // "New note" by default: the notification's inline reply starts a new
     // note and archives the one on screen, so a reply never overwrites it.
     // Off stays available for users who do not want the action at all.
-    override val notificationEditAction: Flow<String> =
-        context.settingsDataStore.data.map {
-            it[KEY_NOTIFICATION_EDIT_ACTION] ?: EDIT_ACTION_NEW_NOTE
-        }
     // On by default: a launch-time check offers a "new version" dialog, which
     // can be dismissed forever from the dialog or from Settings.
     override val updateChecksEnabled: Flow<Boolean> =
@@ -298,9 +292,6 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         context.settingsDataStore.edit { it[KEY_NOTIFICATION_TITLE_FIRST_LINE] = value }
     }
 
-    override suspend fun setNotificationEditAction(value: String) {
-        context.settingsDataStore.edit { it[KEY_NOTIFICATION_EDIT_ACTION] = value }
-    }
 
     override suspend fun setUpdateChecksEnabled(value: Boolean) {
         context.settingsDataStore.edit { it[KEY_UPDATE_CHECKS] = value }
@@ -360,7 +351,6 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_LOCKSCREEN_VISIBLE = booleanPreferencesKey("lockscreen_visible")
         val KEY_HIDE_ON_LOCKSCREEN = booleanPreferencesKey("hide_on_lockscreen")
         val KEY_NOTIFICATION_TITLE_FIRST_LINE = booleanPreferencesKey("notification_title_first_line")
-        val KEY_NOTIFICATION_EDIT_ACTION = stringPreferencesKey("notification_edit_action")
         val KEY_UPDATE_CHECKS = booleanPreferencesKey("update_checks_enabled")
         val KEY_THEME = stringPreferencesKey("theme_mode")
         val KEY_FONT_FAMILY = stringPreferencesKey("font_family")
@@ -391,10 +381,8 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         const val SIZE_MEDIUM = "medium"
         const val SIZE_LARGE = "large"
 
-        const val EDIT_ACTION_OFF = "off"
         const val EDIT_ACTION_NEW_NOTE = "new_note"
         const val EDIT_ACTION_ADD_TO_NOTE = "add_to_note"
-        val EDIT_ACTIONS = listOf(EDIT_ACTION_OFF, EDIT_ACTION_NEW_NOTE, EDIT_ACTION_ADD_TO_NOTE)
 
         const val ACCENT_DEFAULT = "default"
         const val ACCENT_BLUE = "blue"

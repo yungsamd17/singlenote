@@ -37,7 +37,6 @@ class SettingsViewModelTest {
         override val lockscreenVisible = MutableStateFlow(true)
         override val hideOnLockscreen = MutableStateFlow(false)
         override val notificationTitleFirstLine = MutableStateFlow(false)
-        override val notificationEditAction = MutableStateFlow("off")
         override val updateChecksEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(THEME_SYSTEM)
         override val fontFamily = MutableStateFlow(FONT_DEFAULT)
@@ -59,7 +58,6 @@ class SettingsViewModelTest {
         override suspend fun setLockscreenVisible(value: Boolean) { lockscreenVisible.value = value }
         override suspend fun setHideOnLockscreen(value: Boolean) { hideOnLockscreen.value = value }
         override suspend fun setNotificationTitleFirstLine(value: Boolean) { notificationTitleFirstLine.value = value }
-        override suspend fun setNotificationEditAction(value: String) { notificationEditAction.value = value }
         override suspend fun setUpdateChecksEnabled(value: Boolean) { updateChecksEnabled.value = value }
         override suspend fun setThemeMode(value: String) { themeMode.value = value }
         override suspend fun setFontFamily(value: String) { fontFamily.value = value }
@@ -136,7 +134,6 @@ class SettingsViewModelTest {
         model.setLockscreenVisible(false)
         model.setHideOnLockscreen(true)
         model.setNotificationTitleFirstLine(true)
-        model.setNotificationEditAction("add_to_note")
         model.setUpdateChecksEnabled(false)
         model.setDynamicColors(true)
         model.setAmoled(true)
@@ -153,8 +150,7 @@ class SettingsViewModelTest {
         assertFalse(store.lockscreenVisible.value)
         assertTrue(store.hideOnLockscreen.value)
         assertTrue(store.notificationTitleFirstLine.value)
-        assertEquals("add_to_note", store.notificationEditAction.value)
-        assertFalse(store.updateChecksEnabled.value)
+                assertFalse(store.updateChecksEnabled.value)
         assertTrue(store.dynamicColors.value)
         assertTrue(store.amoled.value)
         assertTrue(store.monochrome.value)
