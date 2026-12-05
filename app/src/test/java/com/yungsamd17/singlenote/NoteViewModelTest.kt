@@ -42,7 +42,9 @@ class NoteViewModelTest {
         override val pinned = MutableStateFlow(false)
         override val notificationsEnabled = MutableStateFlow(true)
         override val lockscreenVisible = MutableStateFlow(false)
+        override val hideOnLockscreen = MutableStateFlow(false)
         override val notificationTitleFirstLine = MutableStateFlow(false)
+        override val notificationEditAction = MutableStateFlow("off")
         override val updateChecksEnabled = MutableStateFlow(true)
         override val themeMode = MutableStateFlow(THEME_SYSTEM)
         override val fontFamily = MutableStateFlow(FONT_DEFAULT)
@@ -58,8 +60,18 @@ class NoteViewModelTest {
 
         override suspend fun saveActive(content: String) {
             savedContent = content
-            if (activeNote.value == null && content.isNotBlank()) {
-                activeNote.value = Note(id = 1, content = content, createdAt = 0, updatedAt = 0)
+            // Mirrors NoteRepository: the stored row keeps its id and only
+            // its content changes, so the active note flow re-emits the same
+            // row. That is what an outside writer (the notification's inline
+            // reply) does too.
+            val existing = activeNote.value
+            when {
+                existing == null && content.isBlank() -> Unit
+                existing == null ->
+                    activeNote.value = Note(id = 1, content = content, createdAt = 0, updatedAt = 0)
+                existing.content != content ->
+                    activeNote.value = existing.copy(content = content, updatedAt = existing.updatedAt + 1)
+                else -> Unit
             }
         }
 
@@ -89,8 +101,16 @@ class NoteViewModelTest {
             lockscreenVisible.value = value
         }
 
+        override suspend fun setHideOnLockscreen(value: Boolean) {
+            hideOnLockscreen.value = value
+        }
+
         override suspend fun setNotificationTitleFirstLine(value: Boolean) {
             notificationTitleFirstLine.value = value
+        }
+
+        override suspend fun setNotificationEditAction(value: String) {
+            notificationEditAction.value = value
         }
 
         override suspend fun setUpdateChecksEnabled(value: Boolean) {
@@ -219,6 +239,102 @@ class NoteViewModelTest {
         assertFalse(store.deleteRequested)
         assertEquals("https://example.com/article", store.savedContent)
         assertEquals("https://example.com/article", vm.text.value)
+    }
+
+    @Test
+    fun sharedTextCanReplaceTheNoteWithoutArchivingIt() = runTest {
+        installMain()
+        val store = FakeNoteStore()
+        val vm = NoteViewModel(store)
+        advanceUntilIdle()
+
+        vm.onTextChange("old note")
+        advanceUntilIdle()
+        vm.replaceActiveText("shared text")
+        advanceUntilIdle()
+
+        assertFalse(store.archiveRequested)
+        assertEquals("shared text", vm.text.value)
+        assertEquals("shared text", store.savedContent)
+    }
+
+    @Test
+    fun sharedTextIsAppendedOnANewLineAndRejectedWhenFull() = runTest {
+        installMain()
+        val store = FakeNoteStore()
+        val vm = NoteViewModel(store)
+        advanceUntilIdle()
+
+        vm.onTextChange("first")
+        advanceUntilIdle()
+        assertEquals(true, vm.appendActiveText("second", 20))
+        advanceUntilIdle()
+        assertEquals("first\nsecond", vm.text.value)
+        assertEquals("first\nsecond", store.savedContent)
+
+        assertEquals(false, vm.appendActiveText("third", 11))
+        assertEquals("first\nsecond", vm.text.value)
+    }
+
+    @Test
+    fun anOutsideEditOfTheSameNoteReachesTheEditor() = runTest {
+        installMain()
+        val store = FakeNoteStore()
+        val vm = NoteViewModel(store)
+        advanceUntilIdle()
+
+        vm.onTextChange("hello")
+        advanceUntilIdle()
+        assertEquals("hello", vm.text.value)
+
+        // The notification's inline reply writes to the same row: the id
+        // stays, only the content grows. The editor has to show it, even
+        // though the app was in the background when it arrived.
+        store.activeNote.value =
+            Note(id = 1, content = "hello\nworld", createdAt = 0, updatedAt = 1)
+        advanceUntilIdle()
+
+        assertEquals("hello\nworld", vm.text.value)
+    }
+
+    @Test
+    fun anOutsideEditKeepsTheKeystrokesThatAreNotSavedYet() = runTest {
+        installMain()
+        val store = FakeNoteStore()
+        val vm = NoteViewModel(store)
+        advanceUntilIdle()
+
+        vm.onTextChange("hello")
+        advanceUntilIdle()
+        // A word is half typed and the debounce has not landed yet.
+        vm.onTextChange("hello wor")
+        // The reply arrives first: it must not swallow the pending word.
+        store.activeNote.value =
+            Note(id = 1, content = "hello\nworld", createdAt = 0, updatedAt = 1)
+        advanceUntilIdle()
+
+        assertEquals("hello wor\nworld", vm.text.value)
+        assertEquals("hello wor\nworld", store.savedContent)
+    }
+
+    @Test
+    fun aStaleSnapshotOfTheNoteDoesNotReplaceTheEditor() = runTest {
+        installMain()
+        val store = FakeNoteStore()
+        val vm = NoteViewModel(store)
+        advanceUntilIdle()
+
+        vm.onTextChange("hello")
+        advanceUntilIdle()
+        // The user keeps typing while the database flow still holds an
+        // older snapshot of the row.
+        vm.onTextChange("hello wor")
+        // The stale row arrives late: it must not wipe what is on screen.
+        store.activeNote.value =
+            Note(id = 1, content = "hello", createdAt = 0, updatedAt = 0)
+        advanceUntilIdle()
+
+        assertEquals("hello wor", vm.text.value)
     }
 
     @Test

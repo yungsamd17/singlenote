@@ -38,6 +38,8 @@
     <string name="notification_hidden_body">Desbloqueie para ler sua nota</string>
     <string name="notification_action_new_note">Nova nota</string>
     <string name="notification_action_open">Abrir</string>
+    <string name="notification_action_edit">Editar</string>
+    <string name="notification_edit_reply_label">Digite seu texto</string>
     <string name="tile_label">Singlenote</string>
     <string name="tile_no_note">Escreva uma nota primeiro</string>
     <string name="tile_content_desc">%1$s: %2$s</string>
@@ -102,11 +104,13 @@
     <string name="settings_section_notifications">Notificações</string>
     <string name="settings_section_about">Sobre</string>
     <string name="setting_show_notifications">Notificação fixada</string>
-    <string name="setting_show_notifications_desc">Permitir fixar a nota atual como notificação persistente</string>
+    <string name="setting_show_notifications_desc">Fixe a nota atual. Deslize-a para fora para desafixá-la.</string>
     <string name="setting_lockscreen_visible">Ocultar nota até desbloquear</string>
     <string name="setting_lockscreen_visible_desc">Mantenha a nota oculta na tela de bloqueio até desbloquear o dispositivo</string>
     <string name="setting_notification_title_first_line">Mostrar a primeira linha da nota no título</string>
     <string name="setting_notification_title_first_line_desc">Usar a primeira linha da nota como título da notificação fixada</string>
+    <string name="setting_hide_on_lockscreen">Ocultar nota na tela de bloqueio</string>
+    <string name="setting_hide_on_lockscreen_desc">Ocultar completamente a notificação fixada na tela de bloqueio</string>
     <string name="change">Alterar</string>
     <string name="about_title">Sobre o app</string>
     <string name="about_subtitle">Versão, termos, privacidade e mais</string>
@@ -126,6 +130,7 @@
     <string name="changelog_title">Novidades</string>
     <string name="changelog_subtitle">Notas de versão</string>
     <string name="changelog_version_title">Novidades da v%1$s</string>
+    <string name="changelog_released">Publicado em %1$s</string>
     <string name="action_ok">OK</string>
     <string name="changelog_error">Não foi possível carregar as novidades. Verifique sua conexão e tente de novo.</string>
     <string name="changelog_empty_notes">Nenhuma nota para esta versão.</string>
@@ -157,10 +162,7 @@ Sua nota nunca sai do seu dispositivo. Não há contas, análises nem rastreamen
 RESPONSABILIDADE
 O app é fornecido como está, sem garantia de qualquer tipo. O autor não se responsabiliza por perdas ou danos decorrentes do uso.
 
-Termos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
-
-BACKUPS AUTOMÁTICOS
-Pode agendar backups completos numa pasta à sua escolha; é responsável por esses ficheiros.</string>
+BACKUPS AUTOMÁTICOS\nPode agendar backups completos numa pasta à sua escolha; é responsável por esses ficheiros.\n\nTermos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
     <string name="privacy_body">O Singlenote é offline-first e não coleta nada.
 
 DADOS COLETADOS
@@ -170,7 +172,7 @@ NO SEU DISPOSITIVO
 Sua nota e suas configurações ficam no armazenamento privado do app no seu dispositivo. Elas são armazenadas sem criptografia (banco de dados e preferências em texto simples): qualquer pessoa com acesso ao dispositivo desbloqueado pode lê-las. O backup automático está desativado, então nada é copiado para sua conta Google; desinstalar o app apaga tudo.
 
 COPIAR E COMPARTILHAR
-Copiar coloca texto simples na área de transferência do sistema; o sistema pode mostrar uma prévia e ele pode permanecer no histórico do teclado. Compartilhar envia texto simples para o app que você escolher.
+Copiar coloca texto simples na área de transferência do sistema; o sistema pode mostrar uma prévia e ele pode permanecer no histórico do teclado. Compartilhar envia texto simples para o app que você escolher. O texto compartilhado com o Singlenote pode virar uma nova nota (sua nota atual é arquivada primeiro, nunca excluída, e você pode desfazer) ou ser adicionado ao final; a ação Editar da notificação edita a nota em segundo plano sem abrir o app. Ao descartar a notificação fixada, a nota é desafixada.
 
 PERMISSÕES
 Notificações (opcional): apenas para fixar sua nota e mantê-la visível. Serviço em primeiro plano (apenas com uma nota fixada): mantém a notificação e suas atualizações na tela de bloqueio ativas mesmo em dispositivos que encerram tarefas em segundo plano. Receptor de inicialização: restaura a nota fixada após reiniciar. Sem acesso à localização, câmera ou microfone.
@@ -303,7 +305,8 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="backup_include_widgets">Configurações dos widgets</string>
     <string name="backup_include_widgets_desc">Aparência e ações dos widgets</string>
     <string name="backup_create">Criar backup</string>
-    <string name="backup_create_message">Escolha o que incluir e depois onde salvar o arquivo.</string>
+    <string name="backup_create_message">Salve uma cópia de suas notas e configurações em um arquivo.</string>
+    <string name="backup_create_dialog_message">Escolha quais notas e configurações incluir e onde salvar o arquivo JSON.</string>
     <string name="backup_section_restore">Restaurar</string>
     <string name="backup_restore_notes">Restaurar notas</string>
     <string name="backup_restore_notes_desc">Notas ativas e arquivadas do backup</string>
@@ -312,7 +315,8 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="backup_restore_widgets">Restaurar configurações dos widgets</string>
     <string name="backup_restore_widgets_desc">Substitui o estilo dos seus widgets</string>
     <string name="backup_restore_file">Restaurar do arquivo</string>
-    <string name="backup_restore_message">Escolha o que restaurar. As notas podem ser mescladas ou substituídas.</string>
+    <string name="backup_restore_message">Restaurar dados de um arquivo de backup.</string>
+    <string name="backup_restore_dialog_message">Escolha um arquivo de backup e o que restaurar. As notas podem ser mescladas ou substituídas.</string>
     <string name="backup_merge">Mesclar notas</string>
     <string name="backup_merge_desc">Mantenha suas notas e adicione apenas as novas</string>
     <string name="backup_replace">Substituir notas</string>
@@ -331,6 +335,9 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="settings_section_personalization">Personalização</string>
     <string name="settings_section_data_updates">Dados e atualizações</string>
     <string name="share_note_label">Salvar como nota</string>
+    <string name="share_sheet_title">Texto compartilhado</string>
+    <string name="share_sheet_new_note">Criar nova nota</string>
+    <string name="share_sheet_add">Adicionar ao final</string>
     <string name="typography_preview">Sua nota de relance\nUma segunda linha mostra o espaçamento.</string>
     <string name="settings_line_spacing">Espaçamento entre linhas</string>
     <string name="settings_line_spacing_default">Padrão</string>
@@ -360,7 +367,9 @@ Política completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md]
     <string name="diagnostics_clear">Limpar registro</string>
     <string name="diagnostics_cleared">Registro limpo</string>
     <string name="backup_notes_export_short">JSON com datas ou texto simples</string>
+    <string name="backup_notes_export_dialog_message">O JSON mantém as datas e pode ser importado de volta. O texto simples só guarda o conteúdo.</string>
     <string name="backup_notes_import_short">Adicionar notas de um arquivo do Singlenote</string>
+    <string name="backup_notes_import_dialog_message">Escolha um arquivo JSON ou de texto do Singlenote. Notas já existentes são ignoradas.</string>
     <string name="backup_nothing_restored">Nada foi restaurado</string>
     <string name="brand_bold_prefix">Single</string>
     <string name="backup_section_auto">Backups automáticos</string>
@@ -373,6 +382,7 @@ Política completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md]
     <string name="backup_auto_picker_failed">Não foi possível usar essa pasta</string>
     <string name="backup_auto_title">Backup agendado</string>
     <string name="backup_auto_status_never">Ainda sem backup</string>
+    <string name="backup_auto_needs_folder">Escolha uma pasta abaixo para ativar</string>
     <string name="backup_auto_status_done">Último backup: %1$s</string>
     <string name="backup_auto_schedule_message">Escolha com que frequência um backup completo é guardado.</string>
     <string name="backup_auto_frequency_custom">Personalizado</string>

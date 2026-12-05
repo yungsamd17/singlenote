@@ -170,6 +170,7 @@ kover {
                     "com.yungsamd17.singlenote.notify.PinNotification*",
                     "com.yungsamd17.singlenote.notify.PinActionReceiver*",
                     "com.yungsamd17.singlenote.notify.PinBootReceiver*",
+                    "com.yungsamd17.singlenote.notify.NotificationReplyReceiver*",
                 )
                 androidGeneratedClasses()
             }

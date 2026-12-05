@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.RemoteInput
 import com.yungsamd17.singlenote.MainActivity
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.AppDatabase
@@ -20,10 +21,11 @@ import kotlinx.coroutines.flow.first
 object PinNotification {
 
     // Internal so the channel migration can be tested.
-    internal const val CHANNEL_ID = "pinned_note_v4"
+    internal const val CHANNEL_ID = "pinned_note_v5"
     internal const val LEGACY_CHANNEL_ID = "pinned_note"
     internal const val LEGACY_CHANNEL_ID_V2 = "pinned_note_v2"
     internal const val LEGACY_CHANNEL_ID_V3 = "pinned_note_v3"
+    internal const val LEGACY_CHANNEL_ID_V4 = "pinned_note_v4"
     internal const val NOTIFICATION_ID = 1
     private const val REQUEST_OPEN_APP = 2
     private const val REQUEST_QUICK_CAPTURE = 3
@@ -32,6 +34,7 @@ object PinNotification {
         val open: PendingIntent,
         val openAction: PendingIntent,
         val quickCapture: PendingIntent,
+        val edit: PendingIntent?,
     )
 
     // The last posted content, cached so a lock event can re-post the concealed
@@ -40,6 +43,8 @@ object PinNotification {
     // lock screen for a moment before the async refresh catches up.
     @Volatile private var cachedContent: PinnedNotificationContent? = null
     @Volatile private var cachedIntents: NoteIntents? = null
+    // Either privacy option can require a synchronous conceal on screen off.
+    @Volatile private var cachedHideUntilUnlocked: Boolean = false
     @Volatile private var cachedHideOnLockscreen: Boolean = false
 
     // Starts concealed: a notification posted before any unlock evidence must
@@ -80,6 +85,7 @@ object PinNotification {
         manager.deleteNotificationChannel(LEGACY_CHANNEL_ID)
         manager.deleteNotificationChannel(LEGACY_CHANNEL_ID_V2)
         manager.deleteNotificationChannel(LEGACY_CHANNEL_ID_V3)
+        manager.deleteNotificationChannel(LEGACY_CHANNEL_ID_V4)
         if (manager.getNotificationChannel(CHANNEL_ID) == null) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
@@ -88,6 +94,10 @@ object PinNotification {
             ).apply {
                 description = context.getString(R.string.channel_pinned_description)
                 setShowBadge(false)
+                // The pinned note doesn't need to make a sound when the
+                // notification is (re)posted. Channels are immutable, so the
+                // new id above drops the older channel's sound setting.
+                setSound(null, null)
                 // Channel default hides content on the lock screen; the
                 // notification below stays PRIVATE unless the user opts
                 // in via Settings.
@@ -110,6 +120,7 @@ object PinNotification {
         val notificationsEnabled = prefs.notificationsEnabled.first()
         val pinned = prefs.pinned.first()
         val lockscreenVisible = prefs.lockscreenVisible.first()
+        val hideOnLockscreen = prefs.hideOnLockscreen.first()
         val titleFirstLine = prefs.notificationTitleFirstLine.first()
         val note = AppDatabase.get(context).noteDao().getActive()
 
@@ -139,18 +150,21 @@ object PinNotification {
                 .putExtra(MainActivity.EXTRA_OPEN_FROM_NOTIFICATION, true),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        // Quick capture from the shade: opens the app, archives the note on
-        // screen (never deletes it) and puts the cursor in an empty editor.
-        // It is an explicit activity start, so it also works on restrictive
-        // ROMs where a background action button would go dead.
-        val quickCaptureAction = PendingIntent.getActivity(
-            context,
-            REQUEST_QUICK_CAPTURE,
-            Intent(context, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_QUICK_CAPTURE, true)
-                .putExtra(ActionSecurity.EXTRA_TOKEN, ActionSecurity.token(context)),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
+        // New note from the shade: same inline input as Edit, but starts a
+        // fresh note (the current note is archived, never deleted; a pinned
+        // note keeps its pin). No setting; always shown.
+        val quickCaptureAction =
+            NotificationReplyReceiver.replyIntent(
+                context,
+                NotePreferences.EDIT_ACTION_NEW_NOTE,
+                NotificationReplyReceiver.REQUEST_NEW_NOTE_REPLY,
+            )
+        // Inline reply: the text goes straight to a background receiver, which
+        // edits the note without bringing the app to the foreground. New note
+        // by default; gated by the same token as the other notification
+        // actions, and dropped entirely when the user picks Off.
+        val editAction =
+            NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_ADD_TO_NOTE)
 
         // The title/body and lock-screen rules live in
         // PinnedNotificationContent.kt so they can be tested on the JVM. The
@@ -168,6 +182,7 @@ object PinNotification {
             pinned = pinned,
             titleFirstLine = titleFirstLine,
             lockscreenVisible = lockscreenVisible,
+            hideOnLockscreen = hideOnLockscreen,
             noteRevealed = noteRevealed || (appInForeground && !keyguardLocked),
             forceConcealed = effectiveForceConcealed,
             defaultTitle = context.getString(R.string.notification_pinned_title),
@@ -175,8 +190,9 @@ object PinNotification {
         ) ?: return
 
         cachedContent = content
-        cachedIntents = NoteIntents(openIntent, openAction, quickCaptureAction)
-        cachedHideOnLockscreen = !lockscreenVisible
+        cachedIntents = NoteIntents(openIntent, openAction, quickCaptureAction, editAction)
+        cachedHideUntilUnlocked = !lockscreenVisible
+        cachedHideOnLockscreen = hideOnLockscreen
 
         Diagnostics.event(
             "pin",
@@ -197,11 +213,13 @@ object PinNotification {
             openIntent = openIntent,
             openAction = openAction,
             quickCaptureAction = quickCaptureAction,
+            editAction = editAction,
             // The public version is what a lock screen renders: no buttons
             // or big text there, so neither an action nor a cached expanded
             // row can reveal the note from the lock screen.
             includeActions = false,
             expanded = false,
+            hidePublicVersion = content.hidePublicVersion,
         )
         val concealedNow = content.body == context.getString(R.string.notification_hidden_body)
         val notification = buildNotification(
@@ -212,9 +230,11 @@ object PinNotification {
             openIntent = openIntent,
             openAction = openAction,
             quickCaptureAction = quickCaptureAction,
+            editAction = if (concealedNow) null else editAction,
             publicVersion = publicNotification,
             includeActions = !concealedNow,
             expanded = !concealedNow,
+            hidePublicVersion = content.hidePublicVersion,
         )
 
         lastNotification = notification
@@ -237,8 +257,13 @@ object PinNotification {
     fun concealNow(context: Context) {
         val content = cachedContent ?: return
         val intents = cachedIntents ?: return
-        if (!cachedHideOnLockscreen) return
+        if (!cachedHideUntilUnlocked && !cachedHideOnLockscreen) return
         val app = context.applicationContext
+        // With "Hide note on lock screen" the whole post is secret: even the
+        // generic placeholder must not appear on the lock screen.
+        val visibility =
+            if (cachedHideOnLockscreen) NotificationCompat.VISIBILITY_SECRET
+            else NotificationCompat.VISIBILITY_PRIVATE
         try {
             val publicNotification = buildNotification(
                 context = app,
@@ -248,20 +273,24 @@ object PinNotification {
                 openIntent = intents.open,
                 openAction = intents.openAction,
                 quickCaptureAction = intents.quickCapture,
+                editAction = null,
                 includeActions = false,
                 expanded = false,
+                hidePublicVersion = cachedHideOnLockscreen,
             )
             val hidden = buildNotification(
                 context = app,
                 title = content.publicTitle,
                 body = content.publicBody,
-                visibility = NotificationCompat.VISIBILITY_PRIVATE,
+                visibility = visibility,
                 openIntent = intents.open,
                 openAction = intents.openAction,
                 quickCaptureAction = intents.quickCapture,
+                editAction = null,
                 publicVersion = publicNotification,
                 includeActions = false,
                 expanded = false,
+                hidePublicVersion = cachedHideOnLockscreen,
             )
             NotificationManagerCompat.from(app).notify(NOTIFICATION_ID, hidden)
             PinnedNoteService.updateNotification(hidden)
@@ -278,9 +307,11 @@ object PinNotification {
         openIntent: PendingIntent,
         openAction: PendingIntent,
         quickCaptureAction: PendingIntent,
+        editAction: PendingIntent? = null,
         publicVersion: Notification? = null,
         includeActions: Boolean = true,
         expanded: Boolean = true,
+        hidePublicVersion: Boolean = false,
     ): Notification {
         val builder = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
@@ -290,9 +321,10 @@ object PinNotification {
             .setVisibility(visibility)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            // Re-post if the user dismissed the pin (some skins let ongoing
-            // notifications be swiped away).
-            .setDeleteIntent(PinActionReceiver.respawnIntent(context))
+            // Some skins let ongoing notifications be swiped away. That is a
+            // deliberate unpin, not a glitch to undo: the pin stays off until
+            // the user pins the note again.
+            .setDeleteIntent(PinActionReceiver.dismissIntent(context))
             .setShowWhen(false)
             .setContentIntent(openIntent)
         // A concealed post intentionally has no big text: some OEM lock
@@ -310,13 +342,40 @@ object PinNotification {
                 context.getString(R.string.notification_action_open),
                 openAction
             )
+            val newNoteInput =
+                RemoteInput.Builder(NotificationReplyReceiver.KEY_TEXT_REPLY)
+                    .setLabel(context.getString(R.string.notification_edit_reply_label))
+                    .build()
             builder.addAction(
-                R.drawable.ic_new_note,
-                context.getString(R.string.notification_action_new_note),
-                quickCaptureAction
+                NotificationCompat.Action.Builder(
+                    R.drawable.ic_new_note,
+                    context.getString(R.string.notification_action_new_note),
+                    quickCaptureAction
+                )
+                    .addRemoteInput(newNoteInput)
+                    .setAllowGeneratedReplies(true)
+                    .build()
             )
+            if (editAction != null) {
+                val replyInput =
+                    RemoteInput.Builder(NotificationReplyReceiver.KEY_TEXT_REPLY)
+                        .setLabel(context.getString(R.string.notification_edit_reply_label))
+                        .build()
+                builder.addAction(
+                    NotificationCompat.Action.Builder(
+                        android.R.drawable.ic_menu_edit,
+                        context.getString(R.string.notification_action_edit),
+                        editAction
+                    )
+                        .addRemoteInput(replyInput)
+                        .setAllowGeneratedReplies(true)
+                        .build()
+                )
+            }
         }
-        if (publicVersion != null) builder.setPublicVersion(publicVersion)
+        // A SECRET post with a public version would still show that public
+        // version on a secure lock screen — exactly what this option hides.
+        if (publicVersion != null && !hidePublicVersion) builder.setPublicVersion(publicVersion)
         return builder.build()
     }
 }

@@ -85,14 +85,28 @@ class NotePreferencesTest {
         prefs.setPinned(true)
         prefs.setNotificationsEnabled(false)
         prefs.setLockscreenVisible(false)
+        prefs.setHideOnLockscreen(true)
         prefs.setNotificationTitleFirstLine(true)
+        prefs.setNotificationEditAction(NotePreferences.EDIT_ACTION_ADD_TO_NOTE)
         prefs.setUpdateChecksEnabled(false)
 
         assertEquals(true, prefs.pinned.first())
         assertEquals(false, prefs.notificationsEnabled.first())
         assertEquals(false, prefs.lockscreenVisible.first())
+        assertEquals(true, prefs.hideOnLockscreen.first())
         assertEquals(true, prefs.notificationTitleFirstLine.first())
+        assertEquals(NotePreferences.EDIT_ACTION_ADD_TO_NOTE, prefs.notificationEditAction.first())
         assertEquals(false, prefs.updateChecksEnabled.first())
+    }
+
+    @Test
+    fun notificationPrivacyDefaultsToOffAndEditToNewNote() = runBlocking {
+        val prefs = preferences
+
+        assertEquals(false, prefs.hideOnLockscreen.first())
+        // The inline reply starts a new note by default: it archives the note
+        // on screen instead of overwriting it.
+        assertEquals(NotePreferences.EDIT_ACTION_NEW_NOTE, prefs.notificationEditAction.first())
     }
 
     @Test

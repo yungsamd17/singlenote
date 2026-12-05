@@ -38,6 +38,8 @@
     <string name="notification_hidden_body">Desbloquea para leer tu nota</string>
     <string name="notification_action_new_note">Nueva nota</string>
     <string name="notification_action_open">Abrir</string>
+    <string name="notification_action_edit">Editar</string>
+    <string name="notification_edit_reply_label">Escribe tu texto</string>
     <string name="tile_label">Singlenote</string>
     <string name="tile_no_note">Escribe una nota primero</string>
     <string name="tile_content_desc">%1$s: %2$s</string>
@@ -123,11 +125,13 @@
     <string name="settings_section_notifications">Notificaciones</string>
     <string name="settings_section_about">Acerca de</string>
     <string name="setting_show_notifications">Notificación anclada</string>
-    <string name="setting_show_notifications_desc">Permitir anclar la nota actual como notificación persistente</string>
+    <string name="setting_show_notifications_desc">Ancla la nota actual. Deslizarla hacia fuera desancla la nota.</string>
     <string name="setting_lockscreen_visible">Ocultar nota hasta desbloquear</string>
     <string name="setting_lockscreen_visible_desc">Mantén la nota oculta en la pantalla de bloqueo hasta que desbloquees el dispositivo</string>
     <string name="setting_notification_title_first_line">Mostrar la primera línea de la nota en el título</string>
     <string name="setting_notification_title_first_line_desc">Usar la primera línea de tu nota como título de la notificación fijada</string>
+    <string name="setting_hide_on_lockscreen">Ocultar nota en la pantalla de bloqueo</string>
+    <string name="setting_hide_on_lockscreen_desc">Ocultar por completo la notificación fijada en la pantalla de bloqueo</string>
     <string name="change">Cambiar</string>
     <string name="about_title">Acerca de la app</string>
     <string name="about_subtitle">Versión, términos, privacidad y más</string>
@@ -147,6 +151,7 @@
     <string name="changelog_title">Historial de cambios</string>
     <string name="changelog_subtitle">Notas de versión</string>
     <string name="changelog_version_title">Historial de cambios v%1$s</string>
+    <string name="changelog_released">Publicado el %1$s</string>
     <string name="action_ok">OK</string>
     <string name="changelog_error">No se pudo cargar el historial. Verifica tu conexión e inténtalo de nuevo.</string>
     <string name="changelog_empty_notes">Sin notas para esta versión.</string>
@@ -167,11 +172,8 @@
     <string name="email_title">Correo</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Política de privacidad</string>
-    <string name="terms_body">Singlenote es una app de notas minimalista, offline-first, por yungsamd17, gratis.\n\nUSO\nPuedes usar, copiar, modificar, fusionar, publicar y distribuir la app bajo su licencia MIT. No tergiverses el origen de la app ni uses su nombre para avalar productos derivados.\n\nTUS NOTAS\nTu nota nunca sale de tu dispositivo. Sin cuentas, sin analíticas, sin rastreo.\n\nRESPONSABILIDAD\nLa app se da "tal cual", sin garantías. El autor no responde por pérdida o daño por su uso.\n\nTérminos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
-
-COPIAS AUTOMÁTICAS
-Puedes programar copias completas en una carpeta que elijas; tú eres responsable de esos archivos.</string>
-    <string name="privacy_body">Singlenote es offline-first y no recoge nada.\n\nDATOS RECOGIDOS\nNinguno. Sin cuentas, sin analíticas, sin anuncios, sin IDs de rastreo.\n\nEN TU DISPOSITIVO\nTu nota y ajustes quedan en el almacenamiento privado de la app en tu dispositivo. Se guardan sin cifrar (texto plano en base de datos y preferencias): cualquiera con acceso a tu dispositivo desbloqueado puede leerlos. Copia de seguridad automática desactivada, así que nada se copia a tu cuenta Google; desinstalar la app borra todo.\n\nCOPIAR Y COMPARTIR\nCopiar pone texto plano en el portapapeles; el sistema puede mostrar vista previa, y puede quedar en historial del teclado. Compartir envía texto plano a la app que elijas.\n\nPERMISOS\nNotificaciones (opcional): solo para anclar tu nota y que siga visible. Servicio en primer plano (solo con una nota anclada): mantiene la notificación y sus cambios de pantalla de bloqueo activos incluso en dispositivos que detienen las tareas en segundo plano. Receptor de arranque: vuelve a mostrar la nota anclada tras reiniciar. Sin acceso a ubicación, cámara ni micrófono.\n\nRED\nLa búsqueda de actualizaciones contacta con GitHub una vez al iniciar si «Buscar actualizaciones al iniciar» está activado (predeterminado), y al abrir las notas de versión o pulsar «Buscar actualizaciones» en Ajustes → Actualizaciones. Puedes desactivar la búsqueda al iniciar allí. Sin cuentas, sin analíticas, nada más se envía a ningún lado.\n\nACCESO A ARCHIVOS Y COMPARTIR\nLas copias y el texto compartido con Singlenote son acciones opcionales, no permisos de la app. El selector solo abre el archivo que eliges; compartir con la app no requiere acceso a tus archivos.\nLas copias permanecen donde las guardas hasta que las borras.
+    <string name="terms_body">Singlenote es una app de notas minimalista, offline-first, por yungsamd17, gratis.\n\nUSO\nPuedes usar, copiar, modificar, fusionar, publicar y distribuir la app bajo su licencia MIT. No tergiverses el origen de la app ni uses su nombre para avalar productos derivados.\n\nTUS NOTAS\nTu nota nunca sale de tu dispositivo. Sin cuentas, sin analíticas, sin rastreo.\n\nRESPONSABILIDAD\nLa app se da "tal cual", sin garantías. El autor no responde por pérdida o daño por su uso.\n\nCOPIAS AUTOMÁTICAS\nPuedes programar copias completas en una carpeta que elijas; tú eres responsable de esos archivos.\n\nTérminos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+    <string name="privacy_body">Singlenote es offline-first y no recoge nada.\n\nDATOS RECOGIDOS\nNinguno. Sin cuentas, sin analíticas, sin anuncios, sin IDs de rastreo.\n\nEN TU DISPOSITIVO\nTu nota y ajustes quedan en el almacenamiento privado de la app en tu dispositivo. Se guardan sin cifrar (texto plano en base de datos y preferencias): cualquiera con acceso a tu dispositivo desbloqueado puede leerlos. Copia de seguridad automática desactivada, así que nada se copia a tu cuenta Google; desinstalar la app borra todo.\n\nCOPIAR Y COMPARTIR\nCopiar pone texto plano en el portapapeles; el sistema puede mostrar vista previa, y puede quedar en historial del teclado. Compartir envía texto plano a la app que elijas. El texto compartido con Singlenote puede convertirse en una nota nueva (tu nota actual se archiva primero, nunca se elimina, y puedes deshacerlo) o añadirse al final; la acción Editar de la notificación edita la nota en segundo plano sin abrir la app. Al descartar la notificación fijada, la nota se desancla.\n\nPERMISOS\nNotificaciones (opcional): solo para anclar tu nota y que siga visible. Servicio en primer plano (solo con una nota anclada): mantiene la notificación y sus cambios de pantalla de bloqueo activos incluso en dispositivos que detienen las tareas en segundo plano. Receptor de arranque: vuelve a mostrar la nota anclada tras reiniciar. Sin acceso a ubicación, cámara ni micrófono.\n\nRED\nLa búsqueda de actualizaciones contacta con GitHub una vez al iniciar si «Buscar actualizaciones al iniciar» está activado (predeterminado), y al abrir las notas de versión o pulsar «Buscar actualizaciones» en Ajustes → Actualizaciones. Puedes desactivar la búsqueda al iniciar allí. Sin cuentas, sin analíticas, nada más se envía a ningún lado.\n\nACCESO A ARCHIVOS Y COMPARTIR\nLas copias y el texto compartido con Singlenote son acciones opcionales, no permisos de la app. El selector solo abre el archivo que eliges; compartir con la app no requiere acceso a tus archivos.\nLas copias permanecen donde las guardas hasta que las borras.
 
 COPIAS AUTOMÁTICAS
 Si las activas, se escribe una copia completa según la programación elegida en la carpeta seleccionada; se conservan las últimas siete copias automáticas. Las exportaciones manuales nunca se eliminan. La programación usa WorkManager, un planificador local; no se contacta con ningún servicio de Google.</string>
@@ -277,7 +279,8 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="backup_include_widgets">Ajustes de widgets</string>
     <string name="backup_include_widgets_desc">Apariencia y acciones al tocar los widgets</string>
     <string name="backup_create">Crear copia</string>
-    <string name="backup_create_message">Elige qué incluir y después dónde guardar el archivo.</string>
+    <string name="backup_create_message">Guarda una copia de tus notas y ajustes en un archivo.</string>
+    <string name="backup_create_dialog_message">Elige qué notas y ajustes incluir y dónde guardar el archivo JSON.</string>
     <string name="backup_section_restore">Restaurar</string>
     <string name="backup_restore_notes">Restaurar notas</string>
     <string name="backup_restore_notes_desc">Notas activas y archivadas de la copia</string>
@@ -286,7 +289,8 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="backup_restore_widgets">Restaurar ajustes de widgets</string>
     <string name="backup_restore_widgets_desc">Reemplaza el estilo de tus widgets</string>
     <string name="backup_restore_file">Restaurar desde archivo</string>
-    <string name="backup_restore_message">Elige qué restaurar. Las notas se pueden combinar o reemplazar.</string>
+    <string name="backup_restore_message">Restaurar datos desde un archivo de copia de seguridad.</string>
+    <string name="backup_restore_dialog_message">Elige un archivo de copia y qué restaurar. Las notas se pueden combinar o reemplazar.</string>
     <string name="backup_merge">Combinar notas</string>
     <string name="backup_merge_desc">Conservar tus notas y añadir solo las nuevas</string>
     <string name="backup_replace">Reemplazar notas</string>
@@ -305,6 +309,9 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="settings_section_personalization">Personalización</string>
     <string name="settings_section_data_updates">Datos y actualizaciones</string>
     <string name="share_note_label">Guardar como nota</string>
+    <string name="share_sheet_title">Texto compartido</string>
+    <string name="share_sheet_new_note">Crear nota nueva</string>
+    <string name="share_sheet_add">Añadir al final</string>
     <string name="typography_preview">Tu nota de un vistazo\nUna segunda línea muestra el espaciado.</string>
     <string name="settings_line_spacing">Interlineado</string>
     <string name="settings_line_spacing_default">Predeterminado</string>
@@ -331,7 +338,9 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="diagnostics_clear">Borrar registro</string>
     <string name="diagnostics_cleared">Registro borrado</string>
     <string name="backup_notes_export_short">JSON con fechas o texto plano</string>
+    <string name="backup_notes_export_dialog_message">JSON conserva las fechas y se puede volver a importar. El texto plano solo guarda el contenido.</string>
     <string name="backup_notes_import_short">Añadir notas desde un archivo de Singlenote</string>
+    <string name="backup_notes_import_dialog_message">Elige un archivo JSON o de texto de Singlenote. Las notas repetidas se omiten.</string>
     <string name="backup_nothing_restored">No se restauró nada</string>
     <string name="brand_bold_prefix">Single</string>
     <string name="backup_section_auto">Copias automáticas</string>
@@ -344,6 +353,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="backup_auto_picker_failed">No se pudo usar esa carpeta</string>
     <string name="backup_auto_title">Copia programada</string>
     <string name="backup_auto_status_never">Aún sin copias</string>
+    <string name="backup_auto_needs_folder">Elige una carpeta abajo para activarlo</string>
     <string name="backup_auto_status_done">Última copia: %1$s</string>
     <string name="backup_auto_schedule_message">Elige cada cuánto se guarda una copia completa.</string>
     <string name="backup_auto_frequency_custom">Personalizado</string>

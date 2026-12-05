@@ -75,7 +75,9 @@ interface NoteStore {
     val pinned: Flow<Boolean>
     val notificationsEnabled: Flow<Boolean>
     val lockscreenVisible: Flow<Boolean>
+    val hideOnLockscreen: Flow<Boolean>
     val notificationTitleFirstLine: Flow<Boolean>
+    val notificationEditAction: Flow<String>
     val updateChecksEnabled: Flow<Boolean>
     val themeMode: Flow<String>
     val fontFamily: Flow<String>
@@ -95,7 +97,9 @@ interface NoteStore {
     suspend fun setPinned(value: Boolean)
     suspend fun setNotificationsEnabled(value: Boolean)
     suspend fun setLockscreenVisible(value: Boolean)
+    suspend fun setHideOnLockscreen(value: Boolean)
     suspend fun setNotificationTitleFirstLine(value: Boolean)
+    suspend fun setNotificationEditAction(value: String)
     suspend fun setUpdateChecksEnabled(value: Boolean)
     suspend fun setThemeMode(value: String)
     suspend fun setFontFamily(value: String)
@@ -173,7 +177,9 @@ class NoteRepository(
     override val pinned: Flow<Boolean> = preferences.pinned
     override val notificationsEnabled: Flow<Boolean> = preferences.notificationsEnabled
     override val lockscreenVisible: Flow<Boolean> = preferences.lockscreenVisible
+    override val hideOnLockscreen: Flow<Boolean> = preferences.hideOnLockscreen
     override val notificationTitleFirstLine: Flow<Boolean> = preferences.notificationTitleFirstLine
+    override val notificationEditAction: Flow<String> = preferences.notificationEditAction
     override val updateChecksEnabled: Flow<Boolean> = preferences.updateChecksEnabled
     override val themeMode: Flow<String> = preferences.themeMode
     override val fontFamily: Flow<String> = preferences.fontFamily
@@ -297,6 +303,16 @@ class NoteRepository(
 
     override suspend fun setLockscreenVisible(value: Boolean) {
         preferences.setLockscreenVisible(value)
+        notifyNow()
+    }
+
+    override suspend fun setHideOnLockscreen(value: Boolean) {
+        preferences.setHideOnLockscreen(value)
+        notifyNow()
+    }
+
+    override suspend fun setNotificationEditAction(value: String) {
+        preferences.setNotificationEditAction(value)
         notifyNow()
     }
 

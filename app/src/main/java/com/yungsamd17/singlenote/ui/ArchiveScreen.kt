@@ -79,12 +79,11 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
@@ -566,19 +565,18 @@ private fun ArchivedNoteItem(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = date,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                // Each note starts with its timestamp: heading navigation
-                // jumps between archived notes instead of through the body.
-                modifier = Modifier
-                    .padding(bottom = 8.dp)
-                    .semantics { heading() },
-            )
-            Text(
                 text = note.content.ifBlank { stringResource(R.string.empty_note_placeholder) },
                 style = TextStyle(fontFamily = fontFamily, fontSize = fontSize, lineHeight = lineHeight),
                 color = MaterialTheme.colorScheme.onSurface,
+            )
+            // The timestamp is secondary metadata: it sits under the note in
+            // a font smaller than even the smallest note text option, so the
+            // archived note itself stays the first thing you read.
+            Text(
+                text = date,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp),
             )
             Row(
                 modifier = Modifier

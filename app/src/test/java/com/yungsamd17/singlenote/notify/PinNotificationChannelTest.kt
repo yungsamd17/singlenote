@@ -37,6 +37,8 @@ class PinNotificationChannelTest {
         val channel = manager.getNotificationChannel(PinNotification.CHANNEL_ID)
         assertNotNull(channel)
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
+        // Posting the pinned note must stay silent by default.
+        assertNull(channel.sound)
     }
 
     @Test
@@ -45,6 +47,7 @@ class PinNotificationChannelTest {
             PinNotification.LEGACY_CHANNEL_ID,
             PinNotification.LEGACY_CHANNEL_ID_V2,
             PinNotification.LEGACY_CHANNEL_ID_V3,
+            PinNotification.LEGACY_CHANNEL_ID_V4,
         ).forEach { manager.createNotificationChannel(android.app.NotificationChannel(it, it, NotificationManager.IMPORTANCE_LOW)) }
 
         PinNotification.ensureChannel(context)
@@ -52,6 +55,7 @@ class PinNotificationChannelTest {
         assertNull(manager.getNotificationChannel(PinNotification.LEGACY_CHANNEL_ID))
         assertNull(manager.getNotificationChannel(PinNotification.LEGACY_CHANNEL_ID_V2))
         assertNull(manager.getNotificationChannel(PinNotification.LEGACY_CHANNEL_ID_V3))
+        assertNull(manager.getNotificationChannel(PinNotification.LEGACY_CHANNEL_ID_V4))
     }
 
     @Test
