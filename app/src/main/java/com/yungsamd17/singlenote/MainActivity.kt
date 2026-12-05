@@ -62,6 +62,7 @@ import com.yungsamd17.singlenote.ui.UpdatesScreen
 import com.yungsamd17.singlenote.ui.accentScheme
 import com.yungsamd17.singlenote.ui.motionSpec
 import com.yungsamd17.singlenote.ui.motionOffsetSpec
+import com.yungsamd17.singlenote.ui.toGray
 import com.yungsamd17.singlenote.ui.toMonochrome
 import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.AppShortcuts
@@ -200,21 +201,19 @@ class MainActivity : ComponentActivity() {
         // labels after an app update. Off the main thread because the token
         // lives in SharedPreferences.
         lifecycleScope.launch(Dispatchers.IO) { AppShortcuts.publish(this@MainActivity) }
-        // Match the launch window to the app's stored theme before the first
-        // frame. The stored theme lives in DataStore, which must never block
-        // the UI thread, so onCreate uses a synchronous cache of the last
-        // resolved launch colors (`launch_theme`), persisted every time the
-        // theme resolves in setContent. Falls back to the system value and
-        // static launch colors on a cold install.
-        // Follows app themeMode (light/dark/system), dynamic, monochrome and
-        // AMOLED - not just the system light/dark hint.
-        val launchPrefs = getSharedPreferences("launch_theme", Context.MODE_PRIVATE)
-        val startDark = launchPrefs.getBoolean("dark", isSystemDark())
+        // Match the launch window to the system theme before the first
+        // frame. The stored theme needs a DataStore read, which must never
+        // block the UI thread — so the launch background uses the system
+        // value, and the async theme gate in setContent applies the stored
+        // theme (and corrects the bars) as soon as it emits.
+        val startDark = isSystemDark()
         lastDarkTheme = startDark
-        val launchColor = launchPrefs.getInt(
-            "launch_color",
-            ContextCompat.getColor(this, if (startDark) R.color.launch_background_dark else R.color.launch_background),
-        )
+        val launchDynamic = getSharedPreferences("launch_theme", Context.MODE_PRIVATE).getBoolean("dynamic", false)
+        val launchMonochrome = getSharedPreferences("launch_theme", Context.MODE_PRIVATE).getBoolean("monochrome", false)
+        val launchColor = if (launchDynamic && Build.VERSION.SDK_INT >= 31) {
+            val background = (if (startDark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)).background
+            (if (launchMonochrome) background.toGray() else background).toArgb()
+        } else ContextCompat.getColor(this, if (startDark) R.color.launch_background_dark else R.color.launch_background)
         window.setBackgroundDrawable(ColorDrawable(launchColor))
         enableEdgeToEdge()
         // Status/navigation icon colors must follow the app theme, not the
@@ -320,15 +319,6 @@ class MainActivity : ComponentActivity() {
                 SideEffect {
                     window.setBackgroundDrawable(ColorDrawable(background))
                     window.decorView.setBackgroundColor(background)
-                    // Cache the resolved launch colors synchronously so the
-                    // next cold start's launch window matches this theme.
-                    persistLaunchTheme(
-                        darkTheme = darkTheme,
-                        dynamic = dynamic == true,
-                        monochrome = monochrome == true,
-                        amoled = amoled == true && darkTheme,
-                        launchColor = background,
-                    )
                 }
                 Surface(modifier = Modifier.fillMaxSize()) {
                     val navController = rememberNavController()
@@ -691,22 +681,6 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         receiveExternalAction(intent)
-    }
-
-    private fun persistLaunchTheme(
-        darkTheme: Boolean,
-        dynamic: Boolean,
-        monochrome: Boolean,
-        amoled: Boolean,
-        launchColor: Int,
-    ) {
-        getSharedPreferences("launch_theme", Context.MODE_PRIVATE).edit()
-            .putBoolean("dark", darkTheme)
-            .putBoolean("dynamic", dynamic)
-            .putBoolean("monochrome", monochrome)
-            .putBoolean("amoled", amoled)
-            .putInt("launch_color", launchColor)
-            .apply()
     }
 
     private fun applyBarAppearance(darkTheme: Boolean) {
