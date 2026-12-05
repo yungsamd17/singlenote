@@ -95,7 +95,7 @@ uses the same styling and keeps its Download action.
 ## Widget
 
 Widget appearance controls share the segmented card style. Each widget has its
-own saved theme/accent, note/title sizes, title visibility, opacity and tap action.
+own saved theme/accent, note/title sizes (note default 22, title default 16), title visibility, opacity and tap action.
 The settings of the last widget are remembered as well, so removing a widget and
 adding it again starts with the same settings instead of the defaults. A full
 backup includes widget styles; restoring them writes the remembered settings to
