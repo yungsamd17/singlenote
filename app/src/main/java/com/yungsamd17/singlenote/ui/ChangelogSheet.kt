@@ -91,6 +91,14 @@ fun ChangelogSheet(
                 ),
                 style = MaterialTheme.typography.headlineSmall,
             )
+            val released = GithubReleases.formatReleaseDate(release?.publishedAt)
+            if (released != null) {
+                Text(
+                    text = stringResource(R.string.changelog_released, released),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             when {
                 failed ->
                     Column(

@@ -38,6 +38,8 @@
     <string name="notification_hidden_body">Déverrouillez pour lire votre note</string>
     <string name="notification_action_new_note">Nouvelle note</string>
     <string name="notification_action_open">Ouvrir</string>
+    <string name="notification_action_edit">Modifier</string>
+    <string name="notification_edit_reply_label">Saisissez votre texte</string>
     <string name="tile_label">Singlenote</string>
     <string name="tile_no_note">Écrivez une note d\'abord</string>
     <string name="tile_content_desc">%1$s: %2$s</string>
@@ -123,11 +125,13 @@
     <string name="settings_section_notifications">Notifications</string>
     <string name="settings_section_about">À propos</string>
     <string name="setting_show_notifications">Notification épinglée</string>
-    <string name="setting_show_notifications_desc">Autoriser l\'épinglage de la note actuelle comme notification persistante</string>
+    <string name="setting_show_notifications_desc">Épinglez la note actuelle. Glissez-la pour la désépingler.</string>
     <string name="setting_lockscreen_visible">Masquer la note jusqu\'au déverrouillage</string>
     <string name="setting_lockscreen_visible_desc">Gardez la note masquée sur l\'écran verrouillé jusqu\'au déverrouillage</string>
     <string name="setting_notification_title_first_line">Afficher la première ligne de la note dans le titre</string>
     <string name="setting_notification_title_first_line_desc">Utiliser la première ligne de votre note comme titre de la notification épinglée</string>
+    <string name="setting_hide_on_lockscreen">Masquer la note sur l\'écran verrouillé</string>
+    <string name="setting_hide_on_lockscreen_desc">Masquer complètement la notification épinglée sur l\'écran verrouillé</string>
     <string name="change">Changer</string>
     <string name="about_title">À propos de l\'application</string>
     <string name="about_subtitle">Version, conditions, confidentialité et plus</string>
@@ -147,6 +151,7 @@
     <string name="changelog_title">Journal des modifications</string>
     <string name="changelog_subtitle">Notes de version</string>
     <string name="changelog_version_title">Journal des modifications v%1$s</string>
+    <string name="changelog_released">Publié le %1$s</string>
     <string name="action_ok">OK</string>
     <string name="changelog_error">Impossible de charger le journal des modifications. Vérifiez votre connexion et réessayez.</string>
     <string name="changelog_empty_notes">Aucune note pour cette version.</string>
@@ -167,11 +172,8 @@
     <string name="email_title">E-mail</string>
     <string name="email_address">yungsamd@proton.me</string>
     <string name="privacy_title">Politique de confidentialité</string>
-    <string name="terms_body">Singlenote est une application de notes minimaliste, hors-ligne, par yungsamd17, fournie gratuitement.\n\nUTILISATION\nVous pouvez utiliser, copier, modifier, fusionner, publier et distribuer l\'application selon les termes de sa licence MIT. Vous ne devez pas faussement représenter l\'origine de l\'application ou utiliser son nom pour endosser des produits dérivés.\n\nVOS NOTES\nVotre note ne quitte jamais votre appareil. Il n\'y a pas de comptes, pas d\'analyses et pas de suivi.\n\nRESPONSABILITÉ\nL\'application est fournie telle quelle, sans garantie d\'aucune sorte. L\'auteur n\'est pas responsable de toute perte ou dommage découlant de son utilisation.\n\nConditions complètes : [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)
-
-SAUVEGARDES AUTOMATIQUES
-Vous pouvez planifier des sauvegardes complètes dans un dossier de votre choix ; vous êtes responsable de ces fichiers.</string>
-    <string name="privacy_body">Singlenote est hors-ligne et ne collecte rien.\n\nDONNÉES COLLECTÉES\nAucune. Pas de comptes, pas d\'analyses, pas de publicités, pas d\'identifiants de suivi.\n\nSUR VOTRE APPAREIL\nVotre note et vos paramètres restent dans le stockage privé de l\'application sur votre appareil. Ils sont stockés non chiffrés (base de données et préférences en texte brut) : quiconque a accès à votre appareil déverrouillé peut les lire. La sauvegarde automatique est désactivée, donc rien n\'est copié sur votre compte Google; désinstaller l\'application supprime tout.\n\nCOPIER ET PARTAGER\nCopier met du texte brut dans le presse-papiers système; le système peut afficher un aperçu, et il peut rester dans l\'historique du clavier. Partager envoie du texte brut à l\'application que vous choisissez.\n\nPERMISSIONS\nNotifications (optionnel) : uniquement pour épingler votre note afin qu\'elle reste visible. Service de premier plan (uniquement lorsqu\'une note est épinglée) : maintient la notification et ses mises à jour sur l\'écran verrouillé actives même sur les appareils qui arrêtent les tâches en arrière-plan. Récepteur au démarrage : réaffiche la note épinglée après un redémarrage. Aucun accès à la position, à l\'appareil photo ni au micro.\n\nRÉSEAU\nLa vérification des mises à jour contacte GitHub une fois au lancement si « Vérifier les mises à jour au lancement » est activé (par défaut), ainsi que lorsque vous ouvrez les notes de version ou appuyez sur « Vérifier les mises à jour » dans Paramètres → Mises à jour. Vous pouvez désactiver la vérification au lancement à cet endroit. Pas de comptes, pas d\'analyses, rien d\'autre n\'est jamais envoyé nulle part.\n\nACCÈS AUX FICHIERS ET PARTAGE\nLes sauvegardes et le texte partagé avec Singlenote sont des actions facultatives, pas des autorisations de l\'application. Le sélecteur n\'ouvre que le fichier choisi ; le partage vers l\'application ne nécessite aucun accès aux fichiers.\nLes sauvegardes restent là où vous les enregistrez jusqu\'à ce que vous les supprimiez.
+    <string name="terms_body">Singlenote est une application de notes minimaliste, hors-ligne, par yungsamd17, fournie gratuitement.\n\nUTILISATION\nVous pouvez utiliser, copier, modifier, fusionner, publier et distribuer l\'application selon les termes de sa licence MIT. Vous ne devez pas faussement représenter l\'origine de l\'application ou utiliser son nom pour endosser des produits dérivés.\n\nVOS NOTES\nVotre note ne quitte jamais votre appareil. Il n\'y a pas de comptes, pas d\'analyses et pas de suivi.\n\nRESPONSABILITÉ\nL\'application est fournie telle quelle, sans garantie d\'aucune sorte. L\'auteur n\'est pas responsable de toute perte ou dommage découlant de son utilisation.\n\nSAUVEGARDES AUTOMATIQUES\nVous pouvez planifier des sauvegardes complètes dans un dossier de votre choix ; vous êtes responsable de ces fichiers.\n\nConditions complètes : [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+    <string name="privacy_body">Singlenote est hors-ligne et ne collecte rien.\n\nDONNÉES COLLECTÉES\nAucune. Pas de comptes, pas d\'analyses, pas de publicités, pas d\'identifiants de suivi.\n\nSUR VOTRE APPAREIL\nVotre note et vos paramètres restent dans le stockage privé de l\'application sur votre appareil. Ils sont stockés non chiffrés (base de données et préférences en texte brut) : quiconque a accès à votre appareil déverrouillé peut les lire. La sauvegarde automatique est désactivée, donc rien n\'est copié sur votre compte Google; désinstaller l\'application supprime tout.\n\nCOPIER ET PARTAGER\nCopier met du texte brut dans le presse-papiers système; le système peut afficher un aperçu, et il peut rester dans l\'historique du clavier. Partager envoie du texte brut à l\'application que vous choisissez. Le texte partagé avec Singlenote peut devenir une note (votre note actuelle est archivée d\'abord, jamais supprimée, et vous pouvez annuler) ou être ajouté à la fin ; l\'action Modifier de la notification modifie la note en arrière-plan sans ouvrir l\'application. Glisser la notification épinglée hors de l\'écran désépingle la note.\n\nPERMISSIONS\nNotifications (optionnel) : uniquement pour épingler votre note afin qu\'elle reste visible. Service de premier plan (uniquement lorsqu\'une note est épinglée) : maintient la notification et ses mises à jour sur l\'écran verrouillé actives même sur les appareils qui arrêtent les tâches en arrière-plan. Récepteur au démarrage : réaffiche la note épinglée après un redémarrage. Aucun accès à la position, à l\'appareil photo ni au micro.\n\nRÉSEAU\nLa vérification des mises à jour contacte GitHub une fois au lancement si « Vérifier les mises à jour au lancement » est activé (par défaut), ainsi que lorsque vous ouvrez les notes de version ou appuyez sur « Vérifier les mises à jour » dans Paramètres → Mises à jour. Vous pouvez désactiver la vérification au lancement à cet endroit. Pas de comptes, pas d\'analyses, rien d\'autre n\'est jamais envoyé nulle part.\n\nACCÈS AUX FICHIERS ET PARTAGE\nLes sauvegardes et le texte partagé avec Singlenote sont des actions facultatives, pas des autorisations de l\'application. Le sélecteur n\'ouvre que le fichier choisi ; le partage vers l\'application ne nécessite aucun accès aux fichiers.\nLes sauvegardes restent là où vous les enregistrez jusqu\'à ce que vous les supprimiez.
 
 SAUVEGARDES AUTOMATIQUES
 Si vous les activez, une sauvegarde complète est écrite selon la fréquence choisie dans le dossier sélectionné ; les sept dernières sauvegardes automatiques sont conservées. Vos exports manuels ne sont jamais supprimés. La planification utilise WorkManager, un ordonnanceur local ; aucun service Google n\'est contacté.</string>
@@ -277,7 +279,8 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="backup_include_widgets">Paramètres des widgets</string>
     <string name="backup_include_widgets_desc">Apparence et actions des widgets</string>
     <string name="backup_create">Créer la sauvegarde</string>
-    <string name="backup_create_message">Choisissez ce que vous voulez inclure, puis où enregistrer le fichier.</string>
+    <string name="backup_create_message">Enregistrez une copie de vos notes et paramètres dans un fichier.</string>
+    <string name="backup_create_dialog_message">Choisissez les notes et paramètres à inclure, puis où enregistrer le fichier JSON.</string>
     <string name="backup_section_restore">Restaurer</string>
     <string name="backup_restore_notes">Restaurer les notes</string>
     <string name="backup_restore_notes_desc">Notes actives et archivées de la sauvegarde</string>
@@ -286,7 +289,8 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="backup_restore_widgets">Restaurer les paramètres des widgets</string>
     <string name="backup_restore_widgets_desc">Remplace l\'apparence de vos widgets</string>
     <string name="backup_restore_file">Restaurer depuis un fichier</string>
-    <string name="backup_restore_message">Choisissez ce que vous voulez restaurer. Les notes peuvent être fusionnées ou remplacées.</string>
+    <string name="backup_restore_message">Restaurer les données depuis un fichier de sauvegarde.</string>
+    <string name="backup_restore_dialog_message">Choisissez un fichier de sauvegarde et ce à restaurer. Les notes peuvent être fusionnées ou remplacées.</string>
     <string name="backup_merge">Fusionner les notes</string>
     <string name="backup_merge_desc">Conserver vos notes et n\'ajouter que les nouvelles</string>
     <string name="backup_replace">Remplacer les notes</string>
@@ -305,6 +309,9 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="settings_section_personalization">Personnalisation</string>
     <string name="settings_section_data_updates">Données et mises à jour</string>
     <string name="share_note_label">Enregistrer comme note</string>
+    <string name="share_sheet_title">Texte partagé</string>
+    <string name="share_sheet_new_note">Créer une note</string>
+    <string name="share_sheet_add">Ajouter à la fin</string>
     <string name="typography_preview">Votre note en un coup d\'œil\nUne deuxième ligne montre l\'interlignage.</string>
     <string name="settings_line_spacing">Interlignage</string>
     <string name="settings_line_spacing_default">Par défaut</string>
@@ -331,7 +338,9 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="diagnostics_clear">Effacer le journal</string>
     <string name="diagnostics_cleared">Journal effacé</string>
     <string name="backup_notes_export_short">JSON avec dates ou texte brut</string>
+    <string name="backup_notes_export_dialog_message">Le JSON conserve les dates et peut être réimporté. Le texte brut ne garde que le contenu.</string>
     <string name="backup_notes_import_short">Ajouter des notes depuis un fichier Singlenote</string>
+    <string name="backup_notes_import_dialog_message">Choisissez un fichier JSON ou texte de Singlenote. Les notes déjà présentes sont ignorées.</string>
     <string name="backup_nothing_restored">Rien n\'a été restauré</string>
     <string name="brand_bold_prefix">Single</string>
     <string name="backup_section_auto">Sauvegardes automatiques</string>
@@ -344,6 +353,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="backup_auto_picker_failed">Impossible d\'utiliser ce dossier</string>
     <string name="backup_auto_title">Sauvegarde planifiée</string>
     <string name="backup_auto_status_never">Pas encore de sauvegarde</string>
+    <string name="backup_auto_needs_folder">Choisissez un dossier ci-dessous pour l\'activer</string>
     <string name="backup_auto_status_done">Dernière sauvegarde : %1$s</string>
     <string name="backup_auto_schedule_message">Choisissez à quelle fréquence une sauvegarde complète est enregistrée.</string>
     <string name="backup_auto_frequency_custom">Personnalisé</string>

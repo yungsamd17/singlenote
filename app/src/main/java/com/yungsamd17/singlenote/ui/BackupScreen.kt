@@ -138,7 +138,11 @@ fun BackupScreen(
             else -> stringResource(R.string.backup_auto_frequency_daily)
         }
     val autoStatus =
-        if (auto.lastAt == 0L) {
+        if (auto.folderUri == null) {
+            // The toggle is disabled until a destination exists; say why
+            // instead of showing a misleading "not backed up yet" status.
+            stringResource(R.string.backup_auto_needs_folder)
+        } else if (auto.lastAt == 0L) {
             stringResource(R.string.backup_auto_status_never)
         } else {
             stringResource(
@@ -554,7 +558,7 @@ fun BackupScreen(
                 )
             },
             title = { Text(stringResource(R.string.backup_create)) },
-            text = { Text(stringResource(R.string.backup_create_message)) },
+            text = { Text(stringResource(R.string.backup_create_dialog_message)) },
             confirmButton = {
                 TextButton(
                     enabled = !busy,
@@ -599,7 +603,7 @@ fun BackupScreen(
             title = { Text(stringResource(R.string.backup_restore_file)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.backup_restore_message))
+                    Text(stringResource(R.string.backup_restore_dialog_message))
                     if (hasNotes) {
                         Column(Modifier.selectableGroup().padding(top = 8.dp)) {
                             listOf(false to R.string.backup_merge, true to R.string.backup_replace).forEach { (replace, label) ->
@@ -657,7 +661,7 @@ fun BackupScreen(
             title = { Text(stringResource(R.string.backup_notes_export)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.archive_export_description))
+                    Text(stringResource(R.string.backup_notes_export_dialog_message))
                     Column(Modifier.selectableGroup()) {
                         listOf(true to R.string.archive_export_json, false to R.string.archive_export_text).forEach { (json, label) ->
                             Row(
@@ -714,7 +718,7 @@ fun BackupScreen(
             onDismissRequest = { showNotesImport = false },
             icon = { Icon(Icons.Outlined.SaveAlt, null, tint = MaterialTheme.colorScheme.primary) },
             title = { Text(stringResource(R.string.backup_notes_import)) },
-            text = { Text(stringResource(R.string.archive_import_description)) },
+            text = { Text(stringResource(R.string.backup_notes_import_dialog_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     showNotesImport = false

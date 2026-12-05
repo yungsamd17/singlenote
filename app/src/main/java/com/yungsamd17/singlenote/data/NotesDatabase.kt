@@ -75,6 +75,7 @@ interface NoteStore {
     val pinned: Flow<Boolean>
     val notificationsEnabled: Flow<Boolean>
     val lockscreenVisible: Flow<Boolean>
+    val hideOnLockscreen: Flow<Boolean>
     val notificationTitleFirstLine: Flow<Boolean>
     val updateChecksEnabled: Flow<Boolean>
     val themeMode: Flow<String>
@@ -95,6 +96,7 @@ interface NoteStore {
     suspend fun setPinned(value: Boolean)
     suspend fun setNotificationsEnabled(value: Boolean)
     suspend fun setLockscreenVisible(value: Boolean)
+    suspend fun setHideOnLockscreen(value: Boolean)
     suspend fun setNotificationTitleFirstLine(value: Boolean)
     suspend fun setUpdateChecksEnabled(value: Boolean)
     suspend fun setThemeMode(value: String)
@@ -173,6 +175,7 @@ class NoteRepository(
     override val pinned: Flow<Boolean> = preferences.pinned
     override val notificationsEnabled: Flow<Boolean> = preferences.notificationsEnabled
     override val lockscreenVisible: Flow<Boolean> = preferences.lockscreenVisible
+    override val hideOnLockscreen: Flow<Boolean> = preferences.hideOnLockscreen
     override val notificationTitleFirstLine: Flow<Boolean> = preferences.notificationTitleFirstLine
     override val updateChecksEnabled: Flow<Boolean> = preferences.updateChecksEnabled
     override val themeMode: Flow<String> = preferences.themeMode
@@ -299,6 +302,12 @@ class NoteRepository(
         preferences.setLockscreenVisible(value)
         notifyNow()
     }
+
+    override suspend fun setHideOnLockscreen(value: Boolean) {
+        preferences.setHideOnLockscreen(value)
+        notifyNow()
+    }
+
 
     override suspend fun setNotificationTitleFirstLine(value: Boolean) {
         preferences.setNotificationTitleFirstLine(value)

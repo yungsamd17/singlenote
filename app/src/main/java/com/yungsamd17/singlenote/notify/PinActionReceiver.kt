@@ -5,30 +5,36 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.util.Log
+import com.yungsamd17.singlenote.data.NotePreferences
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Re-posts the pinned notification after the user dismisses it (some skins
- * let ongoing notifications be swiped away). The delete intent fires only
- * on user dismissal, never on programmatic cancels, so this can't loop.
- * Work runs on IO with goAsync held so the process survives the refresh.
+ * Handles a user dismissing the pinned notification from the shade. Some
+ * skins let ongoing notifications be swiped away; that is treated as an
+ * explicit unpin, so the note stays unpinned instead of the notification
+ * respawning. The delete intent fires only on user dismissal, never on a
+ * programmatic cancel, so this cannot unpin a note the user never dismissed.
+ * Work runs on IO with goAsync held so the process survives the write.
  */
 class PinActionReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ACTION_RESPAWN) return
+        if (intent.action != ACTION_UNPIN) return
         val pendingResult = goAsync()
         val app = context.applicationContext
         CoroutineScope(Dispatchers.IO).launch {
             try {
+                val prefs = NotePreferences.get(app)
+                if (prefs.pinned.first()) prefs.setPinned(false)
                 PinNotification.refresh(app)
             } catch (e: Exception) {
-                // Never swallow silently: a dead respawn with no trace is
+                // Never swallow silently: a dead unpin with no trace is
                 // undebuggable, and logcat is the only witness when the app
                 // itself was closed.
-                Log.w(TAG, "re-posting pinned note failed", e)
+                Log.w(TAG, "unpinning dismissed note failed", e)
             } finally {
                 pendingResult.finish()
             }
@@ -37,15 +43,15 @@ class PinActionReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "PinActionReceiver"
-        const val ACTION_RESPAWN = "com.yungsamd17.singlenote.RESPAWN_NOTE"
+        const val ACTION_UNPIN = "com.yungsamd17.singlenote.UNPIN_NOTE"
 
-        private const val REQUEST_RESPAWN = 1003
+        private const val REQUEST_UNPIN = 1003
 
-        fun respawnIntent(context: Context): PendingIntent =
+        fun dismissIntent(context: Context): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
-                REQUEST_RESPAWN,
-                Intent(context, PinActionReceiver::class.java).setAction(ACTION_RESPAWN),
+                REQUEST_UNPIN,
+                Intent(context, PinActionReceiver::class.java).setAction(ACTION_UNPIN),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
     }
