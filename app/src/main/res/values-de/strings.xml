@@ -163,11 +163,13 @@
     <string name="changelog_empty_notes">Keine Notizen für dieses Release.</string>
     <string name="action_download">Herunterladen</string>
     <string name="update_prompt_title">Neue Version verfügbar</string>
-    <string name="update_prompt_message">Version %1$s ist auf GitHub verfügbar.</string>
+    <string name="update_prompt_whats_new">Neuigkeiten</string>
+    <string name="update_prompt_download">Update herunterladen</string>
+    <string name="update_prompt_release_page">Versionsseite</string>
     <string name="update_prompt_later">Später</string>
     <string name="update_test_name">Testversion</string>
     <string name="update_test_body">Dies ist ein **Test** des Update-Dialogs. Die Schaltfläche öffnet die echte Releases-Seite.</string>
-    <string name="update_prompt_dont_show">Dieses Dialogfenster nicht mehr anzeigen</string>
+    <string name="update_prompt_dont_show">Nicht mehr anzeigen</string>
     <string name="settings_section_updates">Updates</string>
     <string name="settings_updates_summary">Update-Prüfung und Versionshinweise</string>
     <string name="settings_update_checks">Beim Start nach Updates suchen</string>

@@ -16,10 +16,11 @@ import java.util.Locale
  * update check). No auth, no tracking — plain unauthenticated reads of a
  * public repo. Callers must catch [IOException] and show an offline state.
  *
- * Updates never pipe a raw APK from here: there is no SHA-256 pinning, so
- * callers must open [Release.htmlUrl] (the release page) and let the user
- * verify the asset in the browser instead of downloading [Release.apkUrl]
- * directly.
+ * Updates never pipe a raw APK through the app: the dialog and the update
+ * snackbar hand the matching GitHub asset link to the browser, which downloads
+ * it as a normal file so the system installer can verify it. There is still no
+ * SHA-256 pinning in the app, so the release page remains the place to check
+ * provenance and the published hashes.
  */
 object GithubReleases {
 
@@ -28,10 +29,22 @@ object GithubReleases {
         val name: String,
         val body: String,
         val htmlUrl: String,
+        /** Release-variant asset (used by release builds). */
         val apkUrl: String?,
+        /** Debug-variant asset (used by debug builds). */
+        val debugApkUrl: String? = null,
         // GitHub's ISO-8601 publication timestamp, shown in the changelog.
         val publishedAt: String? = null,
-    )
+    ) {
+        /**
+         * The asset that matches this install. A debug build must not hand the
+         * user a release APK (different signature, and the release build has no
+         * debug extras); when that variant is missing the caller falls back to
+         * [htmlUrl] instead.
+         */
+        fun downloadUrl(debugBuild: Boolean): String? =
+            if (debugBuild) debugApkUrl else apkUrl
+    }
 
     suspend fun fetch(limit: Int = 20): List<Release> = withContext(Dispatchers.IO) {
         // URI().toURL(): the URL(String) constructor is deprecated; the
@@ -79,19 +92,21 @@ object GithubReleases {
             if (item.optBoolean("prerelease")) continue
             val assets = item.optJSONArray("assets")
             var apkUrl: String? = null
+            var debugApkUrl: String? = null
             if (assets != null) {
                 for (j in 0 until assets.length()) {
                     val asset = assets.getJSONObject(j)
                     // CI publishes versioned names like
-                    // singlenote-v0.3.4-release.apk, never a bare
-                    // app-release.apk: match the -release.apk suffix and
-                    // skip debug builds.
+                    // singlenote-v0.3.4-release.apk and
+                    // singlenote-v0.3.4-debug.apk, never bare app-release.apk:
+                    // match the variant suffix and keep them separate.
                     val name = asset.optString("name")
-                    if (name.endsWith("-release.apk") &&
-                        !name.contains("debug", ignoreCase = true)
-                    ) {
-                        apkUrl = asset.optString("browser_download_url").ifBlank { null }
-                        break
+                    val url = asset.optString("browser_download_url").ifBlank { null }
+                    when {
+                        name.endsWith("-release.apk") ->
+                            if (apkUrl == null) apkUrl = url
+                        name.endsWith("-debug.apk") ->
+                            if (debugApkUrl == null) debugApkUrl = url
                     }
                 }
             }
@@ -101,6 +116,7 @@ object GithubReleases {
                 body = item.optString("body"),
                 htmlUrl = item.optString("html_url"),
                 apkUrl = apkUrl,
+                debugApkUrl = debugApkUrl,
                 publishedAt = item.optString("published_at").ifBlank { null }
             )
         }

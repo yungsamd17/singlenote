@@ -142,11 +142,13 @@
     <string name="changelog_empty_notes">Bu sürüm için not yok.</string>
     <string name="action_download">İndir</string>
     <string name="update_prompt_title">Yeni sürüm mevcut</string>
-    <string name="update_prompt_message">%1$s sürümü GitHub\'da mevcut.</string>
+    <string name="update_prompt_whats_new">Yenilikler</string>
+    <string name="update_prompt_download">Güncellemeyi indir</string>
+    <string name="update_prompt_release_page">Sürüm sayfası</string>
     <string name="update_prompt_later">Sonra</string>
     <string name="update_test_name">Test sürümü</string>
     <string name="update_test_body">Bu, güncelleme iletişim kutusunun bir **testidir**. Düğme gerçek sürümler sayfasını açar.</string>
-    <string name="update_prompt_dont_show">Bu iletişim kutusunu tekrar gösterme</string>
+    <string name="update_prompt_dont_show">Bir daha gösterme</string>
     <string name="settings_section_updates">Güncellemeler</string>
     <string name="settings_updates_summary">Güncelleme kontrolü ve sürüm notları</string>
     <string name="settings_update_checks">Açılışta güncellemeleri kontrol et</string>

@@ -62,8 +62,12 @@ fun UpdatesScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                             actionLabel = context.getString(R.string.action_download),
                         )
                     if (result == SnackbarResult.ActionPerformed) {
-                        // Release page, never a raw APK: no SHA-256 pinning.
-                        openUrl(context, latest.htmlUrl)
+                        // Same variant-matched asset as the update dialog; the
+                        // browser downloads it.
+                        openUrl(
+                            context,
+                            latest.downloadUrl(BuildConfig.DEBUG) ?: latest.htmlUrl,
+                        )
                     }
                 } else {
                     snackbarHostState.showSnackbar(context.getString(R.string.update_uptodate))

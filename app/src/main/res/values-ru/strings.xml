@@ -163,11 +163,13 @@
     <string name="changelog_empty_notes">Нет заметок для этого выпуска.</string>
     <string name="action_download">Скачать</string>
     <string name="update_prompt_title">Доступна новая версия</string>
-    <string name="update_prompt_message">Версия %1$s доступна на GitHub.</string>
+    <string name="update_prompt_whats_new">Что нового</string>
+    <string name="update_prompt_download">Скачать обновление</string>
+    <string name="update_prompt_release_page">Страница релиза</string>
     <string name="update_prompt_later">Позже</string>
     <string name="update_test_name">Тестовая версия</string>
     <string name="update_test_body">Это **тест** диалога обновления. Кнопка открывает реальную страницу выпусков.</string>
-    <string name="update_prompt_dont_show">Больше не показывать это окно</string>
+    <string name="update_prompt_dont_show">Больше не показывать</string>
     <string name="settings_section_updates">Обновления</string>
     <string name="settings_updates_summary">Проверка обновлений и списки изменений</string>
     <string name="settings_update_checks">Проверять обновления при запуске</string>

@@ -142,11 +142,13 @@
     <string name="changelog_empty_notes">Geen opmerkingen voor deze release.</string>
     <string name="action_download">Downloaden</string>
     <string name="update_prompt_title">Nieuwe versie beschikbaar</string>
-    <string name="update_prompt_message">Versie %1$s is beschikbaar op GitHub.</string>
+    <string name="update_prompt_whats_new">Wat is er nieuw</string>
+    <string name="update_prompt_download">Update downloaden</string>
+    <string name="update_prompt_release_page">Releasepagina</string>
     <string name="update_prompt_later">Later</string>
     <string name="update_test_name">Testversie</string>
     <string name="update_test_body">Dit is een **test** van het updatedialoogvenster. De knop opent de echte releasespagina.</string>
-    <string name="update_prompt_dont_show">Dit dialoogvenster niet meer tonen</string>
+    <string name="update_prompt_dont_show">Niet meer tonen</string>
     <string name="settings_section_updates">Updates</string>
     <string name="settings_updates_summary">Updates controleren en release notes</string>
     <string name="settings_update_checks">Bij opstarten controleren op updates</string>

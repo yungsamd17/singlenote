@@ -163,11 +163,13 @@
     <string name="changelog_empty_notes">Sin notas para esta versión.</string>
     <string name="action_download">Descargar</string>
     <string name="update_prompt_title">Nueva versión disponible</string>
-    <string name="update_prompt_message">La versión %1$s está disponible en GitHub.</string>
+    <string name="update_prompt_whats_new">Novedades</string>
+    <string name="update_prompt_download">Descargar actualización</string>
+    <string name="update_prompt_release_page">Página de la versión</string>
     <string name="update_prompt_later">Después</string>
     <string name="update_test_name">Versión de prueba</string>
     <string name="update_test_body">Este es un **test** del diálogo de actualización. El botón abre la página real de versiones.</string>
-    <string name="update_prompt_dont_show">No mostrar de nuevo este diálogo</string>
+    <string name="update_prompt_dont_show">No volver a mostrar</string>
     <string name="settings_section_updates">Actualizaciones</string>
     <string name="settings_updates_summary">Comprobación de actualizaciones y notas</string>
     <string name="settings_update_checks">Buscar actualizaciones al iniciar</string>
