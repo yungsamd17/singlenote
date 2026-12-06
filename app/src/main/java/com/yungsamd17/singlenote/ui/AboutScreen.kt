@@ -277,72 +277,6 @@ fun PrivacyScreen(onBack: () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LicenseScreen(onBack: () -> Unit) {
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(stringResource(R.string.about_license)) },
-                navigationIcon = {
-                    TooltipIconButton(
-                        onClick = onBack,
-                        tooltip = stringResource(R.string.cd_back),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 32.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.license_mit_body),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(vertical = 8.dp)
-            )
-            LinkedText(
-                text = stringResource(R.string.license_full),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
-            Text(
-                text = stringResource(R.string.license_components_title),
-                style = MaterialTheme.typography.titleSmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
-            )
-            LicenseRow(R.string.license_kotlin)
-            LicenseRow(R.string.license_compose)
-            LicenseRow(R.string.license_room)
-            LicenseRow(R.string.license_datastore)
-            LicenseRow(R.string.license_glance)
-            LicenseRow(R.string.license_navigation)
-            LicenseRow(R.string.license_coroutines)
-            LicenseRow(R.string.license_symbols)
-            LicenseRow(R.string.license_bootstrap)
-            LicenseRow(R.string.license_google_flex)
-            LicenseRow(R.string.license_inter)
-            LicenseRow(R.string.license_roboto_slab)
-            LinkedText(
-                text = stringResource(R.string.license_third_party),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(vertical = 4.dp)
-            )
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
 private fun LegalScreen(
     title: String,
     body: String,
@@ -436,15 +370,6 @@ private fun AboutRow(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
     }
-}
-
-@Composable
-private fun LicenseRow(textRes: Int) {
-    Text(
-        text = stringResource(textRes),
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(vertical = 4.dp)
-    )
 }
 
 // No browser or mail app installed (or no handler at all): tell the

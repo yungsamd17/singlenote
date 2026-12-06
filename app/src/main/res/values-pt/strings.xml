@@ -118,7 +118,13 @@
     <string name="about_privacy_blurb">O Singlenote é um app de notas privado e offline, com uma nota ativa e um arquivo. As notas ficam sem cifrar no dispositivo; os backups opcionais vão para uma pasta à sua escolha. Sem contas ou rastreio.</string>
     <string name="about_license">Licença</string>
     <string name="license_short">Licença MIT</string>
-    <string name="license_components_title">Componentes de código aberto</string>
+    <string name="license_intro">O Singlenote é gratuito e de código aberto. Toque em um componente para ler a licença e o código-fonte.</string>
+    <string name="license_notice_title">Aviso de licença</string>
+    <string name="license_project_source">Código-fonte</string>
+    <string name="license_section_libraries">Bibliotecas</string>
+    <string name="license_section_icons">Ícones</string>
+    <string name="license_section_fonts">Fontes</string>
+    <string name="license_text_error">Não foi possível carregar o texto da licença.</string>
     <string name="license_full">Licença completa: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Termos e condições</string>
     <string name="terms_subtitle">Regras de uso</string>
@@ -182,16 +188,6 @@ A verificação de atualizações contata o GitHub uma vez na inicialização qu
 
 BACKUPS AUTOMÁTICOS
 Quando ativados, um backup completo é gravado conforme a frequência escolhida na pasta selecionada; os últimos sete backups automáticos são mantidos. As exportações manuais nunca são removidas. O agendamento usa o WorkManager, um agendador local; nenhum serviço do Google é contactado.</string>
-    <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
-    <string name="license_kotlin">Kotlin — Apache License 2.0</string>
-    <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
-    <string name="license_room">Room — Apache License 2.0</string>
-    <string name="license_datastore">DataStore Preferences — Apache License 2.0</string>
-    <string name="license_glance">Glance — Apache License 2.0</string>
-    <string name="license_navigation">Navigation Compose — Apache License 2.0</string>
-    <string name="license_coroutines">Kotlin Coroutines — Apache License 2.0</string>
-    <string name="license_symbols">Material Symbols (license, format_paint) — Apache License 2.0</string>
-    <string name="license_bootstrap">Bootstrap Icons (sticky-fill) — MIT License</string>
     <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exportar notas</string>
     <string name="archive_export_success">Arquivo salvo</string>
@@ -222,7 +218,6 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="settings_device_language">Idioma do dispositivo</string>
     <string name="settings_legal">Jurídico</string>
     <string name="settings_support">Projeto e suporte</string>
-    <string name="license_google_flex">Google Sans Flex — SIL Open Font License 1.1</string>
     <string name="language_slovak_english">Slovak</string>
     <string name="language_spanish_english">Spanish</string>
     <string name="language_spanish">Español</string>
@@ -345,8 +340,6 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="settings_line_spacing_comfortable">Confortável</string>
     <string name="font_inter">Inter</string>
     <string name="font_slab">Roboto Slab</string>
-    <string name="license_inter">Inter — SIL Open Font License 1.1</string>
-    <string name="license_roboto_slab">Roboto Slab — Apache License 2.0</string>
     <string name="privacy_contact">CONTATO
 Dúvidas: yungsamd@proton.me.
 

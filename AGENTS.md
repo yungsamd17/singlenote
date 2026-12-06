@@ -44,7 +44,8 @@ app/src/main/java/com/yungsamd17/singlenote/
     OnboardingDialog.kt                    # four-page first-launch intro with live note visuals
     ArchiveScreen.kt / ArchiveViewModel.kt # restore/delete archived notes
     SettingsScreen.kt / SettingsViewModel.kt
-    AboutScreen.kt     # about card, changelog sheet, terms/privacy/license screens
+    AboutScreen.kt     # about card, changelog sheet, terms/privacy screens
+    LicenseScreen.kt   # license list + full bundled license texts
     BrandText.kt       # bold-Single brand mark
   util/
     GithubReleases.kt  # on-demand release-notes fetch + update check (no tracking)

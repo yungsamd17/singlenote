@@ -15,7 +15,8 @@ pending saves and undo work survive in-app navigation.
 The settings routes are `settings`, `settings/appearance`, `settings/typography`,
 `settings/language`, `settings/notifications`, `settings/updates`,
 `settings/backup`, `settings/widget`, and `settings/about`. The editor,
-archive, and legal screens retain their own routes. Widget actions arrive through
+archive and legal screens (`terms`, `privacy`, `license` and `license/{id}`)
+retain their own routes. Widget actions arrive through
 validated intents and return to the note screen.
 
 On a fresh install, `MainActivity` also shows the first-launch onboarding dialog
@@ -144,7 +145,19 @@ into the available viewport while preserving manual scrolling between edits.
 `LinkedText` / `MarkdownText` render links and lightweight markup from resources.
 All user-visible copy belongs in `res/values/strings.xml` with matching keys and
 placeholders in every shipped translation.
-Google Sans Flex is bundled under SIL OFL 1.1; its license ships in assets.
+
+## Licenses
+
+`util/Licenses.kt` is the single source for the License screen: the app's own MIT
+entry plus the sections of libraries, icons and fonts, each with its version,
+license kind, copyright years/holder and project/license URLs. Full texts are
+assets under `assets/licenses/` (Apache-2.0.txt, MIT.txt and the per-font files),
+so the detail screen reads them offline. The Apache template is rewrapped for a
+phone-width screen (`reflowLicenseText`) and its `[yyyy]` / `[name of copyright
+owner]` placeholders are filled from the entry (`fillCopyrightPlaceholders`);
+MIT and OFL texts are shown as bundled. `LicensesTest` checks that every entry
+has a bundled, non-empty text and filled placeholders, and `THIRD_PARTY_LICENSES`
+mirrors the same list. Adding or removing a dependency means updating all three.
 
 ## Tests and privacy boundaries
 
