@@ -8,6 +8,14 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.2.0] - 2026-12-06
+
+### Added
+
 - **Report translation fixes.** Settings → Language has a toolbar button that opens a prefilled GitHub issue for the language in use, using its own translation issue template with fields for the current text and the suggested replacement.
 - **In-app license browser.** About → License now lists Singlenote and every bundled library, icon set and font as tappable cards showing the version and license type. Each card opens the full license text bundled in the app — no browser or connection needed — with links to the project and its license. Apache texts are rewrapped for the screen and show each component's copyright years and holder instead of the template placeholders.
 - **First-launch onboarding.** A four-page intro over the editor welcomes new users, previews the note look with live theme, accent, font and size controls, sets up pinned notifications and ends with a summary. It appears once after a fresh install; updates with an existing note or archive are skipped.
@@ -36,6 +44,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Text selection and double-tap word selection work again.** The selection hand-off no longer races the text field's own tap handling, and Gboard's glide-delete hides the handles on the first deletion.
 - **A note edited from the notification now shows up in the app.** With **Add to note**, the reply was written to the note but the editor kept showing the old text when the app was sitting in the background; reopening it from recents brought back the stale version. The editor now follows the stored note, and keystrokes that were not saved yet are kept and carried along with the outside edit.
 - **The keyboard keeps its word suggestions while typing.** The editor no longer cancels Gboard's composing region while you type, so the suggestion strip stays useful instead of turning into a number row or a bare word strip. A note edited from the notification while the app is open no longer disturbs the keyboard either: the caret stays where you left it and a half-typed word survives.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.2.0) · [Changes since v1.1.0](https://github.com/yungsamd17/singlenote/compare/v1.1.0...v1.2.0)
 
 ## [1.1.0] - 2026-11-27
 
