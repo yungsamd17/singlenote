@@ -216,6 +216,10 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="settings_contribute">Katkıda bulun</string>
     <string name="settings_translate">Bu uygulamayı çevir</string>
     <string name="settings_translate_summary">GitHub\'da uygulamayı dilinize çevirerek katkıda bulunun</string>
+    <string name="translation_report_title">Çeviri düzeltmesi öner</string>
+    <string name="translation_report_language">Dil</string>
+    <string name="translation_report_body">Çeviriler topluluk tarafından sürdürülür. Düzeltilmesi gereken metin ve önerinizle GitHub üzerinde bir sorun açın.</string>
+    <string name="translation_report_open">GitHub sorunu aç</string>
     <string name="settings_app_language">Uygulama dili</string>
     <string name="settings_device_language">Cihaz diliniz</string>
     <string name="settings_legal">Yasal</string>

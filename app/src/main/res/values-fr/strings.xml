@@ -211,6 +211,10 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="settings_contribute">Contribuer</string>
     <string name="settings_translate">Traduire cette application</string>
     <string name="settings_translate_summary">Contribuez en traduisant l\'application dans votre langue sur GitHub</string>
+    <string name="translation_report_title">Suggérer une correction de traduction</string>
+    <string name="translation_report_language">Langue</string>
+    <string name="translation_report_body">Les traductions sont maintenues par la communauté. Ouvrez un signalement sur GitHub avec le texte à corriger et votre proposition.</string>
+    <string name="translation_report_open">Ouvrir un signalement sur GitHub</string>
     <string name="settings_app_language">Langue de l\'application</string>
     <string name="settings_device_language">Votre langue d\'appareil</string>
     <string name="settings_legal">Mentions légales</string>

@@ -211,6 +211,10 @@
     <string name="settings_contribute">Внести вклад</string>
     <string name="settings_translate">Перевести это приложение</string>
     <string name="settings_translate_summary">Помогите, переведя приложение на свой язык на GitHub</string>
+    <string name="translation_report_title">Предложить исправление перевода</string>
+    <string name="translation_report_language">Язык</string>
+    <string name="translation_report_body">Переводы поддерживает сообщество. Откройте задачу на GitHub с текстом, который нужно исправить, и вашим вариантом.</string>
+    <string name="translation_report_open">Открыть задачу на GitHub</string>
     <string name="settings_app_language">Язык приложения</string>
     <string name="settings_device_language">Язык вашего устройства</string>
     <string name="settings_legal">Юридическая информация</string>

@@ -211,6 +211,10 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="settings_contribute">Contribuir</string>
     <string name="settings_translate">Traducir esta app</string>
     <string name="settings_translate_summary">Contribuye traduciendo la app a tu idioma en GitHub</string>
+    <string name="translation_report_title">Sugerir una corrección de traducción</string>
+    <string name="translation_report_language">Idioma</string>
+    <string name="translation_report_body">Las traducciones las mantiene la comunidad. Abre una incidencia en GitHub con el texto que hay que corregir y tu propuesta.</string>
+    <string name="translation_report_open">Abrir incidencia en GitHub</string>
     <string name="settings_app_language">Idioma de la app</string>
     <string name="settings_device_language">Tu idioma de dispositivo</string>
     <string name="settings_legal">Legal</string>

@@ -216,6 +216,10 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="settings_contribute">Contribuisci</string>
     <string name="settings_translate">Traduci questa app</string>
     <string name="settings_translate_summary">Contribuisci traducendo l\'app nella tua lingua su GitHub</string>
+    <string name="translation_report_title">Suggerisci una correzione di traduzione</string>
+    <string name="translation_report_language">Lingua</string>
+    <string name="translation_report_body">Le traduzioni sono gestite dalla community. Apri una segnalazione su GitHub con il testo da correggere e la tua proposta.</string>
+    <string name="translation_report_open">Apri segnalazione su GitHub</string>
     <string name="settings_app_language">Lingua dell\'app</string>
     <string name="settings_device_language">Lingua del dispositivo</string>
     <string name="settings_legal">Note legali</string>

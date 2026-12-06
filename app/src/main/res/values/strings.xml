@@ -190,6 +190,10 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="settings_contribute">Contribute</string>
     <string name="settings_translate">Translate this app</string>
     <string name="settings_translate_summary">Contribute by translating the app into your language on GitHub</string>
+    <string name="translation_report_title">Suggest a translation fix</string>
+    <string name="translation_report_language">Language</string>
+    <string name="translation_report_body">Translations are maintained by the community. Open a GitHub issue with the text that needs fixing and your suggestion.</string>
+    <string name="translation_report_open">Open GitHub issue</string>
     <string name="settings_app_language">App language</string>
     <string name="settings_device_language">Your device language</string>
     <string name="settings_legal">Legal</string>
