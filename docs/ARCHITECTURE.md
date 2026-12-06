@@ -169,5 +169,8 @@ Notes/settings are unencrypted in private app storage; cloud backup is disabled.
 Explicit backups use SAF and are unencrypted files in a location the user picks;
 imports read one chosen file, cap it at `BACKUP_MAX_BYTES` and deduplicate notes
 before writing. There are no accounts, analytics or tracking. `GithubReleases`
-fetches public release notes/update metadata only on demand. The legal statements in
+fetches public release notes/update metadata only on demand. The update prompt
+hands the browser the release asset that matches the build — release or debug
+APK — and keeps the release page available for provenance; the app never
+downloads or installs the file itself. The legal statements in
 [PRIVACY.md](PRIVACY.md) and [TERMS.md](TERMS.md) describe the user-facing policy.

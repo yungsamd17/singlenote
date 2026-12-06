@@ -18,6 +18,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **New update prompt.** A newer GitHub release now opens a card with the installed and available versions, the release date and the release notes in a scrollable panel. **Download update** opens the APK that matches this install (release or debug), **Release page** opens the release, and **Later** plus the renamed **Don’t show again** option work as before.
 - **Swiping the pinned notification away unpins the note.** The notification no longer respawns after dismissal; its description now says so. The pinned channel is silent by default, so re-posting it makes no sound.
 - **Share sheet choices.** Sharing text into Singlenote now opens a bottom sheet with **Replace my note**, **Add to the end** and **Cancel**, instead of silently creating a new note. Sharing text *from* Singlenote no longer offers our own **Save as note** target in the chooser.
 - **Widget size and taps.** New widgets start at 3×2 cells instead of 2×1. A single press anywhere on the widget now performs the chosen action on the first tap, without a highlight step on the note text.

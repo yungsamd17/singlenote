@@ -25,6 +25,11 @@ and `RELEASE_KEY_*` repository secrets; missing signing fails the release.
 The **Build** workflow still validates pushes to main and pull requests and
 uploads `singlenote-debug-apk`. Release signing never falls back to the debug key.
 
+The in-app update prompt links to the asset that matches the installed build:
+release builds open `singlenote-vX.Y.Z-release.apk`, debug builds open
+`singlenote-vX.Y.Z-debug.apk`. The browser performs the download; the release
+page remains one tap away for provenance and the published hashes.
+
 ## Updating an installed release
 
 The release APK uses the repository's release keystore and application ID
