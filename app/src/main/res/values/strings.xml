@@ -142,11 +142,13 @@
     <string name="changelog_empty_notes">No notes for this release.</string>
     <string name="action_download">Download</string>
     <string name="update_prompt_title">New version available</string>
-    <string name="update_prompt_message">Version %1$s is available on GitHub.</string>
+    <string name="update_prompt_whats_new">What’s new</string>
+    <string name="update_prompt_download">Download update</string>
+    <string name="update_prompt_release_page">Release page</string>
     <string name="update_prompt_later">Later</string>
     <string name="update_test_name">Test release</string>
     <string name="update_test_body">This is a **test** of the new-release dialog. The button opens the real releases page.</string>
-    <string name="update_prompt_dont_show">Don\'t show this dialog again</string>
+    <string name="update_prompt_dont_show">Don’t show again</string>
     <string name="settings_section_updates">Updates</string>
     <string name="settings_updates_summary">Update checks and release notes</string>
     <string name="settings_update_checks">Check for updates on launch</string>

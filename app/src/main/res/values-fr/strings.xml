@@ -163,11 +163,13 @@
     <string name="changelog_empty_notes">Aucune note pour cette version.</string>
     <string name="action_download">Télécharger</string>
     <string name="update_prompt_title">Nouvelle version disponible</string>
-    <string name="update_prompt_message">La version %1$s est disponible sur GitHub.</string>
+    <string name="update_prompt_whats_new">Nouveautés</string>
+    <string name="update_prompt_download">Télécharger la mise à jour</string>
+    <string name="update_prompt_release_page">Page de la version</string>
     <string name="update_prompt_later">Plus tard</string>
     <string name="update_test_name">Version de test</string>
     <string name="update_test_body">Ceci est un **test** de la boîte de dialogue de mise à jour. Le bouton ouvre la page des versions réelles.</string>
-    <string name="update_prompt_dont_show">Ne plus afficher cette boîte de dialogue</string>
+    <string name="update_prompt_dont_show">Ne plus afficher</string>
     <string name="settings_section_updates">Mises à jour</string>
     <string name="settings_updates_summary">Vérification des mises à jour et notes</string>
     <string name="settings_update_checks">Vérifier les mises à jour au lancement</string>

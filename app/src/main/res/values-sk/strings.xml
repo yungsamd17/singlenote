@@ -142,11 +142,13 @@
     <string name="changelog_empty_notes">Pre toto vydanie nie sú k dispozícii žiadne poznámky.</string>
     <string name="action_download">Stiahnuť</string>
     <string name="update_prompt_title">K dispozícii je nová verzia</string>
-    <string name="update_prompt_message">Verzia %1$s je k dispozícii na GitHube.</string>
+    <string name="update_prompt_whats_new">Čo je nové</string>
+    <string name="update_prompt_download">Stiahnuť aktualizáciu</string>
+    <string name="update_prompt_release_page">Stránka vydania</string>
     <string name="update_prompt_later">Neskôr</string>
     <string name="update_test_name">Skúšobná verzia</string>
     <string name="update_test_body">Toto je **test** dialógu aktualizácie. Tlačidlo otvorí skutočnú stránku vydaní.</string>
-    <string name="update_prompt_dont_show">Už nezobrazovať toto okno</string>
+    <string name="update_prompt_dont_show">Nezobrazovať znova</string>
     <string name="settings_section_updates">Aktualizácie</string>
     <string name="settings_updates_summary">Kontrola aktualizácií a poznámky</string>
     <string name="settings_update_checks">Kontrolovať aktualizácie pri spustení</string>

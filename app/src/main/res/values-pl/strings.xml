@@ -163,11 +163,13 @@
     <string name="changelog_empty_notes">Brak notatek dla tego wydania.</string>
     <string name="action_download">Pobierz</string>
     <string name="update_prompt_title">Nowa wersja jest dostępna</string>
-    <string name="update_prompt_message">Wersja %1$s jest dostępna na GitHubie.</string>
+    <string name="update_prompt_whats_new">Co nowego</string>
+    <string name="update_prompt_download">Pobierz aktualizację</string>
+    <string name="update_prompt_release_page">Strona wydania</string>
     <string name="update_prompt_later">Później</string>
     <string name="update_test_name">Wersja testowa</string>
     <string name="update_test_body">To jest **test** okna aktualizacji. Przycisk otwiera prawdziwą stronę wydań.</string>
-    <string name="update_prompt_dont_show">Nie pokazuj ponownie tego okna</string>
+    <string name="update_prompt_dont_show">Nie pokazuj ponownie</string>
     <string name="settings_section_updates">Aktualizacje</string>
     <string name="settings_updates_summary">Sprawdzanie aktualizacji i informacje</string>
     <string name="settings_update_checks">Sprawdzaj aktualizacje przy starcie</string>

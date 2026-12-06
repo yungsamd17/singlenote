@@ -100,6 +100,41 @@ class GithubReleasesTest {
     }
 
     @Test
+    fun parse_matchesReleaseAndDebugAssetsSeparately() {
+        val assets = """
+            {"name": "singlenote-v1.2.0-release.apk", "browser_download_url": "https://github.com/yungsamd17/singlenote/releases/download/v1.2.0/singlenote-v1.2.0-release.apk"},
+            {"name": "singlenote-v1.2.0-debug.apk", "browser_download_url": "https://github.com/yungsamd17/singlenote/releases/download/v1.2.0/singlenote-v1.2.0-debug.apk"}
+        """.trimIndent()
+        val release = GithubReleases.parse(
+            "[${releaseJson("v1.2.0", "Singlenote 1.2.0", false, assets)}]"
+        ).single()
+
+        assertEquals(
+            "https://github.com/yungsamd17/singlenote/releases/download/v1.2.0/singlenote-v1.2.0-release.apk",
+            release.apkUrl,
+        )
+        assertEquals(
+            "https://github.com/yungsamd17/singlenote/releases/download/v1.2.0/singlenote-v1.2.0-debug.apk",
+            release.debugApkUrl,
+        )
+        assertEquals(release.apkUrl, release.downloadUrl(debugBuild = false))
+        assertEquals(release.debugApkUrl, release.downloadUrl(debugBuild = true))
+    }
+
+    @Test
+    fun downloadUrl_leavesTheMissingVariantEmpty() {
+        val releaseOnly = GithubReleases.parse(
+            "[${releaseJson("v1.2.0", "Release only", false, apkAsset)}]"
+        ).single()
+        assertNull(releaseOnly.downloadUrl(debugBuild = true))
+
+        val noAssets = GithubReleases.parse(
+            "[${releaseJson("v1.2.0", "No assets", false, "")}]"
+        ).single()
+        assertNull(noAssets.downloadUrl(debugBuild = false))
+    }
+
+    @Test
     fun parse_blankNameFallsBackToTag() {
         val json = "[${releaseJson("v0.3.4", "", false, "")}]"
 

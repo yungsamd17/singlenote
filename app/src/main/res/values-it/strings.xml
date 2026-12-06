@@ -142,11 +142,13 @@
     <string name="changelog_empty_notes">Nessuna nota per questa versione.</string>
     <string name="action_download">Scarica</string>
     <string name="update_prompt_title">Nuova versione disponibile</string>
-    <string name="update_prompt_message">La versione %1$s è disponibile su GitHub.</string>
+    <string name="update_prompt_whats_new">Novità</string>
+    <string name="update_prompt_download">Scarica l’aggiornamento</string>
+    <string name="update_prompt_release_page">Pagina della versione</string>
     <string name="update_prompt_later">Dopo</string>
     <string name="update_test_name">Versione di prova</string>
     <string name="update_test_body">Questo è un **test** della finestra di aggiornamento. Il pulsante apre la pagina delle versioni reali.</string>
-    <string name="update_prompt_dont_show">Non mostrare più questa finestra</string>
+    <string name="update_prompt_dont_show">Non mostrare più</string>
     <string name="settings_section_updates">Aggiornamenti</string>
     <string name="settings_updates_summary">Controllo aggiornamenti e note</string>
     <string name="settings_update_checks">Controlla gli aggiornamenti all\'avvio</string>

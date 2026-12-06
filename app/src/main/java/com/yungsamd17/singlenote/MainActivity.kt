@@ -100,15 +100,27 @@ class MainActivity : ComponentActivity() {
         /** Text handed over by the system share sheet's "Save as note" target. */
         const val EXTRA_SHARE_TEXT = "share_text"
 
-        internal fun testRelease(context: Context) =
-            GithubReleases.Release(
+        /**
+         * Hidden diagnostics fixture: pretends the newest release is v99.0.0.
+         * It reuses the newest real release body and APK asset links, so the
+         * prompt shows long, scrollable notes and Download fetches the matching
+         * APK. Offline it falls back to the short test copy and the latest
+         * release page.
+         */
+        internal suspend fun testRelease(context: Context): GithubReleases.Release {
+            val latest = runCatching { GithubReleases.fetch(limit = 1).firstOrNull() }.getOrNull()
+            return GithubReleases.Release(
                 tag = "v99.0.0",
                 name = context.getString(R.string.update_test_name),
-                body = context.getString(R.string.update_test_body),
-                htmlUrl = "https://github.com/yungsamd17/singlenote/releases",
-                apkUrl = null,
+                body =
+                    latest?.body?.takeIf { it.isNotBlank() }
+                        ?: context.getString(R.string.update_test_body),
+                htmlUrl = "https://github.com/yungsamd17/singlenote/releases/latest",
+                apkUrl = latest?.apkUrl,
+                debugApkUrl = latest?.debugApkUrl,
                 publishedAt = "2026-12-01T09:00:00Z",
             )
+        }
     }
     private var widgetAction by mutableStateOf<String?>(null)
     private var quickCapture by mutableStateOf(false)
