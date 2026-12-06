@@ -1,138 +1,174 @@
 Third-party licenses used by Singlenote.
 
-The app's own license is in LICENSE (MIT, copyright Sam (yungsamd17)).
-Everything below ships inside the app or its icon set. Versions come from
-gradle/libs.versions.toml; see app/build.gradle.kts for the full list.
+The app's own license is in LICENSE (MIT, copyright 2026 Sam (yungsamd17)).
+Everything below ships inside the app or in its icon set. Versions follow
+gradle/libs.versions.toml; app/build.gradle.kts has the full dependency list.
 Test-only and debug-only artifacts (JUnit, kotlinx-coroutines-test,
-androidx.test.ext:junit, compose ui-tooling) are not shipped and are
-not listed here.
+androidx.test.ext:junit, compose ui-tooling) are not shipped and are not
+listed here.
 
-1. Kotlin Standard Library (org.jetbrains.kotlin:kotlin-stdlib, via the
-   Kotlin Gradle plugin 2.1.0).
+The same list is shown in the app under About → License. Each entry opens its
+full license text, bundled under app/src/main/assets/licenses/ so it can be
+read offline: Apache-2.0.txt and MIT.txt are the shared bodies, and the font
+files carry their own copyright header. The Apache Appendix placeholders
+("[yyyy]" and "[name of copyright owner]") are filled in the app with the years
+and copyright holder listed for each component below.
 
-   Copyright JetBrains s.r.o. and Kotlin Programming Language contributors.
+Libraries
+
+1. Kotlin Standard Library (org.jetbrains.kotlin:kotlin-stdlib 2.3.21)
+
+   Copyright 2010-2026 JetBrains s.r.o. and Kotlin Programming Language contributors.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/JetBrains/kotlin
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-2. AndroidX Core KTX (androidx.core:core-ktx 1.15.0).
+2. AndroidX Core KTX (androidx.core:core-ktx 1.15.0)
 
-   Copyright The Android Open Source Project.
+   Copyright 2018-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/core
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
 3. AndroidX Lifecycle (androidx.lifecycle:lifecycle-runtime-ktx,
-   lifecycle-runtime-compose, lifecycle-viewmodel-compose 2.8.7).
+   lifecycle-runtime-compose, lifecycle-viewmodel-compose 2.8.7)
 
-   Copyright The Android Open Source Project.
+   Copyright 2018-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/lifecycle
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-4. AndroidX Activity Compose (androidx.activity:activity-compose 1.9.3).
+4. AndroidX Activity Compose (androidx.activity:activity-compose 1.9.3)
 
-   Copyright The Android Open Source Project.
+   Copyright 2018-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/activity
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
 5. Jetpack Compose (Bill of Materials 2024.12.01: androidx.compose.ui:ui,
    ui-graphics, ui-tooling-preview, androidx.compose.material3:material3,
-   androidx.compose.material:material-icons-extended).
+   androidx.compose.material:material-icons-extended)
 
-   Copyright The Android Open Source Project.
+   Copyright 2019-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/compose
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-6. Navigation Compose (androidx.navigation:navigation-compose 2.8.5).
+6. Navigation Compose (androidx.navigation:navigation-compose 2.8.5)
 
-   Copyright The Android Open Source Project.
+   Copyright 2018-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/navigation
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-7. Room (androidx.room:room-runtime, room-ktx 2.6.1).
+7. Room (androidx.room:room-runtime, room-ktx 2.8.5)
 
-   Copyright The Android Open Source Project.
+   Copyright 2018-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/room
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-8. Glance AppWidget (androidx.glance:glance-appwidget 1.1.1).
+8. Glance AppWidget (androidx.glance:glance-appwidget 1.1.1)
 
-   Copyright The Android Open Source Project.
+   Copyright 2021-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/glance
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-9. DataStore Preferences (androidx.datastore:datastore-preferences 1.1.1).
+9. DataStore Preferences (androidx.datastore:datastore-preferences 1.1.1)
 
-   Copyright The Android Open Source Project.
+   Copyright 2020-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
    of the License at https://www.apache.org/licenses/LICENSE-2.0
 
    Source: https://github.com/androidx/androidx/tree/androidx-main/datastore
+   Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
 10. Kotlin Coroutines for Android
-    (org.jetbrains.kotlinx:kotlinx-coroutines-android 1.9.0).
+    (org.jetbrains.kotlinx:kotlinx-coroutines-android 1.11.0)
 
-    Copyright JetBrains s.r.o.
+    Copyright 2016-2026 JetBrains s.r.o.
     Licensed under the Apache License, Version 2.0. You may obtain a copy
     of the License at https://www.apache.org/licenses/LICENSE-2.0
 
     Source: https://github.com/Kotlin/kotlinx.coroutines
+    Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-11. Material Symbols — "license" and "format_paint" glyphs (About and
+11. AndroidX WorkManager (androidx.work:work-runtime, work-runtime-ktx
+    2.7.1) — schedules automatic backups locally.
+
+    Copyright 2018-2026 The Android Open Source Project.
+    Licensed under the Apache License, Version 2.0. You may obtain a copy
+    of the License at https://www.apache.org/licenses/LICENSE-2.0
+
+    Source: https://github.com/androidx/androidx/tree/androidx-main/work
+    Full text: app/src/main/assets/licenses/Apache-2.0.txt
+
+Icons
+
+12. Material Symbols — "license" and "format_paint" glyphs (About and
     Settings screens).
 
-    Copyright Google LLC.
+    Copyright 2014-2026 Google LLC.
     Licensed under the Apache License, Version 2.0. You may obtain a copy
     of the License at https://www.apache.org/licenses/LICENSE-2.0
 
     Source: https://github.com/google/material-design-icons
     Browse: https://fonts.google.com/icons
+    Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-12. Bootstrap Icons — "sticky-fill" glyph used for the launcher icon and the
+13. Bootstrap Icons — "sticky-fill" glyph used for the launcher icon and the
     About header mark (recolored, composed with s17 Labs Icon Maker,
     https://s17labs.github.io/tools/icon-maker/).
 
-    Copyright (c) 2011-2026 The Bootstrap Authors.
+    Copyright 2011-2026 The Bootstrap Authors.
     Licensed under the MIT License. See https://icons.getbootstrap.com
     for the full license text.
 
-13. AndroidX WorkManager (androidx.work:work-runtime, work-runtime-ktx
-    2.7.1) — schedules automatic backups locally.
+    Full text: app/src/main/assets/licenses/MIT.txt
 
-    Copyright The Android Open Source Project.
+Fonts
+
+14. Google Sans Flex
+
+    Copyright 2015 The Google Sans Flex Authors
+    (https://github.com/googlefonts/googlesans-flex).
+    Licensed under the SIL Open Font License 1.1.
+    Source: https://github.com/google/fonts/tree/main/ofl/googlesansflex
+    Bundled font: app/src/main/res/font/google_sans_flex.ttf
+    Full text: app/src/main/assets/licenses/GoogleSansFlex-OFL.txt
+
+15. Inter
+
+    Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
+    Licensed under the SIL Open Font License 1.1.
+    Source: https://github.com/google/fonts/tree/main/ofl/inter
+    Bundled font: app/src/main/res/font/inter.ttf
+    Full text: app/src/main/assets/licenses/Inter-OFL.txt
+
+16. Roboto Slab
+
+    Copyright 2015 The Roboto Slab Project Authors
+    (https://github.com/googlefonts/robotoslab).
     Licensed under the Apache License, Version 2.0. You may obtain a copy
     of the License at https://www.apache.org/licenses/LICENSE-2.0
 
-    Source: https://github.com/androidx/androidx/tree/androidx-main/work
-
-Google Sans Flex
-Source: https://github.com/google/fonts/tree/main/ofl/googlesansflex
-License: SIL Open Font License 1.1
-Bundled font: app/src/main/res/font/google_sans_flex.ttf
-Full license: app/src/main/assets/licenses/GoogleSansFlex-OFL.txt
-
-Inter
-Source: https://github.com/google/fonts/tree/main/ofl/inter
-License: SIL Open Font License 1.1
-Bundled font: app/src/main/res/font/inter.ttf
-Full license: app/src/main/assets/licenses/Inter-OFL.txt
-
-Roboto Slab
-Source: https://github.com/google/fonts/tree/main/apache/robotoslab
-License: Apache License 2.0
-Bundled font: app/src/main/res/font/roboto_slab.ttf
-Full license: app/src/main/assets/licenses/RobotoSlab-Apache-2.0.txt
+    Source: https://github.com/google/fonts/tree/main/apache/robotoslab
+    Bundled font: app/src/main/res/font/roboto_slab.ttf
+    Full text: app/src/main/assets/licenses/RobotoSlab-Apache-2.0.txt

@@ -26,6 +26,7 @@ Start with the [project README](../README.md) for features and downloads, or
 
 [AGENTS.md](../AGENTS.md) documents repository conventions for coding agents.
 The [MIT license](../LICENSE) and [third-party notices](../THIRD_PARTY_LICENSES)
-cover licensing; the bundled font's full OFL is in
-[`GoogleSansFlex-OFL.txt`](../app/src/main/assets/licenses/GoogleSansFlex-OFL.txt).
+cover licensing; the full text for every bundled library, icon set and font is
+in [`app/src/main/assets/licenses/`](../app/src/main/assets/licenses/) and is
+readable offline from the app's License screen (About → License).
 All Markdown filename stems use uppercase; retain exact case in links and app URLs.

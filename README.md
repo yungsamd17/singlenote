@@ -123,3 +123,6 @@ scratch for Android by [yungsamd17](https://github.com/yungsamd17).
 ## License
 
 [MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_LICENSES)
+
+Every bundled library, icon set and font is listed in the app under
+**About → License**, with its full license text available offline.
