@@ -397,4 +397,27 @@ Tam gizlilik politikası: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVA
     <string name="update_uptodate">Güncelsiniz</string>
     <string name="update_check_failed">Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.</string>
     <string name="updates_check_now_desc">GitHub\'da yeni sürüm ara</string>
+    <string name="action_next">İleri</string>
+    <string name="onboarding_page">Sayfa %1$d</string>
+    <string name="onboarding_welcome_body">Uygulamayı birlikte tanıyalım. Singlenote size tek bir etkin not için sakin bir alan sunar; not yazarken otomatik kaydedilir ve tek dokunuşla arşivlenir.</string>
+    <string name="onboarding_bullet_pin">Notunuzu bildirim panelinde veya widget\'ta sabitleyin</string>
+    <string name="onboarding_bullet_quick">Hızlı Ayarlar\'dan istediğiniz zaman yeni bir not başlatın</string>
+    <string name="onboarding_bullet_offline">Hesaplar ve takip olmadan tamamen çevrimdışı çalışır</string>
+    <string name="onboarding_customize_title">Kendinize göre uyarlayın</string>
+    <string name="onboarding_customize_subtitle">Notunuzun görünümünü özelleştirin. Bunları istediğiniz zaman Ayarlar\'dan değiştirebilirsiniz.</string>
+    <string name="onboarding_amoled">AMOLED siyah</string>
+    <string name="onboarding_pin_title">Notunuzu göz önünde tutun</string>
+    <string name="onboarding_pin_body">Etkin notunuzu arşivleyene kadar bildirim panelinde görünür tutmak için ana ekranda **%1$s** seçeneğine dokunun.</string>
+    <string name="onboarding_pin_permission_title">Sabitlenmiş bildirimlere izin ver</string>
+    <string name="onboarding_pin_permission_summary">Notları panele sabitlemek için gerekli</string>
+    <string name="onboarding_pin_permission_granted">İzin verildi, notları sabitlemeye hazır</string>
+    <string name="onboarding_lockscreen_title">Kilit ekranında göster</string>
+    <string name="onboarding_lockscreen_summary">Sabitlenmiş notu kilidi açmadan görüntüle</string>
+    <string name="onboarding_theme_system">Sistem</string>
+    <string name="onboarding_font_default">Varsayılan</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Tek not. Başka bir şey yok.</string>
+    <string name="onboarding_done_title">Her şey hazır</string>
+    <string name="onboarding_done_body">Tur bu kadar. Notunuz siz hazır olduğunuzda hazır.</string>
 </resources>

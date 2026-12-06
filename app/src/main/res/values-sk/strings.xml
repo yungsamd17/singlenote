@@ -368,4 +368,27 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="update_uptodate">Používate najnovšiu verziu</string>
     <string name="update_check_failed">Aktualizácie sa nepodarilo skontrolovať. Skúste to neskôr.</string>
     <string name="updates_check_now_desc">Skontrolovať GitHub pre novú verziu</string>
+    <string name="action_next">Ďalej</string>
+    <string name="onboarding_page">Strana %1$d</string>
+    <string name="onboarding_welcome_body">Zoznámme sa s aplikáciou. Singlenote vám ponúka pokojné miesto pre jednu aktívnu poznámku, ktorá sa automaticky ukladá počas písania a archivuje sa jedným klepnutím.</string>
+    <string name="onboarding_bullet_pin">Pripnite poznámku do panela upozornení alebo do widgetu</string>
+    <string name="onboarding_bullet_quick">Kedykoľvek začnite novú poznámku z rýchlych nastavení</string>
+    <string name="onboarding_bullet_offline">Funguje úplne offline, bez účtov a sledovania</string>
+    <string name="onboarding_customize_title">Prispôsobte si ju</string>
+    <string name="onboarding_customize_subtitle">Prispôsobte si vzhľad poznámky. Kedykoľvek to môžete zmeniť v Nastaveniach.</string>
+    <string name="onboarding_amoled">Čierna AMOLED</string>
+    <string name="onboarding_pin_title">Majte poznámku stále na očiach</string>
+    <string name="onboarding_pin_body">Klepnite na **%1$s** na hlavnej obrazovke, aby aktívna poznámka zostala viditeľná v paneli upozornení, kým ju nearchivujete.</string>
+    <string name="onboarding_pin_permission_title">Povoliť pripnuté upozornenia</string>
+    <string name="onboarding_pin_permission_summary">Potrebné na pripnutie poznámok do panela</string>
+    <string name="onboarding_pin_permission_granted">Povolenie udelené, môžete pripínať poznámky</string>
+    <string name="onboarding_lockscreen_title">Zobraziť na uzamknutej obrazovke</string>
+    <string name="onboarding_lockscreen_summary">Zobraziť pripnutú poznámku bez odomknutia</string>
+    <string name="onboarding_theme_system">Systém</string>
+    <string name="onboarding_font_default">Predvolené</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Jedna poznámka. Nič viac.</string>
+    <string name="onboarding_done_title">Všetko je pripravené</string>
+    <string name="onboarding_done_body">To je všetko. Poznámka čaká, kedykoľvek budete pripravení.</string>
 </resources>

@@ -28,6 +28,7 @@ See the [changelog](CHANGELOGS.md) for release history and pending changes.
 - **Backup & restore** — full local backups and notes-only export/import, with optional scheduled copies to a folder you pick
 - **Share & copy** — copy or share from the top bar; shared text or links open a sheet to replace your note or add to its end
 - **Personalization** — themes, accents, dynamic colors, AMOLED/monochrome, app and note fonts, spacing and text sizes
+- **First-launch intro** — a short four-page tour with a live note preview, theme, accent, font and size controls, and pinned-notification setup; it appears once after a fresh install
 - **Widgets** — live preview and adjustable style, size, text and tap action when adding or long-pressing a widget
 - **Updates & languages** — release notes, update checks and 12 languages that follow the system; pick one in Settings → Language
 - **Privacy first** — offline, no accounts, analytics or tracking. Notes stay unencrypted on your device; backups stay where you save them. Notifications and a foreground service keep the pinned note accurate, and the only network use is update checks. No storage permission.

@@ -368,4 +368,27 @@
     <string name="update_uptodate">У вас последняя версия</string>
     <string name="update_check_failed">Не удалось проверить обновления. Попробуйте позже.</string>
     <string name="updates_check_now_desc">Проверить GitHub на наличие новой версии</string>
+    <string name="action_next">Далее</string>
+    <string name="onboarding_page">Страница %1$d</string>
+    <string name="onboarding_welcome_body">Познакомимся с приложением. Singlenote даёт вам спокойное место для одной активной заметки: она сохраняется автоматически по мере ввода и архивируется одним нажатием.</string>
+    <string name="onboarding_bullet_pin">Закрепите заметку в панели уведомлений или в виджете</string>
+    <string name="onboarding_bullet_quick">Создавайте новую заметку в любой момент из быстрых настроек</string>
+    <string name="onboarding_bullet_offline">Работает полностью офлайн, без аккаунтов и отслеживания</string>
+    <string name="onboarding_customize_title">Сделайте её своей</string>
+    <string name="onboarding_customize_subtitle">Настройте вид заметки. Это можно изменить в любой момент в настройках.</string>
+    <string name="onboarding_amoled">Чёрный AMOLED</string>
+    <string name="onboarding_pin_title">Держите заметку на виду</string>
+    <string name="onboarding_pin_body">Нажмите **%1$s** на главном экране, чтобы активная заметка оставалась видимой в панели уведомлений, пока вы её не архивируете.</string>
+    <string name="onboarding_pin_permission_title">Разрешить закреплённые уведомления</string>
+    <string name="onboarding_pin_permission_summary">Требуется для закрепления заметок в панели</string>
+    <string name="onboarding_pin_permission_granted">Разрешение получено, можно закреплять заметки</string>
+    <string name="onboarding_lockscreen_title">Показывать на экране блокировки</string>
+    <string name="onboarding_lockscreen_summary">Смотреть закреплённую заметку без разблокировки</string>
+    <string name="onboarding_theme_system">Система</string>
+    <string name="onboarding_font_default">Стандарт</string>
+    <string name="onboarding_font_mono">Моно</string>
+    <string name="onboarding_font_serif">Сериф</string>
+    <string name="onboarding_page1_title">Одна заметка. Ничего лишнего.</string>
+    <string name="onboarding_done_title">Всё готово</string>
+    <string name="onboarding_done_body">На этом всё. Заметка ждёт, когда вы будете готовы.</string>
 </resources>

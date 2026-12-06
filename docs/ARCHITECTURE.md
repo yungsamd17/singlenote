@@ -18,6 +18,10 @@ The settings routes are `settings`, `settings/appearance`, `settings/typography`
 archive, and legal screens retain their own routes. Widget actions arrive through
 validated intents and return to the note screen.
 
+On a fresh install, `MainActivity` also shows the first-launch onboarding dialog
+over the editor. It is not a NavHost route, and actions that start the app from
+outside (widget, tile, notification, share sheet or launcher shortcut) bypass it.
+
 ## Note data flow
 
 ```text
@@ -71,7 +75,8 @@ editor undo state; they are not a durable history or a database schema change.
 
 `PreferencesStore` abstracts DataStore and `NoteStore` exposes settings to
 ViewModels. Theme, accent, app font, note font type, line spacing, text size, archive sort/order, notification/lock-screen switches,
-dynamic colors, AMOLED, app font and launcher icon choice use `NotePreferences`.
+dynamic colors, AMOLED, app font, launcher icon choice and the onboarding
+completion flag use `NotePreferences`.
 Settings ViewModels generally expose flows with `SharingStarted.WhileSubscribed(5000)`;
 the editor observes text size eagerly so changes are ready when returning from Settings.
 Preserve existing keys and stored values when changing their presentation.
@@ -79,7 +84,8 @@ Preserve existing keys and stored values when changing their presentation.
 for backups; `WidgetStyleStore.snapshot()` / `restore()` do the same for the
 `widget_styles` SharedPreferences (per-widget entries plus `remembered`). App
 language is backed up separately from `AppLanguage`. The per-install action token
-and diagnostics logs are never exported.
+and diagnostics logs are never exported. The onboarding flag is install state,
+so it stays out of backups and a restore keeps the local value.
 
 Restored language tags are applied immediately on Android 13+; on Android 10–12
 the tag is stored and applied on the next launch, because a restore runs on the

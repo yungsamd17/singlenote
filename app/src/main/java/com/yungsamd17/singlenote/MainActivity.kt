@@ -28,6 +28,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
@@ -52,6 +53,7 @@ import com.yungsamd17.singlenote.ui.BackupViewModel
 import com.yungsamd17.singlenote.ui.LicenseScreen
 import com.yungsamd17.singlenote.ui.NoteScreen
 import com.yungsamd17.singlenote.ui.NoteViewModel
+import com.yungsamd17.singlenote.ui.OnboardingDialog
 import com.yungsamd17.singlenote.ui.PrivacyScreen
 import com.yungsamd17.singlenote.ui.SettingsScreen
 import com.yungsamd17.singlenote.ui.SettingsViewModel
@@ -270,6 +272,34 @@ class MainActivity : ComponentActivity() {
             // can't be smart-cast), so re-assert non-null here.
             val theme: String = themeMode ?: return@setContent
             val accentKey: String = accent ?: return@setContent
+            // First-launch intro. The check is remembered across recreation
+            // so a rotation while the dialog is open can't trigger a second
+            // read (or re-show it after it was finished).
+            var onboardingChecked by rememberSaveable { mutableStateOf(false) }
+            var showOnboarding by rememberSaveable { mutableStateOf(false) }
+            LaunchedEffect(Unit) {
+                if (!onboardingChecked) {
+                    // Actions that started the app (a widget tap, quick
+                    // capture, a shared text, a notification or a launcher
+                    // shortcut) keep their destination instead of being
+                    // covered by the intro. The intro waits for a plain
+                    // launch.
+                    val external = widgetAction != null || quickCapture ||
+                        sharedText != null || openFromNotification || pendingRoute != null
+                    val preferences = NotePreferences.get(applicationContext)
+                    val completed = preferences.onboardingCompleted.first()
+                    // Updating from a build that predates the intro leaves
+                    // the flag absent even though the install is in use. Any
+                    // saved note marks it done, so updates never replay it.
+                    val inUse = !completed && (
+                        repository.getActive()?.content?.isNotBlank() == true ||
+                            repository.archivedNotes.first().isNotEmpty()
+                    )
+                    if (inUse) preferences.setOnboardingCompleted(true)
+                    onboardingChecked = true
+                    showOnboarding = !external && !completed && !inUse
+                }
+            }
             var iconInitialized by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             LaunchedEffect(appIcon, accentKey) {
                 val changed = com.yungsamd17.singlenote.util.AppIcon.apply(this@MainActivity, appIcon ?: "default", accentKey)
@@ -303,7 +333,9 @@ class MainActivity : ComponentActivity() {
             ) {
                 // Dialogs must be composed inside MaterialTheme so they pick
                 // up the stored theme, accent, monochrome/AMOLED mode and font.
-                if (release != null) {
+                // The first-launch intro comes first: an update prompt waits
+                // until the intro is closed instead of stacking dialogs.
+                if (release != null && !showOnboarding) {
                     UpdateDialog(
                         release = release,
                         onDismiss = { updateRelease = null },
@@ -559,6 +591,17 @@ class MainActivity : ComponentActivity() {
                         composable("license") {
                             LicenseScreen(onBack = { navController.popBackStack() })
                         }
+                    }
+                    if (showOnboarding) {
+                        OnboardingDialog(
+                            viewModel = settingsViewModel,
+                            onFinished = {
+                                showOnboarding = false
+                                lifecycleScope.launch(Dispatchers.IO) {
+                                    NotePreferences.get(applicationContext).setOnboardingCompleted(true)
+                                }
+                            },
+                        )
                     }
                 }
             }

@@ -368,4 +368,27 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="update_uptodate">Du bist auf dem neuesten Stand</string>
     <string name="update_check_failed">Update-Prüfung fehlgeschlagen. Später erneut versuchen.</string>
     <string name="updates_check_now_desc">Auf GitHub nach einer neuen Version suchen</string>
+    <string name="action_next">Weiter</string>
+    <string name="onboarding_page">Seite %1$d</string>
+    <string name="onboarding_welcome_body">Lerne die App kennen. Singlenote gibt dir einen ruhigen Ort für eine aktive Notiz, die beim Tippen automatisch gespeichert und mit einem Fingertipp archiviert wird.</string>
+    <string name="onboarding_bullet_pin">Hefte deine Notiz an die Benachrichtigungsleiste oder als Widget an</string>
+    <string name="onboarding_bullet_quick">Starte jederzeit eine neue Notiz über die Schnelleinstellungen</string>
+    <string name="onboarding_bullet_offline">Funktioniert vollständig offline, ohne Konten oder Tracking</string>
+    <string name="onboarding_customize_title">Mach sie zu deiner</string>
+    <string name="onboarding_customize_subtitle">Passe an, wie deine Notiz aussieht. Du kannst das jederzeit in den Einstellungen ändern.</string>
+    <string name="onboarding_amoled">AMOLED-Schwarz</string>
+    <string name="onboarding_pin_title">Behalte deine Notiz im Blick</string>
+    <string name="onboarding_pin_body">Tippe auf dem Hauptbildschirm auf **%1$s**, damit deine aktive Notiz in der Benachrichtigungsleiste sichtbar bleibt, bis du sie archivierst.</string>
+    <string name="onboarding_pin_permission_title">Angeheftete Benachrichtigungen erlauben</string>
+    <string name="onboarding_pin_permission_summary">Erforderlich, um Notizen an die Benachrichtigungsleiste anzuheften</string>
+    <string name="onboarding_pin_permission_granted">Berechtigung erteilt, bereit zum Anheften</string>
+    <string name="onboarding_lockscreen_title">Auf dem Sperrbildschirm anzeigen</string>
+    <string name="onboarding_lockscreen_summary">Angeheftete Notiz ohne Entsperren ansehen</string>
+    <string name="onboarding_theme_system">System</string>
+    <string name="onboarding_font_default">Standard</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Eine Notiz. Sonst nichts.</string>
+    <string name="onboarding_done_title">Alles bereit</string>
+    <string name="onboarding_done_body">Das war die Tour. Deine Notiz wartet, wann immer du bereit bist.</string>
 </resources>

@@ -397,4 +397,27 @@ Volledig privacybeleid: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY
     <string name="update_uptodate">Je bent up-to-date</string>
     <string name="update_check_failed">Kon niet controleren op updates. Probeer het later opnieuw.</string>
     <string name="updates_check_now_desc">Op GitHub naar een nieuwe versie zoeken</string>
+    <string name="action_next">Volgende</string>
+    <string name="onboarding_page">Pagina %1$d</string>
+    <string name="onboarding_welcome_body">We laten je kennismaken met de app. Singlenote geeft je een rustige plek voor één actieve notitie, die automatisch wordt opgeslagen terwijl je typt en met één tik wordt gearchiveerd.</string>
+    <string name="onboarding_bullet_pin">Maak je notitie vast in het meldingenpaneel of als widget</string>
+    <string name="onboarding_bullet_quick">Begin op elk moment een nieuwe notitie via Snelle instellingen</string>
+    <string name="onboarding_bullet_offline">Werkt volledig offline, zonder accounts of tracking</string>
+    <string name="onboarding_customize_title">Maak het van jou</string>
+    <string name="onboarding_customize_subtitle">Pas aan hoe je notitie eruitziet. Je kunt dit op elk moment wijzigen in Instellingen.</string>
+    <string name="onboarding_amoled">AMOLED-zwart</string>
+    <string name="onboarding_pin_title">Houd je notitie in zicht</string>
+    <string name="onboarding_pin_body">Tik op **%1$s** op het hoofdscherm om je actieve notitie zichtbaar te houden in het meldingenpaneel tot je hem archiveert.</string>
+    <string name="onboarding_pin_permission_title">Vastgemaakte meldingen toestaan</string>
+    <string name="onboarding_pin_permission_summary">Vereist om notities in het meldingenpaneel vast te maken</string>
+    <string name="onboarding_pin_permission_granted">Toestemming verleend, klaar om notities vast te maken</string>
+    <string name="onboarding_lockscreen_title">Tonen op vergrendelscherm</string>
+    <string name="onboarding_lockscreen_summary">Bekijk de vastgemaakte notitie zonder te ontgrendelen</string>
+    <string name="onboarding_theme_system">Systeem</string>
+    <string name="onboarding_font_default">Standaard</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Eén notitie. Niets anders.</string>
+    <string name="onboarding_done_title">Helemaal klaar</string>
+    <string name="onboarding_done_body">Dat was de rondleiding. Je notitie staat klaar wanneer jij dat bent.</string>
 </resources>

@@ -368,4 +368,27 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="update_uptodate">Vous êtes à jour</string>
     <string name="update_check_failed">Impossible de vérifier les mises à jour. Réessayez plus tard.</string>
     <string name="updates_check_now_desc">Rechercher une nouvelle version sur GitHub</string>
+    <string name="action_next">Suivant</string>
+    <string name="onboarding_page">Page %1$d</string>
+    <string name="onboarding_welcome_body">Familiarisons-nous avec l\'app. Singlenote vous offre un espace calme pour une seule note active, enregistrée automatiquement au fil de la saisie et archivée en un geste.</string>
+    <string name="onboarding_bullet_pin">Épinglez votre note dans le panneau des notifications ou sur un widget</string>
+    <string name="onboarding_bullet_quick">Créez une nouvelle note à tout moment depuis les Réglages rapides</string>
+    <string name="onboarding_bullet_offline">Fonctionne entièrement hors ligne, sans compte ni suivi</string>
+    <string name="onboarding_customize_title">Personnalisez-la</string>
+    <string name="onboarding_customize_subtitle">Personnalisez l\'apparence de votre note. Vous pouvez la modifier à tout moment dans les Paramètres.</string>
+    <string name="onboarding_amoled">Noir AMOLED</string>
+    <string name="onboarding_pin_title">Gardez votre note à portée de vue</string>
+    <string name="onboarding_pin_body">Touchez **%1$s** sur l\'écran principal pour garder votre note active visible dans le panneau des notifications jusqu\'à ce que vous l\'archiviez.</string>
+    <string name="onboarding_pin_permission_title">Autoriser les notifications épinglées</string>
+    <string name="onboarding_pin_permission_summary">Nécessaire pour épingler des notes dans le panneau</string>
+    <string name="onboarding_pin_permission_granted">Autorisation accordée, prêt à épingler des notes</string>
+    <string name="onboarding_lockscreen_title">Afficher sur l\'écran verrouillé</string>
+    <string name="onboarding_lockscreen_summary">Voir la note épinglée sans déverrouiller</string>
+    <string name="onboarding_theme_system">Système</string>
+    <string name="onboarding_font_default">Défaut</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Une note. Rien d’autre.</string>
+    <string name="onboarding_done_title">Tout est prêt</string>
+    <string name="onboarding_done_body">C’est tout. Votre note vous attend quand vous êtes prêt.</string>
 </resources>

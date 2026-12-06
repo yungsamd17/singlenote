@@ -140,6 +140,7 @@ class NotePreferencesTest {
         prefs.setAutoBackupEnabled(true)
         prefs.setAutoBackupCustom(12, "hours")
         prefs.setAutoBackupLastAt(1234L)
+        prefs.setOnboardingCompleted(true)
 
         prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT))
 
@@ -149,6 +150,8 @@ class NotePreferencesTest {
         assertEquals(12, prefs.autoBackupCustomValue.first())
         assertEquals("hours", prefs.autoBackupCustomUnit.first())
         assertEquals(1234L, prefs.autoBackupLastAt.first())
+        // The intro is install state, not a transferable setting.
+        assertEquals(true, prefs.onboardingCompleted.first())
 
         prefs.setAutoBackupFolder(null)
         assertEquals(null, prefs.autoBackupFolder.first())
@@ -163,6 +166,16 @@ class NotePreferencesTest {
         prefs.setAutoBackupEnabled(false)
         assertEquals(false, prefs.autoBackupEnabled.first())
         assertEquals(AUTO_BACKUP_WEEKLY, prefs.autoBackupFrequency.first())
+    }
+
+    @Test
+    fun onboardingStartsUnfinishedAndStaysFinished() = runBlocking {
+        val prefs = preferences
+
+        // A fresh install opens on the intro; Skip or Done persists the flag.
+        assertEquals(false, prefs.onboardingCompleted.first())
+        prefs.setOnboardingCompleted(true)
+        assertEquals(true, prefs.onboardingCompleted.first())
     }
 
     @Test
