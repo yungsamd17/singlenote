@@ -35,9 +35,11 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.yungsamd17.singlenote.BuildConfig
 import com.yungsamd17.singlenote.backup.AutoBackupManager
 import com.yungsamd17.singlenote.data.BackupRepository
@@ -50,7 +52,8 @@ import com.yungsamd17.singlenote.ui.ArchiveScreen
 import com.yungsamd17.singlenote.ui.ArchiveViewModel
 import com.yungsamd17.singlenote.ui.BackupScreen
 import com.yungsamd17.singlenote.ui.BackupViewModel
-import com.yungsamd17.singlenote.ui.LicenseScreen
+import com.yungsamd17.singlenote.ui.LicenseDetailScreen
+import com.yungsamd17.singlenote.ui.LicenseListScreen
 import com.yungsamd17.singlenote.ui.NoteScreen
 import com.yungsamd17.singlenote.ui.NoteViewModel
 import com.yungsamd17.singlenote.ui.OnboardingDialog
@@ -589,7 +592,19 @@ class MainActivity : ComponentActivity() {
                             PrivacyScreen(onBack = { navController.popBackStack() })
                         }
                         composable("license") {
-                            LicenseScreen(onBack = { navController.popBackStack() })
+                            LicenseListScreen(
+                                onBack = { navController.popBackStack() },
+                                onOpenLicense = { navigateOnce("license/$it") },
+                            )
+                        }
+                        composable(
+                            "license/{id}",
+                            arguments = listOf(navArgument("id") { type = NavType.StringType }),
+                        ) { backStackEntry ->
+                            LicenseDetailScreen(
+                                licenseId = backStackEntry.arguments?.getString("id"),
+                                onBack = { navController.popBackStack() },
+                            )
                         }
                     }
                     if (showOnboarding) {

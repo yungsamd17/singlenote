@@ -118,7 +118,13 @@
     <string name="about_privacy_blurb">Singlenote je súkromná offline aplikácia s jednou aktívnou poznámkou a archívom. Poznámky zostávajú nešifrované na zariadení; voliteľné zálohy idú do vybraného priečinka. Bez účtov a sledovania.</string>
     <string name="about_license">Licencia</string>
     <string name="license_short">Licencia MIT</string>
-    <string name="license_components_title">Komponenty s otvoreným zdrojovým kódom</string>
+    <string name="license_intro">Singlenote je bezplatný a open source. Ťuknutím na komponent si prečítate licenciu a zdrojový kód.</string>
+    <string name="license_notice_title">Licenčné oznámenie</string>
+    <string name="license_project_source">Zdrojový kód</string>
+    <string name="license_section_libraries">Knižnice</string>
+    <string name="license_section_icons">Ikony</string>
+    <string name="license_section_fonts">Typy písma</string>
+    <string name="license_text_error">Text licencie sa nepodarilo načítať.</string>
     <string name="license_full">Úplné znenie licencie: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Podmienky používania</string>
     <string name="terms_subtitle">Pravidlá používania</string>
@@ -156,16 +162,6 @@
 
 AUTOMATICKÉ ZÁLOHY
 Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného priečinka; uchováva sa posledných sedem automatických záloh. Ručné exporty sa nikdy neodstraňujú. Plánovanie používa lokálny plánovač úloh WorkManager; nekontaktuje sa žiadna služba Google.</string>
-    <string name="license_mit_body">MIT License\n\nCopyright (c) 2026 Sam (yungsamd17)\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</string>
-    <string name="license_kotlin">Kotlin — Apache License 2.0</string>
-    <string name="license_compose">Jetpack Compose (Material 3) — Apache License 2.0</string>
-    <string name="license_room">Room — Apache License 2.0</string>
-    <string name="license_datastore">DataStore Preferences — Apache License 2.0</string>
-    <string name="license_glance">Glance — Apache License 2.0</string>
-    <string name="license_navigation">Navigation Compose — Apache License 2.0</string>
-    <string name="license_coroutines">Kotlin Coroutines — Apache License 2.0</string>
-    <string name="license_symbols">Material Symbols (license, format_paint) — Apache License 2.0</string>
-    <string name="license_bootstrap">Bootstrap Icons (sticky-fill) — MIT License</string>
     <string name="license_third_party">Úplné znenie licencií tretích strán: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exportovať poznámky</string>
     <string name="archive_export_success">Archív bol uložený</string>
@@ -196,7 +192,6 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="settings_device_language">Jazyk vášho zariadenia</string>
     <string name="settings_legal">Právne informácie</string>
     <string name="settings_support">Projekt a podpora</string>
-    <string name="license_google_flex">Google Sans Flex — SIL Open Font License 1.1</string>
     <string name="language_slovak_english">Slovak</string>
     <string name="language_german_english">German</string>
     <string name="language_german">Deutsch</string>
@@ -319,8 +314,6 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="settings_line_spacing_comfortable">Pohodlné</string>
     <string name="font_inter">Inter</string>
     <string name="font_slab">Roboto Slab</string>
-    <string name="license_inter">Inter — SIL Open Font License 1.1</string>
-    <string name="license_roboto_slab">Roboto Slab — Apache License 2.0</string>
     <string name="privacy_contact">KONTAKT\nOtázky: yungsamd@proton.me.\n\nÚplné znenie zásad ochrany súkromia: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Náhľad poznámky</string>
     <string name="font_use_app">Použiť font aplikácie</string>
