@@ -211,6 +211,10 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="settings_contribute">Wspieraj</string>
     <string name="settings_translate">Przetłumacz tę aplikację</string>
     <string name="settings_translate_summary">Wspieraj, tłumacząc aplikację na swój język na GitHubie</string>
+    <string name="translation_report_title">Zaproponuj poprawkę tłumaczenia</string>
+    <string name="translation_report_language">Język</string>
+    <string name="translation_report_body">Tłumaczenia utrzymuje społeczność. Otwórz zgłoszenie na GitHubie z tekstem do poprawy i swoją propozycją.</string>
+    <string name="translation_report_open">Otwórz zgłoszenie na GitHubie</string>
     <string name="settings_app_language">Język aplikacji</string>
     <string name="settings_device_language">Język Twojego urządzenia</string>
     <string name="settings_legal">Informacje prawne</string>

@@ -190,6 +190,10 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="settings_contribute">Prispejte</string>
     <string name="settings_translate">Preložiť aplikáciu</string>
     <string name="settings_translate_summary">Prispejte prekladom aplikácie do svojho jazyka na GitHube</string>
+    <string name="translation_report_title">Navrhnúť opravu prekladu</string>
+    <string name="translation_report_language">Jazyk</string>
+    <string name="translation_report_body">Preklady spravuje komunita. Otvorte hlásenie na GitHube s textom, ktorý treba opraviť, a svojím návrhom.</string>
+    <string name="translation_report_open">Otvoriť hlásenie na GitHube</string>
     <string name="settings_app_language">Jazyk aplikácie</string>
     <string name="settings_device_language">Jazyk vášho zariadenia</string>
     <string name="settings_legal">Právne informácie</string>

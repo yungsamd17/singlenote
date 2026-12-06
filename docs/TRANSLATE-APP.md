@@ -7,6 +7,15 @@ Portuguese (Brazil), Russian, Slovak, Turkish and Simplified Chinese are already
 available. The codes below are candidates for new contributions, not a list of
 shipped translations.
 
+## Report a fix from the app
+
+Settings → Language has a report button in the top-right toolbar. It opens a
+GitHub issue with the active language already in the title, using the
+**Translation fix** template. The form asks for the current text, the screen
+where it appears and the suggested replacement; keep placeholders such as
+`%1$s` unchanged. The button names the language you are actually using, even
+when the app follows the system language.
+
 ## Find the source files
 
 | File | Purpose |

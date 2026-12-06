@@ -211,6 +211,10 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="settings_contribute">Beitragen</string>
     <string name="settings_translate">Diese App übersetzen</string>
     <string name="settings_translate_summary">Trage bei, indem du die App auf GitHub in deine Sprache übersetzt</string>
+    <string name="translation_report_title">Übersetzungsfehler melden</string>
+    <string name="translation_report_language">Sprache</string>
+    <string name="translation_report_body">Übersetzungen werden von der Community gepflegt. Öffne eine Meldung auf GitHub mit dem fehlerhaften Text und deinem Vorschlag.</string>
+    <string name="translation_report_open">Meldung auf GitHub öffnen</string>
     <string name="settings_app_language">App-Sprache</string>
     <string name="settings_device_language">Deine Gerätesprache</string>
     <string name="settings_legal">Rechtliches</string>

@@ -8,6 +8,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Report translation fixes.** Settings → Language has a toolbar button that opens a prefilled GitHub issue for the language in use, using its own translation issue template with fields for the current text and the suggested replacement.
 - **In-app license browser.** About → License now lists Singlenote and every bundled library, icon set and font as tappable cards showing the version and license type. Each card opens the full license text bundled in the app — no browser or connection needed — with links to the project and its license. Apache texts are rewrapped for the screen and show each component's copyright years and holder instead of the template placeholders.
 - **First-launch onboarding.** A four-page intro over the editor welcomes new users, previews the note look with live theme, accent, font and size controls, sets up pinned notifications and ends with a summary. It appears once after a fresh install; updates with an existing note or archive are skipped.
 - **Edit from the notification.** Settings → Notifications has an **Edit action behavior** chooser: New note (the default), Add to note or Off. The pinned notification gains an **Edit** button with an inline reply field: type the text there and it edits the note in the background, without bringing the app to the foreground. New note archives the current note first (an empty note is replaced instead of archived); Add to note appends on a new line. It works from a cold start, not only when the app is open.

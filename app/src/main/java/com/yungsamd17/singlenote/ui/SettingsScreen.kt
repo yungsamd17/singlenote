@@ -6,6 +6,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.RowScope
@@ -35,6 +36,7 @@ import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Feedback
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Title
 import androidx.compose.material.icons.outlined.Widgets
@@ -85,6 +87,7 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.LINE_SPACINGS
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZES
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEMES
 import com.yungsamd17.singlenote.util.AppLanguage
+import com.yungsamd17.singlenote.util.translationIssueUrl
 import com.yungsamd17.singlenote.widget.rememberAddWidgetRequest
 
 /** Shared rounded settings cards: callers provide row content, never nested cards. */
@@ -211,6 +214,7 @@ fun SettingsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val addWidget = rememberAddWidgetRequest(snackbarHostState)
     var dialog by remember { mutableStateOf("") }
+    var showTranslationReport by remember { mutableStateOf(false) }
     if (!ready) return
     val title =
         when (screen) {
@@ -225,6 +229,21 @@ fun SettingsScreen(
         onBack,
         snackbarHost = {
             SwipeableSnackbarHost(snackbarHostState, modifier = AppSnackbarHostModifier)
+        },
+        actions = {
+            // Translation issues live on the language screen: this opens the
+            // GitHub form with the current language already filled in.
+            if (screen == "language") {
+                TooltipIconButton(
+                    onClick = { showTranslationReport = true },
+                    tooltip = stringResource(R.string.translation_report_title),
+                ) {
+                    Icon(
+                        Icons.Outlined.Feedback,
+                        contentDescription = stringResource(R.string.translation_report_title),
+                    )
+                }
+            }
         },
     ) {
         when (screen) {
@@ -577,6 +596,45 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+    if (showTranslationReport) {
+        val issueLanguage = translationIssueLanguage(context)
+        val displayLanguage = translationDisplayLanguage(context)
+        AlertDialog(
+            onDismissRequest = { showTranslationReport = false },
+            icon = { Icon(Icons.Outlined.Feedback, contentDescription = null) },
+            title = { Text(stringResource(R.string.translation_report_title)) },
+            text = {
+                Column {
+                    Text(stringResource(R.string.translation_report_body))
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        text = stringResource(R.string.translation_report_language),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(text = displayLanguage, style = MaterialTheme.typography.bodyLarge)
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showTranslationReport = false
+                        openUrl(context, translationIssueUrl(issueLanguage))
+                    }
+                ) {
+                    Text(stringResource(R.string.translation_report_open))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTranslationReport = false }) {
+                    Text(
+                        stringResource(R.string.cancel),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+        )
     }
     val options =
         when (dialog) {
@@ -997,4 +1055,32 @@ private fun languageLabel(context: android.content.Context, languageTag: String)
         device.getDisplayName(java.util.Locale.ENGLISH)
     }
     return stringResource(R.string.settings_language_system, name)
+}
+
+/**
+ * Language a translation issue is about: the explicit app choice, or the
+ * device language while the app follows the system. The empty "device" row is
+ * skipped so it never resolves to "System".
+ */
+private fun activeLanguageEntry(context: android.content.Context): LanguageEntry? {
+    val tag = AppLanguage.getLanguageTag(context)
+    if (tag.isNotBlank()) {
+        languageEntries.firstOrNull { it.code == tag }?.let { return it }
+    }
+    val device = context.resources.configuration.locales[0]
+    return languageEntries.firstOrNull { it.code == device.toLanguageTag() }
+        ?: languageEntries.firstOrNull { it.code.startsWith("${device.language}-") }
+}
+
+/** English exonym for the GitHub issue title, e.g. "Slovak". */
+private fun translationIssueLanguage(context: android.content.Context): String =
+    activeLanguageEntry(context)?.let { context.getString(it.englishName) }
+        ?: context.resources.configuration.locales[0].getDisplayName(java.util.Locale.ENGLISH)
+
+/** Native language name for the dialog, e.g. "Slovenčina". */
+private fun translationDisplayLanguage(context: android.content.Context): String {
+    val entry = activeLanguageEntry(context)
+    if (entry != null) return context.getString(entry.nativeName)
+    val device = context.resources.configuration.locales[0]
+    return device.getDisplayName(device)
 }

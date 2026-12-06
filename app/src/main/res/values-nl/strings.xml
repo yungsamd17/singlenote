@@ -216,6 +216,10 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="settings_contribute">Bijdragen</string>
     <string name="settings_translate">Deze app vertalen</string>
     <string name="settings_translate_summary">Draag bij door de app op GitHub in je taal te vertalen</string>
+    <string name="translation_report_title">Vertalingsfout voorstellen</string>
+    <string name="translation_report_language">Taal</string>
+    <string name="translation_report_body">Vertalingen worden door de community onderhouden. Open een melding op GitHub met de tekst die aangepast moet worden en je voorstel.</string>
+    <string name="translation_report_open">Melding op GitHub openen</string>
     <string name="settings_app_language">App-taal</string>
     <string name="settings_device_language">Taal van je apparaat</string>
     <string name="settings_legal">Juridisch</string>

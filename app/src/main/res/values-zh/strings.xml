@@ -211,6 +211,10 @@
     <string name="settings_contribute">贡献</string>
     <string name="settings_translate">翻译此应用</string>
     <string name="settings_translate_summary">通过在 GitHub 上将应用翻译成您的语言来贡献</string>
+    <string name="translation_report_title">建议修正翻译</string>
+    <string name="translation_report_language">语言</string>
+    <string name="translation_report_body">翻译由社区维护。请在 GitHub 上创建议题，说明需要修正的文本和你的建议。</string>
+    <string name="translation_report_open">在 GitHub 上创建议题</string>
     <string name="settings_app_language">应用语言</string>
     <string name="settings_device_language">您的设备语言</string>
     <string name="settings_legal">法律信息</string>
