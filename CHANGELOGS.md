@@ -8,6 +8,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **First-launch onboarding.** A four-page intro over the editor welcomes new users, previews the note look with live theme, accent, font and size controls, sets up pinned notifications and ends with a summary. It appears once after a fresh install; updates with an existing note or archive are skipped.
 - **Edit from the notification.** Settings → Notifications has an **Edit action behavior** chooser: New note (the default), Add to note or Off. The pinned notification gains an **Edit** button with an inline reply field: type the text there and it edits the note in the background, without bringing the app to the foreground. New note archives the current note first (an empty note is replaced instead of archived); Add to note appends on a new line. It works from a cold start, not only when the app is open.
 - **Hide note on lock screen.** A separate Notifications toggle hides the pinned notification completely while the lock screen is up, including its placeholder. It is off by default and independent of **Hide note until unlocked**.
 - **Release dates in the changelog.** The changelog sheet now shows when the installed version was published, under its version heading.

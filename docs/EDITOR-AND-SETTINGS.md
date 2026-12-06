@@ -39,6 +39,26 @@ typing, a note that only grew keeps the caret where they left it; a change that
 lands while the app sits in the background moves the caret to the end of the
 note instead, so the newest text is what they see when they come back to it.
 
+## First launch
+
+The first-launch intro is a four-page dialog composed over the dimmed editor, not
+a navigation destination. Page 1 leads with a tilted pinned-note hero and the
+three highlights; page 2 mirrors the appearance controls (theme, accent swatches,
+AMOLED, note font and text size) with a live note preview; page 3 previews the
+pinned notification and wires the notification and lock-screen switches; page 4
+repeats the note hero with a check and summarizes the chosen theme, accent, font
+and size. Only the bottom dots indicate the step, with no top badge or Skip
+button. Back, Next and Done sit in a fixed footer; the dialog takes the tallest
+page's height, shorter pages are centred and a page scrolls vertically when it
+cannot fit. Every control writes the same preferences as Settings, so the dimmed
+editor updates live.
+
+The `onboarding_completed` flag lives in DataStore. The intro shows once on the
+first plain launch after a fresh install, is skipped when the app was started from
+a widget, tile, notification, share sheet or launcher shortcut, and marks an
+existing install with a note or archive as already onboarded. There is no Settings
+replay entry.
+
 ## Settings layout and scrolling
 
 The hub is grouped into Personalization (Appearance, Typography, Language, Notifications), Data & updates (Backup & restore, then Updates) and About (About app, last). Each
