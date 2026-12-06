@@ -368,4 +368,27 @@
     <string name="update_uptodate">已是最新版本</string>
     <string name="update_check_failed">检查更新失败。稍后重试。</string>
     <string name="updates_check_now_desc">在 GitHub 上查找新版本</string>
+    <string name="action_next">下一步</string>
+    <string name="onboarding_page">第 %1$d 页</string>
+    <string name="onboarding_welcome_body">来快速了解一下这个应用。Singlenote 为单篇当前笔记提供一个安静的空间，输入时自动保存，一键即可归档。</string>
+    <string name="onboarding_bullet_pin">将笔记固定到通知栏或小组件</string>
+    <string name="onboarding_bullet_quick">随时从快捷设置开始一篇新笔记</string>
+    <string name="onboarding_bullet_offline">完全离线运行，无需账户，也不跟踪</string>
+    <string name="onboarding_customize_title">打造你的专属样式</string>
+    <string name="onboarding_customize_subtitle">自定义笔记的外观，随时可以在设置中更改。</string>
+    <string name="onboarding_amoled">AMOLED 纯黑</string>
+    <string name="onboarding_pin_title">让笔记始终可见</string>
+    <string name="onboarding_pin_body">点按主屏幕上的 **%1$s**，让当前笔记在通知栏中保持可见，直到你将其归档。</string>
+    <string name="onboarding_pin_permission_title">允许固定通知</string>
+    <string name="onboarding_pin_permission_summary">固定笔记到通知栏所必需</string>
+    <string name="onboarding_pin_permission_granted">已授予权限，可以固定笔记了</string>
+    <string name="onboarding_lockscreen_title">在锁屏上显示</string>
+    <string name="onboarding_lockscreen_summary">无需解锁即可查看固定笔记</string>
+    <string name="onboarding_theme_system">系统</string>
+    <string name="onboarding_font_default">默认</string>
+    <string name="onboarding_font_mono">等宽</string>
+    <string name="onboarding_font_serif">衬线</string>
+    <string name="onboarding_page1_title">一篇笔记，仅此而已。</string>
+    <string name="onboarding_done_title">一切就绪</string>
+    <string name="onboarding_done_body">介绍到此结束。准备好时，就写下第一篇吧。</string>
 </resources>

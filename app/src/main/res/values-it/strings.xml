@@ -397,4 +397,27 @@ Informativa completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.m
     <string name="update_uptodate">Sei aggiornato</string>
     <string name="update_check_failed">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
     <string name="updates_check_now_desc">Cerca una nuova versione su GitHub</string>
+    <string name="action_next">Avanti</string>
+    <string name="onboarding_page">Pagina %1$d</string>
+    <string name="onboarding_welcome_body">Facciamo conoscenza con l\'app. Singlenote ti offre uno spazio tranquillo per una sola nota attiva, salvata automaticamente mentre scrivi e archiviata con un tocco.</string>
+    <string name="onboarding_bullet_pin">Fissa la nota nella barra delle notifiche o in un widget</string>
+    <string name="onboarding_bullet_quick">Inizia una nuova nota in qualsiasi momento dalle Impostazioni rapide</string>
+    <string name="onboarding_bullet_offline">Funziona completamente offline, senza account né tracciamento</string>
+    <string name="onboarding_customize_title">Rendila tua</string>
+    <string name="onboarding_customize_subtitle">Personalizza l\'aspetto della nota. Puoi modificarlo in qualsiasi momento nelle Impostazioni.</string>
+    <string name="onboarding_amoled">Nero AMOLED</string>
+    <string name="onboarding_pin_title">Tieni la nota a portata di vista</string>
+    <string name="onboarding_pin_body">Tocca **%1$s** nella schermata principale per mantenere la nota attiva visibile nella barra delle notifiche finché non la archivi.</string>
+    <string name="onboarding_pin_permission_title">Consenti notifiche fissate</string>
+    <string name="onboarding_pin_permission_summary">Necessario per fissare le note nella barra</string>
+    <string name="onboarding_pin_permission_granted">Autorizzazione concessa, pronto a fissare le note</string>
+    <string name="onboarding_lockscreen_title">Mostra sulla schermata di blocco</string>
+    <string name="onboarding_lockscreen_summary">Vedi la nota fissata senza sbloccare</string>
+    <string name="onboarding_theme_system">Sistema</string>
+    <string name="onboarding_font_default">Standard</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Una nota. Nient’altro.</string>
+    <string name="onboarding_done_title">Tutto pronto</string>
+    <string name="onboarding_done_body">È tutto. La tua nota è pronta quando lo sei tu.</string>
 </resources>

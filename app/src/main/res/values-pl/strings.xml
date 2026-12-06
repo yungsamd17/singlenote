@@ -368,4 +368,27 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="update_uptodate">Masz najnowszą wersję</string>
     <string name="update_check_failed">Nie udało się sprawdzić aktualizacji. Spróbuj później.</string>
     <string name="updates_check_now_desc">Sprawdź GitHub pod kątem nowej wersji</string>
+    <string name="action_next">Dalej</string>
+    <string name="onboarding_page">Strona %1$d</string>
+    <string name="onboarding_welcome_body">Zapoznajmy się z aplikacją. Singlenote daje ci spokojne miejsce na jedną aktywną notatkę, zapisywaną automatycznie podczas pisania i archiwizowaną jednym dotknięciem.</string>
+    <string name="onboarding_bullet_pin">Przypnij notatkę do panelu powiadomień lub widżetu</string>
+    <string name="onboarding_bullet_quick">Zacznij nową notatkę w dowolnym momencie z szybkich ustawień</string>
+    <string name="onboarding_bullet_offline">Działa całkowicie offline, bez kont i śledzenia</string>
+    <string name="onboarding_customize_title">Nadaj jej własny wygląd</string>
+    <string name="onboarding_customize_subtitle">Dostosuj wygląd notatki. Możesz to zmienić w dowolnym momencie w Ustawieniach.</string>
+    <string name="onboarding_amoled">Czerń AMOLED</string>
+    <string name="onboarding_pin_title">Miej notatkę stale w zasięgu wzroku</string>
+    <string name="onboarding_pin_body">Dotknij **%1$s** na ekranie głównym, aby aktywna notatka pozostała widoczna w panelu powiadomień, dopóki jej nie zarchiwizujesz.</string>
+    <string name="onboarding_pin_permission_title">Zezwalaj na przypięte powiadomienia</string>
+    <string name="onboarding_pin_permission_summary">Wymagane, aby przypinać notatki do panelu</string>
+    <string name="onboarding_pin_permission_granted">Uprawnienie przyznane, gotowe do przypinania notatek</string>
+    <string name="onboarding_lockscreen_title">Pokaż na ekranie blokady</string>
+    <string name="onboarding_lockscreen_summary">Wyświetlaj przypiętą notatkę bez odblokowywania</string>
+    <string name="onboarding_theme_system">System</string>
+    <string name="onboarding_font_default">Domyślny</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Jedna notatka. Nic więcej.</string>
+    <string name="onboarding_done_title">Wszystko gotowe</string>
+    <string name="onboarding_done_body">To już wszystko. Twoja notatka czeka, kiedy tylko zechcesz.</string>
 </resources>

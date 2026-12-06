@@ -397,4 +397,27 @@ Política completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md]
     <string name="update_uptodate">Você está atualizado</string>
     <string name="update_check_failed">Não foi possível verificar atualizações. Tente mais tarde.</string>
     <string name="updates_check_now_desc">Procure uma versão nova no GitHub</string>
+    <string name="action_next">Próximo</string>
+    <string name="onboarding_page">Página %1$d</string>
+    <string name="onboarding_welcome_body">Vamos conhecer o app. O Singlenote oferece um espaço tranquilo para uma única nota ativa, salva automaticamente enquanto você digita e arquivada com um toque.</string>
+    <string name="onboarding_bullet_pin">Fixe sua nota na barra de notificações ou em um widget</string>
+    <string name="onboarding_bullet_quick">Comece uma nota nova a qualquer momento nas Configurações rápidas</string>
+    <string name="onboarding_bullet_offline">Funciona totalmente offline, sem contas ou rastreamento</string>
+    <string name="onboarding_customize_title">Deixe do seu jeito</string>
+    <string name="onboarding_customize_subtitle">Personalize a aparência da nota. Você pode mudar isso a qualquer momento nas Configurações.</string>
+    <string name="onboarding_amoled">Preto AMOLED</string>
+    <string name="onboarding_pin_title">Mantenha sua nota à vista</string>
+    <string name="onboarding_pin_body">Toque em **%1$s** na tela principal para manter a nota ativa visível na barra de notificações até arquivá-la.</string>
+    <string name="onboarding_pin_permission_title">Permitir notificações fixadas</string>
+    <string name="onboarding_pin_permission_summary">Necessário para fixar notas na barra</string>
+    <string name="onboarding_pin_permission_granted">Permissão concedida, pronto para fixar notas</string>
+    <string name="onboarding_lockscreen_title">Mostrar na tela de bloqueio</string>
+    <string name="onboarding_lockscreen_summary">Veja a nota fixada sem desbloquear</string>
+    <string name="onboarding_theme_system">Sistema</string>
+    <string name="onboarding_font_default">Padrão</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_page1_title">Uma nota. Nada mais.</string>
+    <string name="onboarding_done_title">Tudo pronto</string>
+    <string name="onboarding_done_body">É isso. Sua nota está pronta quando você estiver.</string>
 </resources>

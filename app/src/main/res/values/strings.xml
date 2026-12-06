@@ -368,4 +368,27 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="update_uptodate">You’re up to date</string>
     <string name="update_check_failed">Couldn’t check for updates. Try again later.</string>
     <string name="updates_check_now_desc">Check GitHub for a newer version</string>
+    <string name="action_next">Next</string>
+    <string name="onboarding_page">Page %1$d</string>
+    <string name="onboarding_theme_system">System</string>
+    <string name="onboarding_font_default">Default</string>
+    <string name="onboarding_font_mono">Mono</string>
+    <string name="onboarding_font_serif">Serif</string>
+    <string name="onboarding_welcome_body">Let\'s get you familiar with the app. Singlenote gives you one calm space for a single active note, saved automatically as you type and archived in one tap.</string>
+    <string name="onboarding_bullet_pin">Pin your note to the notification shade or widget</string>
+    <string name="onboarding_bullet_quick">Start a fresh note anytime from Quick Settings</string>
+    <string name="onboarding_bullet_offline">Works completely offline with no accounts or tracking</string>
+    <string name="onboarding_customize_title">Make it yours</string>
+    <string name="onboarding_customize_subtitle">Customize how your note looks. You can change these anytime in Settings.</string>
+    <string name="onboarding_amoled">AMOLED black</string>
+    <string name="onboarding_pin_title">Keep your note in sight</string>
+    <string name="onboarding_pin_body">Tap **%1$s** on the main screen to keep your active note visible in the notification shade until you archive it.</string>
+    <string name="onboarding_pin_permission_title">Allow pinned notifications</string>
+    <string name="onboarding_pin_permission_summary">Required to pin notes to shade</string>
+    <string name="onboarding_pin_permission_granted">Permission granted, ready to pin notes</string>
+    <string name="onboarding_lockscreen_title">Show on lock screen</string>
+    <string name="onboarding_lockscreen_summary">View pinned note without unlocking</string>
+    <string name="onboarding_page1_title">One note. Nothing else.</string>
+    <string name="onboarding_done_title">You’re all set</string>
+    <string name="onboarding_done_body">That’s the tour. Your note is ready whenever you are.</string>
 </resources>
