@@ -622,11 +622,19 @@ class MainActivity : ComponentActivity() {
                     if (showOnboarding) {
                         OnboardingDialog(
                             viewModel = settingsViewModel,
-                            onFinished = {
+                            onFinished = { languageTag ->
+                                // Close the intro before applying the
+                                // previewed language, so the configuration
+                                // change lands on the note screen instead of
+                                // restarting the dialog.
                                 showOnboarding = false
                                 lifecycleScope.launch(Dispatchers.IO) {
                                     NotePreferences.get(applicationContext).setOnboardingCompleted(true)
                                 }
+                                // Re-applying the same tag is a cheap no-op and
+                                // clears a leftover platform locale when the
+                                // user went back to following the device.
+                                AppLanguage.setLanguage(this@MainActivity, languageTag)
                             },
                         )
                     }
