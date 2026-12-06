@@ -167,6 +167,11 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val lastAt = saved[KEY_AUTO_BACKUP_LAST_AT]
         val customValue = saved[KEY_AUTO_BACKUP_CUSTOM_VALUE]
         val customUnit = saved[KEY_AUTO_BACKUP_CUSTOM_UNIT]
+        // The intro is local to this install and the backup sanitizer drops
+        // it, so a restore must keep the local value: never show the intro
+        // again to someone who finished it, and never skip it for someone
+        // who has not seen it yet.
+        val onboardingCompleted = saved[KEY_ONBOARDING_COMPLETED]
         context.settingsDataStore.edit { prefs ->
             prefs.clear()
             values.forEach { (key, value) ->
@@ -183,6 +188,7 @@ class NotePreferences private constructor(private val context: Context) : Prefer
             lastAt?.let { prefs[KEY_AUTO_BACKUP_LAST_AT] = it }
             customValue?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_VALUE] = it }
             customUnit?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_UNIT] = it }
+            onboardingCompleted?.let { prefs[KEY_ONBOARDING_COMPLETED] = it }
         }
     }
 
@@ -236,6 +242,12 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         context.settingsDataStore.edit { it[KEY_APP_ICON] = value }
     }
 
+    // Off on a fresh install so the first launch can show the intro. Kept
+    // outside [PreferencesStore]: only the activity and the Settings entry
+    // need it, not the note repository.
+    val onboardingCompleted: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[KEY_ONBOARDING_COMPLETED] ?: false }
+
     override val pinned: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_PINNED] ?: false }
     override val notificationsEnabled: Flow<Boolean> =
@@ -274,6 +286,10 @@ class NotePreferences private constructor(private val context: Context) : Prefer
 
     override suspend fun setPinned(value: Boolean) {
         context.settingsDataStore.edit { it[KEY_PINNED] = value }
+    }
+
+    suspend fun setOnboardingCompleted(value: Boolean) {
+        context.settingsDataStore.edit { it[KEY_ONBOARDING_COMPLETED] = value }
     }
 
     override suspend fun setNotificationsEnabled(value: Boolean) {
@@ -347,6 +363,7 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_APP_FONT = stringPreferencesKey("app_font")
         val KEY_APP_ICON = stringPreferencesKey("app_icon")
         val KEY_PINNED = booleanPreferencesKey(KEY_PINNED_NAME)
+        val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val KEY_NOTIFICATIONS = booleanPreferencesKey("notifications_enabled")
         val KEY_LOCKSCREEN_VISIBLE = booleanPreferencesKey("lockscreen_visible")
         val KEY_HIDE_ON_LOCKSCREEN = booleanPreferencesKey("hide_on_lockscreen")
