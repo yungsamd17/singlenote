@@ -42,16 +42,20 @@ note instead, so the newest text is what they see when they come back to it.
 ## First launch
 
 The first-launch intro is a four-page dialog composed over the dimmed editor, not
-a navigation destination. Page 1 leads with a tilted pinned-note hero and the
-three highlights; page 2 mirrors the appearance controls (theme, accent swatches,
-AMOLED, note font and text size) with a live note preview; page 3 previews the
-pinned notification and wires the notification and lock-screen switches; page 4
-repeats the note hero with a check and summarizes the chosen theme, accent, font
-and size. Only the bottom dots indicate the step, with no top badge or Skip
-button. Back, Next and Done sit in a fixed footer; the dialog takes the tallest
-page's height, shorter pages are centred and a page scrolls vertically when it
-cannot fit. Every control writes the same preferences as Settings, so the dimmed
-editor updates live.
+a navigation destination. Page 1 leads with a tilted pinned-note hero, the
+three highlights and a language card that opens a rounded, scrollable language
+panel with the same choices as Settings; the choice is previewed immediately and
+applied when the intro closes, so the first switch does not restart it. Page 2
+mirrors the appearance controls (theme, accent swatches, AMOLED, note font and
+text size) with a live note preview; page 3 previews the pinned notification and
+wires the notification and lock-screen switches; page 4 repeats the note hero
+with a check and summarizes the chosen theme, accent, font, size and language.
+Titles with more than one sentence break at the sentence once they wrap, and the
+underline follows the rendered title width. Only the bottom dots indicate the
+step, with no top badge or Skip button. Back, Next and Done sit in a fixed
+footer; the dialog takes the tallest page's height, shorter pages are centred and
+a page scrolls vertically when it cannot fit. Every control writes the same
+preferences as Settings, so the dimmed editor updates live.
 
 The `onboarding_completed` flag lives in DataStore. The intro shows once on the
 first plain launch after a fresh install, is skipped when the app was started from

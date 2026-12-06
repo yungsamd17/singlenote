@@ -738,7 +738,7 @@ fun SettingsScreen(
  * itself, so the badge never reads as a solid accent blob.
  */
 @Composable
-private fun LanguageBadge(entry: LanguageEntry, selected: Boolean) {
+internal fun LanguageBadge(entry: LanguageEntry, selected: Boolean) {
     val region = entry.code.substringAfter('-', "")
     val container = if (selected) {
         MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
@@ -1039,7 +1039,7 @@ private fun sizeLabel(key: String): String =
  * they are looking at.
  */
 @Composable
-private fun languageLabel(context: android.content.Context, languageTag: String): String {
+internal fun languageLabel(context: android.content.Context, languageTag: String): String {
     if (languageTag.isNotBlank()) {
         return stringResource(
             languageEntries.firstOrNull { it.code == languageTag }?.englishName ?: R.string.theme_system

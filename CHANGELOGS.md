@@ -19,6 +19,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Onboarding language picker.** The first page now has a language card that opens a rounded, scrollable panel with the same choices as Settings → Language. The choice previews live but is applied only when the intro closes, so the first switch no longer restarts the onboarding; the final summary lists the chosen language. The summary's Font type tile uses the same glyph as the Typography screen, multi-sentence titles break at sentence boundaries when they wrap, and the headline underline now follows the rendered title width.
 - **New update prompt.** A newer GitHub release now opens a card with the installed and available versions, the release date and the release notes in a scrollable panel. **Download update** opens the APK that matches this install (release or debug), **Release page** opens the release, and **Later** plus the renamed **Don’t show again** option work as before.
 - **Swiping the pinned notification away unpins the note.** The notification no longer respawns after dismissal; its description now says so. The pinned channel is silent by default, so re-posting it makes no sound.
 - **Share sheet choices.** Sharing text into Singlenote now opens a bottom sheet with **Replace my note**, **Add to the end** and **Cancel**, instead of silently creating a new note. Sharing text *from* Singlenote no longer offers our own **Save as note** target in the chooser.

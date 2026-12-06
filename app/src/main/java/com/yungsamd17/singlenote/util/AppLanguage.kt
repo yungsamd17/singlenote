@@ -158,6 +158,21 @@ object AppLanguage {
         return context.createConfigurationContext(configuration)
     }
 
+    /**
+     * A context that renders [languageTag] without changing the app locale.
+     * The onboarding language card previews a choice this way and only applies
+     * it when the intro is finished, so the first switch does not restart the
+     * intro through an activity configuration change.
+     */
+    fun localizedContext(context: Context, languageTag: String): Context {
+        val locales =
+            if (languageTag.isBlank()) Resources.getSystem().configuration.locales
+            else LocaleList.forLanguageTags(languageTag)
+        val configuration =
+            Configuration(context.resources.configuration).apply { setLocales(locales) }
+        return context.createConfigurationContext(configuration)
+    }
+
     private fun preferences(context: Context) =
         context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 

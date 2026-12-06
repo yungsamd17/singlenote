@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -13,8 +14,10 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -26,6 +29,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -43,10 +47,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FormatSize
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.TextFields
@@ -64,6 +70,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,6 +87,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -87,10 +98,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -99,10 +115,18 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -117,8 +141,10 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.FONT_SERIF
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.LINE_SPACING_DEFAULT
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZES
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEMES
+import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.MarkdownText
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 private const val ONBOARDING_PAGE_COUNT = 4
 
@@ -132,12 +158,28 @@ private const val ONBOARDING_PAGE_COUNT = 4
 @Composable
 fun OnboardingDialog(
     viewModel: SettingsViewModel,
-    onFinished: () -> Unit,
+    onFinished: (String) -> Unit,
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     var pageWidthPx by remember { mutableFloatStateOf(0f) }
+    val activityContext = LocalContext.current
+    // The localized preview context is not an Activity, so pass the activity's
+    // result registry owner down explicitly for the notification permission
+    // launcher on page 3.
+    val activityResultOwner =
+        checkNotNull(LocalActivityResultRegistryOwner.current) {
+            "Onboarding needs the activity's ActivityResultRegistryOwner"
+        }
+    // The intro previews a language without applying it: the localized context
+    // keeps the first switch from restarting the dialog through an activity
+    // configuration change. The choice is applied once, on Done.
+    var languageTag by rememberSaveable { mutableStateOf(AppLanguage.getLanguageTag(activityContext)) }
+    val localizedContext =
+        remember(languageTag, activityContext) {
+            AppLanguage.localizedContext(activityContext, languageTag)
+        }
 
     /** Slides [target] in from the side, then settles the shared offset. */
     fun goToPage(target: Int) {
@@ -159,95 +201,113 @@ fun OnboardingDialog(
             decorFitsSystemWindows = false,
         ),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                // Standard Material 3 scrim: the main screen stays readable
-                // so the live preview on page 2 is visible behind the card.
-                .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            contentAlignment = Alignment.Center,
+        CompositionLocalProvider(
+            LocalContext provides localizedContext,
+            LocalConfiguration provides localizedContext.resources.configuration,
+            LocalActivityResultRegistryOwner provides activityResultOwner,
         ) {
-            Surface(
-                modifier = Modifier.fillMaxWidth().widthIn(max = 440.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 6.dp,
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    // Standard Material 3 scrim: the main screen stays readable
+                    // so the live preview on page 2 is visible behind the card.
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(horizontal = 20.dp, vertical = 24.dp),
+                contentAlignment = Alignment.Center,
             ) {
-                Column(Modifier.padding(24.dp)) {
-                    BoxWithConstraints(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            // Takes the tallest page, but never more than the
-                            // room left above the fixed footer.
-                            .weight(1f, fill = false)
-                            .clipToBounds()
-                            .onSizeChanged { pageWidthPx = it.width.toFloat() }
-                            .draggable(
-                                orientation = Orientation.Horizontal,
-                                state = rememberDraggableState { delta ->
-                                    scope.launch {
-                                        offset.snapTo(
-                                            (offset.value + delta).coerceIn(-pageWidthPx, pageWidthPx)
+                Surface(
+                    modifier = Modifier.fillMaxWidth().widthIn(max = 440.dp),
+                    shape = RoundedCornerShape(28.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 6.dp,
+                ) {
+                    Column(Modifier.padding(24.dp)) {
+                        BoxWithConstraints(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                // Takes the tallest page, but never more than the
+                                // room left above the fixed footer.
+                                .weight(1f, fill = false)
+                                .clipToBounds()
+                                .onSizeChanged { pageWidthPx = it.width.toFloat() }
+                                .draggable(
+                                    orientation = Orientation.Horizontal,
+                                    state = rememberDraggableState { delta ->
+                                        scope.launch {
+                                            offset.snapTo(
+                                                (offset.value + delta).coerceIn(-pageWidthPx, pageWidthPx)
+                                            )
+                                        }
+                                    },
+                                    onDragStopped = { velocity ->
+                                        val width = pageWidthPx
+                                        val threshold = width * 0.2f
+                                        val target = when {
+                                            velocity < -800f || offset.value < -threshold -> page + 1
+                                            velocity > 800f || offset.value > threshold -> page - 1
+                                            else -> page
+                                        }.coerceIn(0, ONBOARDING_PAGE_COUNT - 1)
+                                        if (target != page) {
+                                            // Carry the current drag into the new
+                                            // page's coordinate space so the card
+                                            // doesn't jump on release.
+                                            val carry = offset.value + (target - page) * width
+                                            page = target
+                                            offset.snapTo(carry)
+                                        }
+                                        offset.animateTo(0f, motionSpec(AppMotion.MEDIUM_MS))
+                                    },
+                                )
+                        ) {
+                            val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
+                            repeat(ONBOARDING_PAGE_COUNT) { index ->
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        // Centre a shorter page in the tallest
+                                        // page's space instead of leaving a dead
+                                        // band at the bottom.
+                                        .align(Alignment.Center)
+                                        .graphicsLayer {
+                                            translationX = (index - page) * widthPx + offset.value
+                                        }
+                                        .then(
+                                            if (index == page) Modifier
+                                            else Modifier.clearAndSetSemantics { }
                                         )
+                                ) {
+                                    when (index) {
+                                        0 -> WelcomePage(
+                                            viewModel,
+                                            active = page == 0,
+                                            languageTag = languageTag,
+                                            onLanguageSelected = { languageTag = it },
+                                        )
+                                        1 -> CustomizePage(viewModel, active = page == 1)
+                                        2 -> PinnedPage(viewModel, active = page == 2)
+                                        else -> DonePage(viewModel, active = page == 3, languageTag = languageTag)
                                     }
-                                },
-                                onDragStopped = { velocity ->
-                                    val width = pageWidthPx
-                                    val threshold = width * 0.2f
-                                    val target = when {
-                                        velocity < -800f || offset.value < -threshold -> page + 1
-                                        velocity > 800f || offset.value > threshold -> page - 1
-                                        else -> page
-                                    }.coerceIn(0, ONBOARDING_PAGE_COUNT - 1)
-                                    if (target != page) {
-                                        // Carry the current drag into the new
-                                        // page's coordinate space so the card
-                                        // doesn't jump on release.
-                                        val carry = offset.value + (target - page) * width
-                                        page = target
-                                        offset.snapTo(carry)
-                                    }
-                                    offset.animateTo(0f, motionSpec(AppMotion.MEDIUM_MS))
-                                },
-                            )
-                    ) {
-                        val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
-                        repeat(ONBOARDING_PAGE_COUNT) { index ->
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    // Centre a shorter page in the tallest
-                                    // page's space instead of leaving a dead
-                                    // band at the bottom.
-                                    .align(Alignment.Center)
-                                    .graphicsLayer {
-                                        translationX = (index - page) * widthPx + offset.value
-                                    }
-                                    .then(
-                                        if (index == page) Modifier
-                                        else Modifier.clearAndSetSemantics { }
-                                    )
-                            ) {
-                                when (index) {
-                                    0 -> WelcomePage(viewModel, active = page == 0)
-                                    1 -> CustomizePage(viewModel, active = page == 1)
-                                    2 -> PinnedPage(viewModel, active = page == 2)
-                                    else -> DonePage(viewModel, active = page == 3)
                                 }
                             }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        OnboardingFooter(
+                            page = page,
+                            onPageSelected = { goToPage(it) },
+                            onBack = { goToPage(page - 1) },
+                            onNext = {
+                                if (page < ONBOARDING_PAGE_COUNT - 1) {
+                                    goToPage(page + 1)
+                                } else {
+                                    // The intro previews the language locally; hand
+                                    // the choice to the host so it can close the
+                                    // dialog before applying it.
+                                    onFinished(languageTag)
+                                }
+                            },
+                        )
                     }
-                    Spacer(Modifier.height(12.dp))
-                    OnboardingFooter(
-                        page = page,
-                        onPageSelected = { goToPage(it) },
-                        onBack = { goToPage(page - 1) },
-                        onNext = {
-                            if (page < ONBOARDING_PAGE_COUNT - 1) goToPage(page + 1) else onFinished()
-                        },
-                    )
                 }
             }
         }
@@ -349,10 +409,20 @@ private fun OnboardingPage(content: @Composable () -> Unit) {
     }
 }
 
+private val SENTENCE_BREAK = Regex("(?<=[.!?])\\s+")
+
 @Composable
 private fun PageHeadline(text: String, active: Boolean) {
     val progress = remember { Animatable(0f) }
     val underlineColor = MaterialTheme.colorScheme.primary
+    val sentences = remember(text) { text.split(SENTENCE_BREAK).filter { it.isNotBlank() } }
+    // A title with more than one sentence breaks at the sentence boundaries
+    // once it would wrap, instead of leaving a fragment such as "else." on its
+    // own line. Single-sentence titles keep their normal wrapping.
+    var breakAtSentences by remember(text) { mutableStateOf(false) }
+    var underlineWidth by remember(text) { mutableFloatStateOf(0f) }
+    val display =
+        if (breakAtSentences && sentences.size > 1) sentences.joinToString("\n") else text
     LaunchedEffect(active) {
         if (active) {
             progress.snapTo(0f)
@@ -363,18 +433,30 @@ private fun PageHeadline(text: String, active: Boolean) {
     }
     Column(Modifier.fillMaxWidth()) {
         Text(
-            text = text,
+            text = display,
             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface,
+            onTextLayout = { result ->
+                if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
+                    breakAtSentences = true
+                }
+                var widest = 0f
+                for (line in 0 until result.lineCount) {
+                    widest = maxOf(widest, result.getLineRight(line) - result.getLineLeft(line))
+                }
+                underlineWidth = widest
+            },
         )
-        Canvas(Modifier.fillMaxWidth(0.58f).height(7.dp)) {
+        Canvas(Modifier.fillMaxWidth().height(7.dp)) {
+            val width = underlineWidth.coerceAtMost(size.width)
+            if (width <= 0f) return@Canvas
             val path = Path().apply {
                 moveTo(0f, size.height * 0.55f)
-                quadraticTo(size.width * 0.2f, size.height * 0.1f, size.width * 0.4f, size.height * 0.5f)
-                quadraticTo(size.width * 0.62f, size.height * 0.9f, size.width * 0.82f, size.height * 0.38f)
-                quadraticTo(size.width * 0.93f, size.height * 0.15f, size.width, size.height * 0.5f)
+                quadraticTo(width * 0.2f, size.height * 0.1f, width * 0.4f, size.height * 0.5f)
+                quadraticTo(width * 0.62f, size.height * 0.9f, width * 0.82f, size.height * 0.38f)
+                quadraticTo(width * 0.93f, size.height * 0.15f, width, size.height * 0.5f)
             }
-            clipRect(right = size.width * progress.value) {
+            clipRect(right = width * progress.value) {
                 drawPath(
                     path = path,
                     color = underlineColor,
@@ -415,7 +497,12 @@ private fun FeatureRow(icon: ImageVector, text: String) {
 }
 
 @Composable
-private fun WelcomePage(viewModel: SettingsViewModel, active: Boolean) {
+private fun WelcomePage(
+    viewModel: SettingsViewModel,
+    active: Boolean,
+    languageTag: String,
+    onLanguageSelected: (String) -> Unit,
+) {
     OnboardingPage {
         ShowcaseNoteCard(viewModel, active, completed = false)
         Spacer(Modifier.height(18.dp))
@@ -430,7 +517,200 @@ private fun WelcomePage(viewModel: SettingsViewModel, active: Boolean) {
         FeatureRow(Icons.Outlined.PushPin, stringResource(R.string.onboarding_bullet_pin))
         FeatureRow(Icons.Outlined.Bolt, stringResource(R.string.onboarding_bullet_quick))
         FeatureRow(Icons.Outlined.WifiOff, stringResource(R.string.onboarding_bullet_offline))
+        Spacer(Modifier.height(14.dp))
+        LanguageCard(
+            selectedTag = languageTag,
+            onSelect = onLanguageSelected,
+        )
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/**
+ * Compact language picker for the first page: the card opens an anchored,
+ * rounded panel of the same entries the Settings picker uses, so a new install
+ * can switch language before the first note is written.
+ */
+@Composable
+private fun LanguageCard(selectedTag: String, onSelect: (String) -> Unit) {
+    val context = LocalContext.current
+    var expanded by remember { mutableStateOf(false) }
+    var anchor by remember { mutableStateOf<Rect?>(null) }
+    Box {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(16.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .clickable(role = Role.Button) { expanded = true }
+                .onGloballyPositioned { anchor = it.boundsInWindow() }
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Language,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
+                Text(
+                    text = stringResource(R.string.settings_app_language),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                Text(
+                    text = languageLabel(context, selectedTag),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.Outlined.ArrowDropDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        val rect = anchor
+        if (expanded && rect != null) {
+            val density = LocalDensity.current
+            val screen = LocalConfiguration.current
+            val margin = with(density) { 12.dp.roundToPx() }
+            val gap = with(density) { 8.dp.roundToPx() }
+            val wanted = with(density) { 360.dp.roundToPx() }
+            val screenWidth = with(density) { screen.screenWidthDp.dp.roundToPx() }
+            val screenHeight = with(density) { screen.screenHeightDp.dp.roundToPx() }
+            val belowSpace = screenHeight - rect.bottom.roundToInt() - margin
+            val aboveSpace = rect.top.roundToInt() - margin
+            val below = belowSpace >= wanted || belowSpace >= aboveSpace
+            val available = (if (below) belowSpace else aboveSpace).coerceAtLeast(0)
+            val height = minOf(wanted, available)
+            val x = rect.left.roundToInt()
+                .coerceIn(margin, (screenWidth - rect.width.roundToInt() - margin).coerceAtLeast(margin))
+            val y = if (below) rect.bottom.roundToInt() + gap else rect.top.roundToInt() - gap - height
+            val position =
+                remember(rect, x, y, height) {
+                    object : PopupPositionProvider {
+                        override fun calculatePosition(
+                            anchorBounds: IntRect,
+                            windowSize: IntSize,
+                            layoutDirection: LayoutDirection,
+                            popupContentSize: IntSize,
+                        ): IntOffset = IntOffset(x, y)
+                    }
+                }
+            Popup(
+                popupPositionProvider = position,
+                onDismissRequest = { expanded = false },
+                properties = PopupProperties(focusable = true),
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .width(with(density) { rect.width.toDp() })
+                        .height(with(density) { height.toDp() }),
+                    shape = RoundedCornerShape(22.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    tonalElevation = 6.dp,
+                    shadowElevation = 12.dp,
+                ) {
+                    LanguageMenu(
+                        selectedTag = selectedTag,
+                        onSelect = { tag ->
+                            expanded = false
+                            onSelect(tag)
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LanguageMenu(selectedTag: String, onSelect: (String) -> Unit) {
+    val scroll = rememberScrollState()
+    val thumbColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)
+    val trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.22f)
+    Box(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scroll)
+                .padding(start = 8.dp, top = 8.dp, bottom = 8.dp, end = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            languageEntries.forEach { entry ->
+                LanguageMenuRow(
+                    entry = entry,
+                    selected = entry.code == selectedTag,
+                    onClick = { onSelect(entry.code) },
+                )
+            }
+        }
+        Canvas(
+            modifier = Modifier
+                .align(Alignment.CenterEnd)
+                .padding(vertical = 22.dp, horizontal = 6.dp)
+                .fillMaxHeight()
+                .width(4.dp)
+        ) {
+            if (scroll.maxValue <= 0) return@Canvas
+            val track = size.height
+            val viewport = scroll.viewportSize.toFloat()
+            val content = (viewport + scroll.maxValue).coerceAtLeast(1f)
+            val thumb = (track * viewport / content).coerceIn(24.dp.toPx(), track)
+            val maxOffset = track - thumb
+            val offset =
+                (scroll.value.toFloat() / scroll.maxValue * maxOffset).coerceIn(0f, maxOffset)
+            drawRoundRect(color = trackColor, cornerRadius = CornerRadius(size.width / 2f))
+            drawRoundRect(
+                color = thumbColor,
+                topLeft = Offset(0f, offset),
+                size = Size(size.width, thumb),
+                cornerRadius = CornerRadius(size.width / 2f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun LanguageMenuRow(entry: LanguageEntry, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(
+                if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+            )
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        LanguageBadge(entry, selected)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(entry.englishName),
+                style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = stringResource(entry.nativeName),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -936,7 +1216,8 @@ private fun NotificationPreviewCard(
 }
 
 @Composable
-private fun DonePage(viewModel: SettingsViewModel, active: Boolean) {
+private fun DonePage(viewModel: SettingsViewModel, active: Boolean, languageTag: String) {
+    val context = LocalContext.current
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
     val accent by viewModel.accentColor.collectAsStateWithLifecycle()
     val font by viewModel.fontFamily.collectAsStateWithLifecycle()
@@ -976,7 +1257,7 @@ private fun DonePage(viewModel: SettingsViewModel, active: Boolean) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             SummaryTile(
-                icon = Icons.Outlined.FormatSize,
+                iconPainter = painterResource(R.drawable.ic_symbol_serif),
                 label = stringResource(R.string.settings_font),
                 value = fontOptionLabel(font),
                 modifier = Modifier.weight(1f),
@@ -989,6 +1270,13 @@ private fun DonePage(viewModel: SettingsViewModel, active: Boolean) {
             )
         }
         Spacer(Modifier.height(8.dp))
+        SummaryTile(
+            icon = Icons.Outlined.Language,
+            label = stringResource(R.string.settings_app_language),
+            value = languageLabel(context, languageTag),
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -998,6 +1286,7 @@ private fun SummaryTile(
     value: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    iconPainter: Painter? = null,
     swatch: Color? = null,
 ) {
     Column(
@@ -1013,6 +1302,13 @@ private fun SummaryTile(
                     .clip(CircleShape)
                     .background(swatch)
                     .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
+            )
+        } else if (iconPainter != null) {
+            Icon(
+                painter = iconPainter,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
             )
         } else if (icon != null) {
             Icon(
