@@ -10,6 +10,9 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Launcher options in one place.** Appearance now groups the app icon with **Customize widget** and **Add widget to home screen** under one **App icon & widget** section, and the Settings hub summaries describe what each screen actually holds.
+- **Line-spacing glyph.** The line-spacing row in Typography uses its own line-spacing icon instead of the text-size one.
+
 ### Fixed
 
 ## [1.2.0] - 2026-12-06

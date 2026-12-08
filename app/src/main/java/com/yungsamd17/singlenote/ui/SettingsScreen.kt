@@ -30,6 +30,7 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.FontDownload
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.FormatLineSpacing
 import androidx.compose.material.icons.outlined.FormatSize
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Lock
@@ -374,22 +375,21 @@ fun SettingsScreen(
                         },
                     )
                 )
-                SettingsSectionHeader(stringResource(R.string.settings_app_icon))
-                SettingsGroup(
-                    listOf({
-                        ValueRow(
-                            painterResource(R.drawable.ic_symbol_app_badging),
-                            stringResource(R.string.settings_app_icon),
-                            stringResource(
-                                when (appIcon) { "accent" -> R.string.settings_icon_accent; "dynamic" -> R.string.settings_icon_dynamic; else -> R.string.accent_default }
-                            ),
-                            { dialog = "icon" },
-                        )
-                    })
-                )
-                SettingsSectionHeader(stringResource(R.string.settings_widget))
+                // One section for everything launcher-facing: the app icon and
+                // both widget actions, so the home-screen look lives together.
+                SettingsSectionHeader(stringResource(R.string.settings_icon_widget))
                 SettingsGroup(
                     listOf(
+                        {
+                            ValueRow(
+                                painterResource(R.drawable.ic_symbol_app_badging),
+                                stringResource(R.string.settings_app_icon),
+                                stringResource(
+                                    when (appIcon) { "accent" -> R.string.settings_icon_accent; "dynamic" -> R.string.settings_icon_dynamic; else -> R.string.accent_default }
+                                ),
+                                { dialog = "icon" },
+                            )
+                        },
                         {
                             ValueRow(
                                 Icons.Outlined.Widgets,
@@ -449,7 +449,7 @@ fun SettingsScreen(
                         },
                         {
                             ValueRow(
-                                Icons.Outlined.FormatSize,
+                                Icons.Outlined.FormatLineSpacing,
                                 stringResource(R.string.settings_line_spacing),
                                 lineSpacingLabel(lineSpacing),
                                 { dialog = "lineSpacing" },

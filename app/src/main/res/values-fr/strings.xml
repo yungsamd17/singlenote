@@ -134,7 +134,7 @@
     <string name="setting_hide_on_lockscreen_desc">Masquer complètement la notification épinglée sur l\'écran verrouillé</string>
     <string name="change">Changer</string>
     <string name="about_title">À propos de l\'application</string>
-    <string name="about_subtitle">Version, conditions, confidentialité et plus</string>
+    <string name="about_subtitle">Version, mentions légales et assistance</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote est une application de notes privée et hors ligne, avec une note active et des archives. Vos notes restent non chiffrées sur l\'appareil ; les sauvegardes facultatives vont dans un dossier choisi. Sans comptes ni suivi.</string>
     <string name="about_license">Licence</string>
@@ -171,7 +171,7 @@
     <string name="update_test_body">Ceci est un **test** de la boîte de dialogue de mise à jour. Le bouton ouvre la page des versions réelles.</string>
     <string name="update_prompt_dont_show">Ne plus afficher</string>
     <string name="settings_section_updates">Mises à jour</string>
-    <string name="settings_updates_summary">Vérification des mises à jour et notes</string>
+    <string name="settings_updates_summary">Vérification des mises à jour et historique</string>
     <string name="settings_update_checks">Vérifier les mises à jour au lancement</string>
     <string name="settings_update_checks_desc">Rechercher une nouvelle version à chaque lancement</string>
     <string name="updates_section_checks">Vérification des mises à jour</string>
@@ -190,8 +190,8 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="archive_export_success">Archives enregistrées</string>
     <string name="archive_export_failed">Impossible d\'enregistrer les archives</string>
     <string name="settings_typography">Typographie</string>
-    <string name="settings_appearance_summary">Thèmes, couleurs d\'accent et icône de l\'application</string>
-    <string name="settings_typography_summary">Police, style et taille</string>
+    <string name="settings_appearance_summary">Thèmes, couleurs, icône de l\'application et widget</string>
+    <string name="settings_typography_summary">Polices de l\'app et de la note, taille et interlignage</string>
     <string name="settings_notifications_summary">Note épinglée et écran de verrouillage</string>
     <string name="settings_app_looks">Apparence de l\'application</string>
     <string name="settings_dynamic">Couleurs dynamiques</string>
@@ -323,7 +323,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="privacy_contact">CONTACT\nQuestions : yungsamd@proton.me.\n\nPolitique de confidentialité complète : [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Aperçu de la note</string>
     <string name="font_use_app">Utiliser la police de l\'application</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">Icône de l\'application et widget</string>
     <string name="widget_customize">Personnaliser le widget</string>
     <string name="widget_customize_desc">Apparence et actions au toucher</string>
     <string name="widget_add_home">Ajouter le widget à l\'écran d\'accueil</string>

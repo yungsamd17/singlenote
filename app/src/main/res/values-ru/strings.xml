@@ -134,7 +134,7 @@
     <string name="setting_hide_on_lockscreen_desc">Полностью скрыть закреплённое уведомление на экране блокировки</string>
     <string name="change">Изменить</string>
     <string name="about_title">О приложении</string>
-    <string name="about_subtitle">Версия, условия, конфиденциальность и др.</string>
+    <string name="about_subtitle">Версия, правовая информация и поддержка</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote — частное офлайн-приложение с одной активной заметкой и архивом. Заметки остаются на устройстве без шифрования; дополнительные копии сохраняются в выбранную вами папку. Без аккаунтов и отслеживания.</string>
     <string name="about_license">Лицензия</string>
@@ -171,7 +171,7 @@
     <string name="update_test_body">Это **тест** диалога обновления. Кнопка открывает реальную страницу выпусков.</string>
     <string name="update_prompt_dont_show">Больше не показывать</string>
     <string name="settings_section_updates">Обновления</string>
-    <string name="settings_updates_summary">Проверка обновлений и списки изменений</string>
+    <string name="settings_updates_summary">Проверка обновлений и история версий</string>
     <string name="settings_update_checks">Проверять обновления при запуске</string>
     <string name="settings_update_checks_desc">Искать новую версию при каждом запуске</string>
     <string name="updates_section_checks">Проверка обновлений</string>
@@ -190,8 +190,8 @@
     <string name="archive_export_success">Архив сохранён</string>
     <string name="archive_export_failed">Не удалось сохранить архив</string>
     <string name="settings_typography">Типографика</string>
-    <string name="settings_appearance_summary">Тема, цвета акцента и иконка приложения</string>
-    <string name="settings_typography_summary">Шрифт, стиль и размер</string>
+    <string name="settings_appearance_summary">Темы, цвета, иконка и виджет</string>
+    <string name="settings_typography_summary">Шрифты приложения и заметки, размер и интервал</string>
     <string name="settings_notifications_summary">Закреплённая заметка и экран блокировки</string>
     <string name="settings_app_looks">Внешний вид приложения</string>
     <string name="settings_dynamic">Динамические цвета</string>
@@ -323,7 +323,7 @@
     <string name="privacy_contact">КОНТАКТЫ\nВопросы: yungsamd@proton.me.\n\nПолная политика: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Предпросмотр заметки</string>
     <string name="font_use_app">Использовать шрифт приложения</string>
-    <string name="settings_widget">Виджет</string>
+    <string name="settings_icon_widget">Иконка и виджет</string>
     <string name="widget_customize">Настроить виджет</string>
     <string name="widget_customize_desc">Вид и действия по нажатию</string>
     <string name="widget_add_home">Добавить виджет на главный экран</string>

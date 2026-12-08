@@ -113,7 +113,7 @@
     <string name="setting_notification_title_first_line_desc">Use the first line of your note as the pinned notification title</string>
     <string name="change">Change</string>
     <string name="about_title">About app</string>
-    <string name="about_subtitle">Version, terms, privacy, and more</string>
+    <string name="about_subtitle">Version, legal and support</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote is a private, offline note app for one active note and an archive. Notes stay unencrypted on your device; optional backups go to a folder you choose. No accounts or tracking.</string>
     <string name="about_license">License</string>
@@ -150,7 +150,7 @@
     <string name="update_test_body">This is a **test** of the new-release dialog. The button opens the real releases page.</string>
     <string name="update_prompt_dont_show">Don’t show again</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="settings_updates_summary">Update checks and release notes</string>
+    <string name="settings_updates_summary">Update checks and version history</string>
     <string name="settings_update_checks">Check for updates on launch</string>
     <string name="settings_update_checks_desc">Look for a newer version on every launch</string>
     <string name="updates_section_checks">Update checks</string>
@@ -169,8 +169,8 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="archive_export_success">Archive saved</string>
     <string name="archive_export_failed">Could not save archive</string>
     <string name="settings_typography">Typography</string>
-    <string name="settings_appearance_summary">Themes, accent colors and app icon</string>
-    <string name="settings_typography_summary">Font, style and size</string>
+    <string name="settings_appearance_summary">Themes, colors, app icon and widget</string>
+    <string name="settings_typography_summary">App and note fonts, size and spacing</string>
     <string name="settings_notifications_summary">Pinned note and lock screen</string>
     <string name="settings_app_looks">App looks</string>
     <string name="settings_dynamic">Dynamic colors</string>
@@ -323,7 +323,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="privacy_contact">CONTACT\nQuestions: yungsamd@proton.me.\n\nFull Privacy Policy: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Note preview</string>
     <string name="font_use_app">Use app font</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">App icon &amp; widget</string>
     <string name="widget_customize">Customize widget</string>
     <string name="widget_customize_desc">Appearance and tap actions</string>
     <string name="widget_add_home">Add widget to home screen</string>

@@ -134,7 +134,7 @@
     <string name="setting_hide_on_lockscreen_desc">在锁屏上完全隐藏已固定的通知</string>
     <string name="change">更改</string>
     <string name="about_title">关于应用</string>
-    <string name="about_subtitle">版本、条款、隐私等</string>
+    <string name="about_subtitle">版本、法律信息与支持</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote 是一款私密离线笔记应用，包含一条当前笔记和归档。笔记以未加密形式保存在设备上；可选备份会保存到您选择的文件夹。无账号，无跟踪。</string>
     <string name="about_license">许可证</string>
@@ -171,7 +171,7 @@
     <string name="update_test_body">这是更新对话框的**测试**。按钮将打开真实的版本页面。</string>
     <string name="update_prompt_dont_show">不再显示</string>
     <string name="settings_section_updates">更新</string>
-    <string name="settings_updates_summary">更新检查与版本说明</string>
+    <string name="settings_updates_summary">更新检查与版本历史</string>
     <string name="settings_update_checks">启动时检查更新</string>
     <string name="settings_update_checks_desc">每次启动时查找新版本</string>
     <string name="updates_section_checks">更新检查</string>
@@ -190,8 +190,8 @@
     <string name="archive_export_success">归档已保存</string>
     <string name="archive_export_failed">无法保存归档</string>
     <string name="settings_typography">排版</string>
-    <string name="settings_appearance_summary">主题、强调色和应用图标</string>
-    <string name="settings_typography_summary">字体、样式和大小</string>
+    <string name="settings_appearance_summary">主题、颜色、应用图标与小组件</string>
+    <string name="settings_typography_summary">应用与笔记字体、大小和行距</string>
     <string name="settings_notifications_summary">固定笔记和锁屏</string>
     <string name="settings_app_looks">应用外观</string>
     <string name="settings_dynamic">动态配色</string>
@@ -323,7 +323,7 @@
     <string name="privacy_contact">联系\n问题: yungsamd@proton.me。\n\n完整隐私政策: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">笔记预览</string>
     <string name="font_use_app">使用应用字体</string>
-    <string name="settings_widget">小组件</string>
+    <string name="settings_icon_widget">应用图标与小组件</string>
     <string name="widget_customize">自定义小组件</string>
     <string name="widget_customize_desc">外观和点击操作</string>
     <string name="widget_add_home">将小组件添加到主屏幕</string>
