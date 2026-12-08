@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.PrivacyTip
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -81,7 +80,7 @@ fun AboutScreen(
             // Centered like the note and archive toolbars, and opaque so the
             // content scrolls under the title instead of through it. The bar
             // stays put: it never collapses while the page scrolls.
-            CenterAlignedTopAppBar(
+            AppTopBar(
                 title = { Text(stringResource(R.string.about_title)) },
                 navigationIcon = {
                     TooltipIconButton(
@@ -284,7 +283,7 @@ private fun LegalScreen(
 ) {
     Scaffold(
         topBar = {
-            CenterAlignedTopAppBar(
+            AppTopBar(
                 title = { Text(title) },
                 navigationIcon = {
                     TooltipIconButton(

@@ -2,7 +2,11 @@ package com.yungsamd17.singlenote.widget
 
 import android.app.Activity
 import android.appwidget.AppWidgetManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.drawable.ColorDrawable
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -32,17 +36,19 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.NotePreferences
+import com.yungsamd17.singlenote.ui.AppTopBar
 import com.yungsamd17.singlenote.ui.SettingsGroup
 import com.yungsamd17.singlenote.ui.SettingsSectionHeader
 import com.yungsamd17.singlenote.ui.ToggleRow
 import com.yungsamd17.singlenote.ui.accentScheme
+import com.yungsamd17.singlenote.ui.toGray
 import com.yungsamd17.singlenote.ui.toMonochrome
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -66,38 +72,77 @@ class WidgetConfigurationActivity : ComponentActivity() {
             return
         }
         val isEditingWidget = WidgetStyleStore.exists(this, widgetId)
+        // The stored theme lives in DataStore, so it cannot be read before the
+        // first frame without blocking the UI thread. Match the launch window
+        // to the system theme (like MainActivity) and let the content wait for
+        // the stored theme instead of flashing the system one.
+        val startDark = isSystemDark()
+        val launchDynamic =
+            getSharedPreferences("launch_theme", Context.MODE_PRIVATE).getBoolean("dynamic", false)
+        val launchMonochrome =
+            getSharedPreferences("launch_theme", Context.MODE_PRIVATE).getBoolean("monochrome", false)
+        val launchColor =
+            if (launchDynamic && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                val background =
+                    (if (startDark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this))
+                        .background
+                (if (launchMonochrome) background.toGray() else background).toArgb()
+            } else {
+                ContextCompat.getColor(
+                    this,
+                    if (startDark) R.color.launch_background_dark else R.color.launch_background,
+                )
+            }
+        window.setBackgroundDrawable(ColorDrawable(launchColor))
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !startDark
+            isAppearanceLightNavigationBars = !startDark
+        }
         setContent {
             val systemDark = isSystemInDarkTheme()
-            val appAccent by
-                NotePreferences.get(applicationContext)
-                    .accentColor
-                    .collectAsStateWithLifecycle(initialValue = NotePreferences.ACCENT_DEFAULT)
-            val appTheme by
-                NotePreferences.get(applicationContext)
-                    .themeMode
-                    .collectAsStateWithLifecycle(initialValue = NotePreferences.THEME_SYSTEM)
             val prefs = NotePreferences.get(applicationContext)
-            val dynamic by prefs.dynamicColors.collectAsStateWithLifecycle(initialValue = false)
-            val amoled by prefs.amoled.collectAsStateWithLifecycle(initialValue = false)
-            val monochrome by prefs.monochrome.collectAsStateWithLifecycle(initialValue = false)
-            val appFont by prefs.appFont.collectAsStateWithLifecycle(initialValue = "system")
-            val noteFont by prefs.fontFamily.collectAsStateWithLifecycle(initialValue = NotePreferences.FONT_DEFAULT)
+            // Null until DataStore emits: the first frame must not fall back to
+            // the system theme or the default accent, or the toolbar flashes
+            // the wrong theme for a frame before the stored one arrives.
+            val appTheme by produceState<String?>(null) { prefs.themeMode.collect { value = it } }
+            val appAccent by produceState<String?>(null) { prefs.accentColor.collect { value = it } }
+            val dynamic by produceState<Boolean?>(null) { prefs.dynamicColors.collect { value = it } }
+            val amoled by produceState<Boolean?>(null) { prefs.amoled.collect { value = it } }
+            val monochrome by produceState<Boolean?>(null) { prefs.monochrome.collect { value = it } }
+            val appFont by produceState<String?>(null) { prefs.appFont.collect { value = it } }
+            val noteFont by produceState<String?>(null) { prefs.fontFamily.collect { value = it } }
+            // Paint nothing until every stored value that shapes the theme
+            // has arrived.
+            if (appTheme == null || appAccent == null || dynamic == null || amoled == null ||
+                monochrome == null || appFont == null || noteFont == null
+            ) {
+                return@setContent
+            }
+            // Locals: delegated properties keep their nullable type (and can't
+            // be smart-cast), so re-assert non-null here.
+            val theme: String = appTheme ?: return@setContent
+            val accentKey: String = appAccent ?: return@setContent
+            val dynamicColors: Boolean = dynamic ?: return@setContent
+            val amoledColors: Boolean = amoled ?: return@setContent
+            val monochromeColors: Boolean = monochrome ?: return@setContent
+            val appFontKey: String = appFont ?: return@setContent
+            val noteFontKey: String = noteFont ?: return@setContent
             val appDark =
-                when (appTheme) {
+                when (theme) {
                     NotePreferences.THEME_LIGHT -> false
                     NotePreferences.THEME_DARK -> true
                     else -> systemDark
                 }
             val baseScheme =
                 if (
-                    dynamic && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
+                    dynamicColors && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                 ) {
                     if (appDark) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-                } else accentScheme(appAccent, appDark)
+                } else accentScheme(accentKey, appDark)
             // Monochrome wins over the accent and the wallpaper colors.
-            val colorScheme = if (monochrome) baseScheme.toMonochrome() else baseScheme
+            val colorScheme = if (monochromeColors) baseScheme.toMonochrome() else baseScheme
             val scheme =
-                if (amoled && appDark)
+                if (amoledColors && appDark)
                     colorScheme.copy(
                         surface = androidx.compose.ui.graphics.Color.Black,
                         background = androidx.compose.ui.graphics.Color.Black,
@@ -108,9 +153,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
                     isAppearanceLightStatusBars = !appDark
                     isAppearanceLightNavigationBars = !appDark
                 }
-                window.setBackgroundDrawable(
-                    android.graphics.drawable.ColorDrawable(scheme.background.toArgb())
-                )
+                window.setBackgroundDrawable(ColorDrawable(scheme.background.toArgb()))
             }
             var options by remember { mutableStateOf(WidgetStyleStore.get(this, widgetId)) }
             // The settings are remembered while they change, so a widget that
@@ -127,7 +170,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
                     widgetPreviewPlaceholder(this@WidgetConfigurationActivity),
                 )
             }
-            LaunchedEffect(options, appAccent, dynamic, monochrome, noteFont, appFont, previewText, brand, scheme.background) {
+            LaunchedEffect(options, accentKey, dynamicColors, monochromeColors, noteFontKey, appFontKey, previewText, brand, scheme.background) {
                 previewViews =
                     renderer
                         .compose(
@@ -139,13 +182,13 @@ class WidgetConfigurationActivity : ComponentActivity() {
                                 content = previewText,
                                 fallbackHint = previewText,
                                 style = options,
-                                appAccent = appAccent,
-                                noteFont = noteFont,
-                                appFont = appFont,
+                                appAccent = accentKey,
+                                noteFont = noteFontKey,
+                                appFont = appFontKey,
                                 context = this@WidgetConfigurationActivity,
                                 brand = brand,
-                                appDynamicColors = dynamic,
-                                appMonochrome = monochrome,
+                                appDynamicColors = dynamicColors,
+                                appMonochrome = monochromeColors,
                                 scrollable = false,
                                 // The preview sits on the activity background,
                                 // not on the home-screen wallpaper.
@@ -156,14 +199,14 @@ class WidgetConfigurationActivity : ComponentActivity() {
             }
             MaterialTheme(
                 colorScheme = scheme,
-                typography = com.yungsamd17.singlenote.ui.appTypography(appFont),
+                typography = com.yungsamd17.singlenote.ui.appTypography(appFontKey),
             ) {
                 Scaffold(
                     containerColor = scheme.surface,
                     topBar = {
                         // Same title as the in-app screen, with no extra actions:
                         // the system owns the finish/cancel flow here.
-                        CenterAlignedTopAppBar(
+                        AppTopBar(
                             title = { Text(stringResource(R.string.widget_customize)) },
                             colors =
                                 TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -216,4 +259,10 @@ class WidgetConfigurationActivity : ComponentActivity() {
             }
         }
     }
+
+    // Synchronous system-theme read for the launch window, before any Compose
+    // state exists. The stored theme resolves asynchronously in setContent.
+    private fun isSystemDark(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
 }
