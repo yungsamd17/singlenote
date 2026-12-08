@@ -15,6 +15,9 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **The toolbar follows the theme instantly.** Switching the theme no longer leaves the top bar on the old colors for a moment: every top bar now repaints in the same frame as the rest of the screen.
+- **Widget customization opens in your theme.** The system widget configuration screen waits for the stored theme before it draws, so it no longer flashes the system theme (for example a dark toolbar over a light app) and then switches.
+
 ## [1.2.0] - 2026-12-06
 
 ### Added
