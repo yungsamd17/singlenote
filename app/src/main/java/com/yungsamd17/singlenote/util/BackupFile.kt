@@ -19,12 +19,6 @@ const val BACKUP_VERSION = 1
  */
 const val BACKUP_MAX_BYTES = 10L * 1024 * 1024
 
-/** Suggested name of a full backup file. */
-const val BACKUP_FILE_NAME = "singlenote-backup.json"
-
-/** Suggested name of a notes-only (legacy archive) file. */
-const val BACKUP_NOTES_FILE_NAME = "singlenote-archive.json"
-
 /** Thrown when a file cannot be read as a Singlenote backup. */
 class BackupFormatException(message: String, cause: Throwable? = null) : Exception(message, cause)
 

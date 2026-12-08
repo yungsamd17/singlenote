@@ -12,6 +12,7 @@ import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
 import com.yungsamd17.singlenote.util.BackupPayload
 import com.yungsamd17.singlenote.util.BackupSelection
 import com.yungsamd17.singlenote.util.BackupSnapshot
+import com.yungsamd17.singlenote.util.BackupTimestamps
 import com.yungsamd17.singlenote.util.ImportFilterResult
 import com.yungsamd17.singlenote.util.RestoreResult
 import com.yungsamd17.singlenote.util.RestoreSelection
@@ -45,9 +46,22 @@ data class AutoBackupState(
     val frequency: String = AUTO_BACKUP_DAILY,
     val customValue: Int = 1,
     val customUnit: String = AUTO_UNIT_DAYS,
-    val lastAt: Long = 0L,
+    val lastManualAt: Long? = null,
+    val lastScheduledAt: Long? = null,
+    val nextRunAt: Long? = null,
     val loaded: Boolean = false,
-)
+) {
+    /**
+     * The newer backup, of either kind. Derived here, never stored, so
+     * the card and the rows can never disagree about which was last.
+     */
+    val lastAnyAt: Long?
+        get() = BackupTimestamps(lastManualAt, lastScheduledAt).lastAnyAt
+
+    /** True when the newest backup came from the schedule. */
+    val lastAnyWasScheduled: Boolean
+        get() = BackupTimestamps(lastManualAt, lastScheduledAt).lastAnyWasScheduled
+}
 
 class BackupViewModel(
     private val store: BackupStore,
@@ -57,6 +71,9 @@ class BackupViewModel(
     /** Serialized backup kept across the SAF picker without a Bundle. */
     var pendingExport: String? = null
 
+    /** Whether [pendingExport] is a full backup: only its success counts as a manual backup. */
+    var pendingExportIsBackup: Boolean = false
+
     private val _preview = MutableStateFlow(BackupPreview())
     val preview: StateFlow<BackupPreview> = _preview.asStateFlow()
 
@@ -64,8 +81,15 @@ class BackupViewModel(
     val auto: StateFlow<AutoBackupState> = _auto.asStateFlow()
 
     init {
+        // Load the counts now, not when the screen opens: this ViewModel
+        // is created at app launch (MainActivity holds it), so by the
+        // time the user opens Backup & restore the toggles already show
+        // their real state instead of flipping after the first frame.
+        refresh()
         if (autoBackup != null) {
             viewModelScope.launch {
+                // combine() only has typed overloads up to five flows, so
+                // the two timestamps join the same way the old lastAt did.
                 combine(
                     autoBackup.folder,
                     autoBackup.enabled,
@@ -80,15 +104,23 @@ class BackupViewModel(
                         frequency = frequency,
                         customValue = value,
                         customUnit = unit,
+                        nextRunAt = _auto.value.nextRunAt,
+                        loaded = true,
                     )
-                }.combine(autoBackup.lastAt) { state, lastAt ->
-                    state.copy(lastAt = lastAt, loaded = true)
+                }.combine(autoBackup.lastManualAt) { state, manualAt ->
+                    state.copy(lastManualAt = manualAt)
+                }.combine(autoBackup.lastScheduledAt) { state, scheduledAt ->
+                    state.copy(lastScheduledAt = scheduledAt)
                 }.collect { _auto.value = it }
             }
         }
     }
 
-    /** Refresh the counts when the screen opens (notes can change elsewhere). */
+    /**
+     * (Re)loads the counts: once at launch from init, and again whenever
+     * the screen opens, so the counts stay fresh while notes change
+     * elsewhere in the app.
+     */
     fun refresh() {
         viewModelScope.launch {
             val snapshot = collect()
@@ -99,6 +131,24 @@ class BackupViewModel(
                 widgetCount = snapshot.widgetStyles.keys.count { it == "remembered" || it.toIntOrNull() != null },
                 loaded = true,
             )
+            loadNextRun()
+        }
+    }
+
+    /**
+     * Records a manual backup whose file write already succeeded. The
+     * screen calls this only after the SAF export reports success, so a
+     * failed or cancelled export never updates the timestamp.
+     */
+    fun recordManualBackup() {
+        viewModelScope.launch { autoBackup?.recordManualBackup() }
+    }
+
+    /** Asks WorkManager when the next scheduled run is due, if any. */
+    private suspend fun loadNextRun() {
+        val next = runCatching { autoBackup?.nextRunAt() }.getOrNull()
+        if (next != _auto.value.nextRunAt) {
+            _auto.value = _auto.value.copy(nextRunAt = next)
         }
     }
 
@@ -119,9 +169,14 @@ class BackupViewModel(
     suspend fun createBackup(selection: BackupSelection): String =
         buildBackupJson(collect(), selection)
 
-    /** Notes-only export, kept for compatibility with older Singlenote files. */
+    /**
+     * Notes-only export: the active note first, then the archive, in both
+     * formats. A blank active note is not a note yet, so it stays out —
+     * otherwise an empty export would gain a blank entry.
+     */
     suspend fun createNotesExport(json: Boolean): String {
-        val notes = store.archivedNotes()
+        val active = store.activeNote()?.takeIf { it.content.isNotBlank() }
+        val notes = listOfNotNull(active) + store.archivedNotes()
         return if (json) buildArchiveJson(notes) else buildArchiveText(notes)
     }
 
@@ -190,28 +245,56 @@ class BackupViewModel(
         enabled: Boolean,
     ): RestoreResult {
         if (!enabled) return RestoreResult()
-        val filtered = filterDuplicateNotes(notes, store.archivedNotes(), matchContentOnly = plainText)
-        store.importArchived(filtered.accepted)
+        // A JSON export carries the active note too: it is the entry
+        // without an archive time, and it goes back to the main view, but
+        // only when the main view is empty — the same rule a full restore
+        // uses. A plain-text export has no such marker, so every block
+        // lands in the archive as before; its content is still preserved.
+        // Only the first such entry is the active note; any further ones
+        // are archived like the rest instead of being dropped.
+        val activeIndex = notes.indexOfFirst { it.archivedAt == null }
+        val active = activeIndex.takeIf { it >= 0 }?.let { notes[it] }
+        val archived = notes.filterIndexed { index, _ -> index != activeIndex }
+        val filtered = filterDuplicateNotes(archived, store.archivedNotes(), matchContentOnly = plainText)
+        val restoredActive = active?.takeIf { store.activeNote()?.content.isNullOrBlank() }
+        restoredActive?.let { store.restoreActive(it) }
+        if (filtered.accepted.isNotEmpty()) store.importArchived(filtered.accepted)
         store.refreshSurfaces()
         refresh()
-        return RestoreResult(archivedAdded = filtered.accepted.size, archivedSkipped = filtered.skipped)
+        return RestoreResult(
+            activeRestored = restoredActive != null,
+            archivedAdded = filtered.accepted.size,
+            archivedSkipped = filtered.skipped,
+        )
     }
 
     /** Persists a persisted SAF tree URI (or clears it) and reschedules work. */
     fun setAutoFolder(uri: String?) {
-        viewModelScope.launch { autoBackup?.setFolder(uri) }
+        viewModelScope.launch {
+            autoBackup?.setFolder(uri)
+            loadNextRun()
+        }
     }
 
     fun setAutoFrequency(frequency: String) {
-        viewModelScope.launch { autoBackup?.setFrequency(frequency) }
+        viewModelScope.launch {
+            autoBackup?.setFrequency(frequency)
+            loadNextRun()
+        }
     }
 
     fun setAutoEnabled(enabled: Boolean) {
-        viewModelScope.launch { autoBackup?.setEnabled(enabled) }
+        viewModelScope.launch {
+            autoBackup?.setEnabled(enabled)
+            loadNextRun()
+        }
     }
 
     fun setAutoSchedule(frequency: String, customValue: Int, customUnit: String) {
-        viewModelScope.launch { autoBackup?.setSchedule(frequency, customValue, customUnit) }
+        viewModelScope.launch {
+            autoBackup?.setSchedule(frequency, customValue, customUnit)
+            loadNextRun()
+        }
     }
 
     companion object {

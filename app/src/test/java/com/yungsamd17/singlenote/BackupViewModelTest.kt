@@ -3,10 +3,12 @@ package com.yungsamd17.singlenote
 import com.yungsamd17.singlenote.data.BackupStore
 import com.yungsamd17.singlenote.data.Note
 import com.yungsamd17.singlenote.data.NotePreferences
+import com.yungsamd17.singlenote.ui.AutoBackupState
 import com.yungsamd17.singlenote.ui.BackupViewModel
 import com.yungsamd17.singlenote.util.BackupSelection
 import com.yungsamd17.singlenote.util.RestoreSelection
 import com.yungsamd17.singlenote.util.buildArchiveJson
+import com.yungsamd17.singlenote.util.buildArchiveText
 import com.yungsamd17.singlenote.util.buildBackupJson
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -105,8 +107,18 @@ class BackupViewModelTest {
         assertFalse(json.getJSONObject("settings").has("auto_backup_frequency"))
     }
 
+    // Archived notes always carry an archive time in production (the
+    // archive query sets it, and the migration backfilled it), so the
+    // helper does too: it is what separates an archived note from the
+    // active note in a notes export.
     private fun note(content: String, createdAt: Long = 1L) =
-        Note(content = content, createdAt = createdAt, updatedAt = createdAt, state = Note.STATE_ARCHIVED)
+        Note(
+            content = content,
+            createdAt = createdAt,
+            updatedAt = createdAt,
+            archivedAt = createdAt,
+            state = Note.STATE_ARCHIVED,
+        )
 
     @After
     fun tearDown() {
@@ -299,6 +311,122 @@ class BackupViewModelTest {
         assertEquals(listOf("legacy"), store.archived.map { it.content })
         assertNull(store.replaced)
         assertNull(store.appliedSettings)
+    }
+
+    @Test
+    fun notesExportIncludesTheActiveNoteFirst() = runTest {
+        installMain()
+        val store = FakeStore().apply {
+            active = Note(content = "current", createdAt = 1L, updatedAt = 1L)
+            archived += note("one", createdAt = 2L)
+            archived += note("two", createdAt = 3L)
+        }
+        val vm = BackupViewModel(store)
+
+        val json = JSONObject(vm.createNotesExport(true))
+        val notes = json.getJSONArray("notes")
+        assertEquals(3, notes.length())
+        assertEquals("current", notes.getJSONObject(0).getString("content"))
+        assertTrue(notes.getJSONObject(0).isNull("archivedAt"))
+        assertEquals("one", notes.getJSONObject(1).getString("content"))
+        assertEquals("two", notes.getJSONObject(2).getString("content"))
+
+        assertEquals("current\n\n---\n\none\n\n---\n\ntwo", vm.createNotesExport(false))
+    }
+
+    @Test
+    fun notesExportSkipsABlankActiveNote() = runTest {
+        installMain()
+        val store = FakeStore().apply {
+            active = Note(content = "  ", createdAt = 1L, updatedAt = 1L)
+            archived += note("one")
+        }
+        val vm = BackupViewModel(store)
+
+        val json = JSONObject(vm.createNotesExport(true))
+        assertEquals(1, json.getJSONArray("notes").length())
+        assertEquals("one", vm.createNotesExport(false))
+    }
+
+    @Test
+    fun notesImportRestoresTheActiveNoteToTheMainView() = runTest {
+        installMain()
+        val store = FakeStore().apply {
+            active = Note(content = "", createdAt = 1L, updatedAt = 1L)
+        }
+        val vm = BackupViewModel(store)
+        val raw = buildArchiveJson(
+            listOf(
+                Note(content = "exported", createdAt = 2L, updatedAt = 2L),
+                note("one", createdAt = 3L),
+            ),
+        )
+
+        val result = vm.restore(raw, RestoreSelection())
+
+        assertTrue(result.activeRestored)
+        assertEquals(1, result.archivedAdded)
+        assertEquals("exported", store.active?.content)
+        assertEquals(listOf("one"), store.archived.map { it.content })
+    }
+
+    @Test
+    fun notesImportKeepsAnExistingActiveNote() = runTest {
+        installMain()
+        val store = FakeStore().apply {
+            active = Note(content = "current", createdAt = 1L, updatedAt = 1L)
+        }
+        val vm = BackupViewModel(store)
+        val raw = buildArchiveJson(
+            listOf(
+                Note(content = "exported", createdAt = 2L, updatedAt = 2L),
+                note("one", createdAt = 3L),
+            ),
+        )
+
+        val result = vm.restore(raw, RestoreSelection())
+
+        assertFalse(result.activeRestored)
+        assertEquals(1, result.archivedAdded)
+        assertEquals("current", store.active?.content)
+        assertEquals(listOf("one"), store.archived.map { it.content })
+    }
+
+    @Test
+    fun notesTextImportKeepsEverythingArchived() = runTest {
+        installMain()
+        val store = FakeStore().apply {
+            active = Note(content = "", createdAt = 1L, updatedAt = 1L)
+        }
+        val vm = BackupViewModel(store)
+        val raw = buildArchiveText(
+            listOf(
+                Note(content = "exported", createdAt = 2L, updatedAt = 2L),
+                note("one", createdAt = 3L),
+            ),
+        )
+
+        val result = vm.restore(raw, RestoreSelection())
+
+        assertFalse(result.activeRestored)
+        assertEquals(2, result.archivedAdded)
+        assertEquals("", store.active?.content)
+        assertEquals(listOf("exported", "one"), store.archived.map { it.content })
+    }
+
+    @Test
+    fun autoBackupStateDerivesTheNewestBackup() {
+        val fresh = AutoBackupState()
+        assertNull(fresh.lastAnyAt)
+        assertFalse(fresh.lastAnyWasScheduled)
+
+        val manualNewer = AutoBackupState(lastManualAt = 200L, lastScheduledAt = 100L)
+        assertEquals(200L, manualNewer.lastAnyAt)
+        assertFalse(manualNewer.lastAnyWasScheduled)
+
+        val scheduledNewer = AutoBackupState(lastManualAt = 100L, lastScheduledAt = 200L)
+        assertEquals(200L, scheduledNewer.lastAnyAt)
+        assertTrue(scheduledNewer.lastAnyWasScheduled)
     }
 
     @Test

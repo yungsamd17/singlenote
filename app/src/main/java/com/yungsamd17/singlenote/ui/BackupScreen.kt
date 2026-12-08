@@ -6,22 +6,29 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Autorenew
+import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
+import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -30,7 +37,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,6 +53,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
@@ -60,15 +67,20 @@ import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
 import com.yungsamd17.singlenote.util.AUTO_UNIT_HOURS
 import com.yungsamd17.singlenote.util.AUTO_UNIT_MONTHS
 import com.yungsamd17.singlenote.util.AUTO_UNIT_WEEKS
-import com.yungsamd17.singlenote.util.BACKUP_FILE_NAME
 import com.yungsamd17.singlenote.util.BACKUP_MAX_BYTES
-import com.yungsamd17.singlenote.util.BACKUP_NOTES_FILE_NAME
 import com.yungsamd17.singlenote.util.BackupSelection
+import com.yungsamd17.singlenote.util.BackupTimeStrings
+import com.yungsamd17.singlenote.util.ExportMessageStrings
+import com.yungsamd17.singlenote.util.RestoreMessageStrings
 import com.yungsamd17.singlenote.util.RestoreSelection
+import com.yungsamd17.singlenote.util.exportResultMessage
+import com.yungsamd17.singlenote.util.formatBackupTime
+import com.yungsamd17.singlenote.util.formatNextBackupTime
+import com.yungsamd17.singlenote.util.isBackupStale
+import com.yungsamd17.singlenote.util.manualBackupFileName
+import com.yungsamd17.singlenote.util.notesExportFileName
+import com.yungsamd17.singlenote.util.restoreResultMessage
 import java.io.IOException
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -110,13 +122,32 @@ fun BackupScreen(
     var busy by remember { mutableStateOf(false) }
     var importMode by rememberSaveable { mutableStateOf("full") }
 
-    val saved = stringResource(R.string.backup_saved)
-    val saveFailed = stringResource(R.string.backup_save_failed)
-    val restored = stringResource(R.string.backup_restored)
-    val settingsRestored = stringResource(R.string.backup_restored_settings)
-    val widgetSaved = stringResource(R.string.widget_saved)
-    val nothingRestored = stringResource(R.string.backup_nothing_restored)
-    val restoreFailed = stringResource(R.string.backup_restore_failed)
+    // One place decides every backup/restore snackbar (see BackupMessages):
+    // a notes export is not a backup, and a notes import is not a full
+    // restore, so each says what actually happened.
+    val exportStrings =
+        ExportMessageStrings(
+            backupSaved = stringResource(R.string.backup_saved),
+            backupSaveFailed = stringResource(R.string.backup_save_failed),
+            notesExported = stringResource(R.string.backup_notes_exported),
+            notesExportFailed = stringResource(R.string.backup_notes_export_failed),
+        )
+    val restoreStrings =
+        RestoreMessageStrings(
+            restored = stringResource(R.string.backup_restored),
+            imported = stringResource(R.string.backup_notes_imported),
+            restoredOne = stringResource(R.string.backup_restored_one),
+            importedOne = stringResource(R.string.backup_notes_imported_one),
+            activeRestored = stringResource(R.string.backup_active_restored),
+            activeImported = stringResource(R.string.backup_notes_active_imported),
+            settingsRestored = stringResource(R.string.backup_restored_settings),
+            widgetSaved = stringResource(R.string.widget_saved),
+            settingsWidgetsRestored = stringResource(R.string.backup_restored_settings_widgets),
+            nothingRestored = stringResource(R.string.backup_nothing_restored),
+            nothingImported = stringResource(R.string.backup_nothing_imported),
+            restoreFailed = stringResource(R.string.backup_restore_failed),
+            importFailed = stringResource(R.string.backup_notes_import_failed),
+        )
     val tooLarge = stringResource(R.string.backup_too_large, BACKUP_MAX_BYTES / (1024 * 1024))
     val folderFailed = stringResource(R.string.backup_auto_picker_failed)
 
@@ -137,18 +168,57 @@ fun BackupScreen(
             AUTO_BACKUP_CUSTOM -> "${auto.customValue} ${unitLabel(auto.customUnit)}"
             else -> stringResource(R.string.backup_auto_frequency_daily)
         }
+
+    // One shared formatter for every backup time on this screen, loaded
+    // from resources so the labels follow the app locale.
+    val backupTimeStrings =
+        BackupTimeStrings(
+            never = stringResource(R.string.backup_time_never),
+            today = stringResource(R.string.backup_time_today),
+            yesterday = stringResource(R.string.backup_time_yesterday),
+            daysAgo = stringResource(R.string.backup_time_days_ago),
+            tomorrow = stringResource(R.string.backup_time_tomorrow),
+        )
+    val lastAnyText = formatBackupTime(auto.lastAnyAt, strings = backupTimeStrings)
+    val lastManualText = formatBackupTime(auto.lastManualAt, strings = backupTimeStrings)
+    val lastScheduledText = formatBackupTime(auto.lastScheduledAt, strings = backupTimeStrings)
+    val stale = isBackupStale(auto.lastAnyAt, auto.enabled)
+
+    // The scheduled row shows its own last run, and the next run once one
+    // is enqueued. Until a folder exists the toggle is disabled, so say
+    // why instead of showing a misleading "not backed up yet" status.
     val autoStatus =
         if (auto.folderUri == null) {
-            // The toggle is disabled until a destination exists; say why
-            // instead of showing a misleading "not backed up yet" status.
             stringResource(R.string.backup_auto_needs_folder)
-        } else if (auto.lastAt == 0L) {
-            stringResource(R.string.backup_auto_status_never)
         } else {
-            stringResource(
-                R.string.backup_auto_status_done,
-                SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()).format(Date(auto.lastAt)),
-            )
+            val last =
+                if (auto.lastScheduledAt == null) {
+                    stringResource(R.string.backup_auto_never)
+                } else {
+                    stringResource(R.string.backup_last, lastScheduledText)
+                }
+            val next =
+                if (auto.enabled && auto.nextRunAt != null) {
+                    // The next run is in the future, so it needs the
+                    // future-aware labels ("Tomorrow, …") instead of the
+                    // past-oriented ones the last-backup times use.
+                    stringResource(
+                        R.string.backup_next,
+                        formatNextBackupTime(auto.nextRunAt, strings = backupTimeStrings),
+                    )
+                } else {
+                    null
+                }
+            if (next != null) "$last\n$next" else last
+        }
+
+    // The manual action shows its own last run; before the first one it
+    // says what creating a backup does.
+    val manualStatus =
+        if (auto.lastManualAt == null) {
+            stringResource(R.string.backup_create_message)
+        } else {
+            stringResource(R.string.backup_last, lastManualText)
         }
 
     LaunchedEffect(Unit) { viewModel.refresh() }
@@ -166,29 +236,49 @@ fun BackupScreen(
             }
         }
 
-    val exportLauncher =
-        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-            val content = viewModel.pendingExport
-            viewModel.pendingExport = null
-            if (uri != null && content != null) scope.launch {
-                val ok = withContext(Dispatchers.IO) {
-                    try {
-                        context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
-                            it.write(content)
-                        } != null
-                    } catch (_: IOException) {
-                        false
-                    } catch (_: SecurityException) {
-                        false
-                    }
+    // The save picker appends an extension matching its MIME type, so a
+    // plain-text export through the JSON picker came back as ".txt.json".
+    // Each format gets the picker that matches its own extension.
+    val handleExportResult: (Uri?) -> Unit = { uri ->
+        val content = viewModel.pendingExport
+        val isBackup = viewModel.pendingExportIsBackup
+        viewModel.pendingExport = null
+        viewModel.pendingExportIsBackup = false
+        if (uri != null && content != null) scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                try {
+                    context.contentResolver.openOutputStream(uri)?.bufferedWriter(Charsets.UTF_8)?.use {
+                        it.write(content)
+                    } != null
+                } catch (_: IOException) {
+                    false
+                } catch (_: SecurityException) {
+                    false
                 }
-                snackbarHostState.showSnackbar(if (ok) saved else saveFailed)
             }
+            // Only a write that actually succeeded counts as a manual
+            // backup; a failed write or a cancelled picker changes
+            // nothing, and a notes-only export is not a backup at all.
+            if (ok && isBackup) viewModel.recordManualBackup()
+            snackbarHostState.showSnackbar(exportResultMessage(isBackup, ok, exportStrings))
         }
+    }
+
+    val exportLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json"),
+            handleExportResult,
+        )
+    val exportTextLauncher =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("text/plain"),
+            handleExportResult,
+        )
 
     val importLauncher =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) scope.launch {
+                val isNotesImport = importMode == "notes"
                 val raw = withContext(Dispatchers.IO) {
                     try {
                         readDocument(context, uri)
@@ -197,11 +287,14 @@ fun BackupScreen(
                     }
                 }
                 when {
-                    raw == null -> snackbarHostState.showSnackbar(restoreFailed)
+                    raw == null ->
+                        snackbarHostState.showSnackbar(
+                            if (isNotesImport) restoreStrings.importFailed else restoreStrings.restoreFailed,
+                        )
                     raw.length > BACKUP_MAX_BYTES -> snackbarHostState.showSnackbar(tooLarge)
                     else -> {
                         val selection =
-                            if (importMode == "notes") {
+                            if (isNotesImport) {
                                 RestoreSelection(notes = true, appSettings = false, widgetSettings = false)
                             } else {
                                 RestoreSelection(
@@ -217,27 +310,18 @@ fun BackupScreen(
                             } catch (_: Exception) {
                                 null
                             }
-                        val message =
-                            if (result == null) {
-                                restoreFailed
-                            } else {
-                                val noNotes = result.archivedAdded == 0 && result.archivedSkipped == 0 && !result.activeRestored
-                                when {
-                                    noNotes && result.settingsRestored && !result.widgetStylesRestored -> settingsRestored
-                                    noNotes && result.widgetStylesRestored && !result.settingsRestored -> widgetSaved
-                                    noNotes && !result.settingsRestored && !result.widgetStylesRestored -> nothingRestored
-                                    else -> restored.format(result.archivedAdded, result.archivedSkipped)
-                                }
-                            }
-                        snackbarHostState.showSnackbar(message)
+                        snackbarHostState.showSnackbar(
+                            restoreResultMessage(isNotesImport, result, restoreStrings),
+                        )
                     }
                 }
             }
         }
 
-    fun launchExport(content: String, fileName: String) {
+    fun launchExport(content: String, fileName: String, isBackup: Boolean = false) {
         viewModel.pendingExport = content
-        exportLauncher.launch(fileName)
+        viewModel.pendingExportIsBackup = isBackup
+        if (fileName.endsWith(".txt")) exportTextLauncher.launch(fileName) else exportLauncher.launch(fileName)
     }
 
     SettingsPage(
@@ -247,63 +331,81 @@ fun BackupScreen(
             SwipeableSnackbarHost(snackbarHostState, modifier = AppSnackbarHostModifier)
         },
     ) {
-        // Same card treatment as the About header, without the accent split:
-        // the explanation and the two live counts read as one surface.
+        // Status card: when the last backup was, how it happened, and the
+        // reminder that the files live wherever the user put them. The note
+        // counts used to live here; they moved to the Backup toggles.
+        val statusCaption =
+            when {
+                stale -> stringResource(R.string.backup_status_overdue)
+                auto.lastAnyAt == null -> stringResource(R.string.backup_status_no_backup)
+                auto.lastAnyWasScheduled -> stringResource(R.string.backup_status_automatic)
+                else -> stringResource(R.string.backup_status_manual)
+            }
         SettingsGroup(
             listOf({
                 Column {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            stringResource(R.string.backup_status_last),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            lastAnyText,
+                            style = MaterialTheme.typography.headlineSmall,
+                            color =
+                                if (stale) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                        Text(
+                            statusCaption,
+                            style = MaterialTheme.typography.bodySmall,
+                            color =
+                                if (stale) MaterialTheme.colorScheme.error
+                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     Text(
-                        stringResource(R.string.backup_intro),
-                        style = MaterialTheme.typography.bodyMedium,
+                        stringResource(R.string.backup_status_footer),
+                        style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(16.dp),
                     )
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                    // A bounded row height lets the divider fill the whole
-                    // stats area, from the horizontal rule to the card bottom.
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(88.dp)
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        BackupStat(
-                            value = if (preview.activeNote) "1" else "0",
-                            label = stringResource(R.string.backup_include_active),
-                            modifier = Modifier.weight(1f),
-                        )
-                        VerticalDivider(
-                            modifier = Modifier.fillMaxHeight(),
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                        )
-                        BackupStat(
-                            value = preview.archivedCount.toString(),
-                            label = stringResource(R.string.backup_include_archived),
-                            modifier = Modifier.weight(1f),
-                        )
-                    }
                 }
             })
         )
 
-        SettingsSectionHeader(stringResource(R.string.backup_section_create))
+        // With no notes at all the two note rows say so, but the toggles
+        // stay on: they are what the next backup includes, and dimming
+        // them on first open looks like the screen failed to load.
+        val noNotesToBackUp = preview.loaded && !preview.activeNote && preview.archivedCount == 0
+        val nothingToBackUp = stringResource(R.string.backup_nothing_to_back_up)
+        val activeSubtitle =
+            when {
+                noNotesToBackUp -> nothingToBackUp
+                preview.activeNote -> stringResource(R.string.backup_count_one_note)
+                else -> stringResource(R.string.backup_count_empty)
+            }
+        val archivedSubtitle =
+            when {
+                noNotesToBackUp -> nothingToBackUp
+                preview.archivedCount == 1 -> stringResource(R.string.backup_count_one_note)
+                preview.archivedCount > 0 -> stringResource(R.string.backup_count_notes, preview.archivedCount)
+                else -> stringResource(R.string.backup_count_none)
+            }
+        val canCreateBackup = includeActive || includeArchived || includeSettings || includeWidgets
+
+        SettingsSectionHeader(stringResource(R.string.backup_section_backup))
         SettingsGroup(
             listOf(
-                {
-                    ValueRow(
-                        painterResource(R.drawable.ic_symbol_upload),
-                        stringResource(R.string.backup_create),
-                        stringResource(R.string.backup_create_message),
-                        { showCreate = true },
-                        enabled = includeActive || includeArchived || includeSettings || includeWidgets,
-                    )
-                },
                 {
                     ToggleRow(
                         Icons.Outlined.Edit,
                         stringResource(R.string.backup_include_active),
-                        stringResource(R.string.backup_include_active_desc),
+                        activeSubtitle,
                         includeActive,
                         { includeActive = it },
                     )
@@ -312,7 +414,7 @@ fun BackupScreen(
                     ToggleRow(
                         Icons.Outlined.Archive,
                         stringResource(R.string.backup_include_archived),
-                        stringResource(R.string.backup_include_archived_desc),
+                        archivedSubtitle,
                         includeArchived,
                         { includeArchived = it },
                     )
@@ -328,7 +430,7 @@ fun BackupScreen(
                 },
                 {
                     ToggleRow(
-                        painterResource(R.drawable.ic_format_paint),
+                        Icons.Outlined.Widgets,
                         stringResource(R.string.backup_include_widgets),
                         stringResource(R.string.backup_include_widgets_desc),
                         includeWidgets,
@@ -337,13 +439,42 @@ fun BackupScreen(
                 },
             ),
         )
+        // The primary action, not another list row: a filled button under
+        // the toggles, with its own last-run line underneath it.
+        Button(
+            onClick = { showCreate = true },
+            enabled = canCreateBackup,
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp).height(56.dp),
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_symbol_upload),
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+            Text(stringResource(R.string.backup_create))
+        }
+        Text(
+            manualStatus,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+        )
 
         SettingsSectionHeader(stringResource(R.string.backup_section_auto))
         SettingsGroup(
             listOf(
                 {
+                    ValueRow(
+                        Icons.Outlined.Folder,
+                        stringResource(R.string.backup_auto_folder),
+                        auto.folderLabel ?: stringResource(R.string.backup_auto_folder_unset),
+                        { folderLauncher.launch(null) },
+                    )
+                },
+                {
                     ToggleRow(
-                        Icons.Outlined.Settings,
+                        Icons.Outlined.Autorenew,
                         stringResource(R.string.backup_auto_title),
                         autoStatus,
                         auto.enabled,
@@ -365,14 +496,6 @@ fun BackupScreen(
                         enabled = auto.enabled && auto.folderUri != null,
                     )
                 },
-                {
-                    ValueRow(
-                        Icons.Outlined.Folder,
-                        stringResource(R.string.backup_auto_folder),
-                        auto.folderLabel ?: stringResource(R.string.backup_auto_folder_unset),
-                        { folderLauncher.launch(null) },
-                    )
-                },
             ),
         )
 
@@ -381,7 +504,7 @@ fun BackupScreen(
             listOf(
                 {
                     ValueRow(
-                        Icons.Outlined.SaveAlt,
+                        Icons.Outlined.FolderOpen,
                         stringResource(R.string.backup_restore_file),
                         stringResource(R.string.backup_restore_message),
                         { showRestore = true },
@@ -390,7 +513,7 @@ fun BackupScreen(
                 },
                 {
                     ToggleRow(
-                        Icons.Outlined.Edit,
+                        Icons.Outlined.Description,
                         stringResource(R.string.backup_restore_notes),
                         stringResource(R.string.backup_restore_notes_desc),
                         restoreNotes,
@@ -408,7 +531,7 @@ fun BackupScreen(
                 },
                 {
                     ToggleRow(
-                        painterResource(R.drawable.ic_format_paint),
+                        Icons.Outlined.Widgets,
                         stringResource(R.string.backup_restore_widgets),
                         stringResource(R.string.backup_restore_widgets_desc),
                         restoreWidgets,
@@ -525,23 +648,26 @@ fun BackupScreen(
                     }
                 }
             },
+            // Like every other dialog here, Cancel sits in the dismiss
+            // slot and the action in the confirm slot, so Save ends up at
+            // the far right instead of ahead of Cancel.
             confirmButton = {
-                Row {
-                    if (showCustom) {
-                        TextButton(
-                            onClick = {
-                                viewModel.setAutoSchedule(
-                                    AUTO_BACKUP_CUSTOM,
-                                    customDraft.toIntOrNull()?.coerceIn(1, 999) ?: 1,
-                                    customUnitDraft,
-                                )
-                                showFrequency = false
-                            },
-                        ) { Text(stringResource(R.string.backup_auto_save)) }
-                    }
-                    TextButton(onClick = { showFrequency = false }) {
-                        Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+                if (showCustom) {
+                    TextButton(
+                        onClick = {
+                            viewModel.setAutoSchedule(
+                                AUTO_BACKUP_CUSTOM,
+                                customDraft.toIntOrNull()?.coerceIn(1, 999) ?: 1,
+                                customUnitDraft,
+                            )
+                            showFrequency = false
+                        },
+                    ) { Text(stringResource(R.string.backup_auto_save)) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showFrequency = false }) {
+                    Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
         )
@@ -582,8 +708,16 @@ fun BackupScreen(
                                     null
                                 }
                             busy = false
-                            if (content != null) launchExport(content, BACKUP_FILE_NAME)
-                            else snackbarHostState.showSnackbar(saveFailed)
+                            if (content != null) {
+                                // The suggested name says when this manual
+                                // backup was made, so it never overwrites
+                                // an earlier one by accident.
+                                launchExport(
+                                    content,
+                                    manualBackupFileName(System.currentTimeMillis()),
+                                    isBackup = true,
+                                )
+                            } else snackbarHostState.showSnackbar(exportStrings.backupSaveFailed)
                         }
                     },
                 ) { Text(stringResource(R.string.backup_create)) }
@@ -697,9 +831,14 @@ fun BackupScreen(
                                 }
                             busy = false
                             if (content != null) {
-                                launchExport(content, if (exportJson) BACKUP_NOTES_FILE_NAME else "singlenote-archive.txt")
+                                // Same dated naming as the full backups, so
+                                // a notes export never overwrites an older one.
+                                launchExport(
+                                    content,
+                                    notesExportFileName(System.currentTimeMillis(), exportJson),
+                                )
                             } else {
-                                snackbarHostState.showSnackbar(saveFailed)
+                                snackbarHostState.showSnackbar(exportStrings.notesExportFailed)
                             }
                         }
                     },
@@ -731,30 +870,6 @@ fun BackupScreen(
                     Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-        )
-    }
-}
-
-/** One live count in the header card: number first, what it counts underneath. */
-@Composable
-private fun BackupStat(
-    value: String,
-    label: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(
-            text = value,
-            style = MaterialTheme.typography.headlineSmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

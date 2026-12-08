@@ -10,9 +10,12 @@ import com.yungsamd17.singlenote.data.NoteRepository
 import com.yungsamd17.singlenote.util.AUTO_BACKUP_KEEP
 import com.yungsamd17.singlenote.util.BackupSnapshot
 import com.yungsamd17.singlenote.util.autoBackupFileName
+import com.yungsamd17.singlenote.util.autoBackupIntervalMinutes
 import com.yungsamd17.singlenote.util.autoBackupNamesToDelete
 import com.yungsamd17.singlenote.util.buildBackupJson
+import com.yungsamd17.singlenote.util.formatFolderLabel
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 
@@ -40,7 +43,8 @@ class AutoBackupManager(
     val folder: Flow<String?> = preferences.autoBackupFolder
     val enabled: Flow<Boolean> = preferences.autoBackupEnabled
     val frequency: Flow<String> = preferences.autoBackupFrequency
-    val lastAt: Flow<Long> = preferences.autoBackupLastAt
+    val lastManualAt: Flow<Long?> = preferences.manualBackupLastAt
+    val lastScheduledAt: Flow<Long?> = preferences.scheduledBackupLastAt
     val customValue: Flow<Int> = preferences.autoBackupCustomValue
     val customUnit: Flow<String> = preferences.autoBackupCustomUnit
 
@@ -88,9 +92,15 @@ class AutoBackupManager(
         force: Boolean = false,
     ) = AutoBackupScheduler.configure(context, frequency, enabled, customValue, customUnit, force)
 
-    /** Display label for the chosen folder, or null when nothing is set. */
+    /**
+     * Display label for the chosen folder, or null when nothing is set.
+     * The tree URI usually carries the folder and its parent
+     * ("Download/files"); only when that path cannot be resolved does this
+     * fall back to the folder's display name. A raw URI is never shown.
+     */
     fun folderLabel(folder: Uri?): String? {
         folder ?: return null
+        formatFolderLabel(folder.toString())?.let { return it }
         return try {
             val doc =
                 DocumentsContract.buildDocumentUriUsingTree(
@@ -100,10 +110,40 @@ class AutoBackupManager(
             resolver.query(doc, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
                 val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
                 if (cursor.moveToFirst() && index >= 0) cursor.getString(index) else null
-            } ?: DocumentsContract.getTreeDocumentId(folder)
+            }
         } catch (_: SecurityException) {
-            DocumentsContract.getTreeDocumentId(folder)
+            null
         }
+    }
+
+    /**
+     * Records a manual backup that has already been written successfully.
+     * Callers must only call this after the write succeeds; a failed or
+     * cancelled export must never update the timestamp.
+     */
+    suspend fun recordManualBackup(now: Long = System.currentTimeMillis()) {
+        preferences.setManualBackupLastAt(now)
+    }
+
+    /**
+     * When the next scheduled backup is due, or null when it is not
+     * available. WorkManager 2.7 does not expose the exact enqueued time
+     * ([androidx.work.WorkInfo.nextScheduleTimeMillis] arrived in 2.9), so
+     * the next run is the last scheduled run plus the chosen interval —
+     * the cadence the periodic work repeats on. Before the first run
+     * there is no anchor to count from, and a time already in the past
+     * (schedule re-enabled after a long pause) is not a next run.
+     */
+    suspend fun nextRunAt(now: Long = System.currentTimeMillis()): Long? {
+        if (!preferences.autoBackupEnabled.first()) return null
+        val last = preferences.scheduledBackupLastAt.first() ?: return null
+        val minutes =
+            autoBackupIntervalMinutes(
+                preferences.autoBackupFrequency.first(),
+                preferences.autoBackupCustomValue.first(),
+                preferences.autoBackupCustomUnit.first(),
+            ) ?: return null
+        return (last + TimeUnit.MINUTES.toMillis(minutes)).takeIf { it > now }
     }
 
     suspend fun perform(): BackupOutcome {
@@ -138,7 +178,9 @@ class AutoBackupManager(
                 it.write(json)
             } ?: return BackupOutcome.Failed("could not open the backup file")
             prune(folder)
-            preferences.setAutoBackupLastAt(now)
+            // Only a backup that was actually written updates the
+            // timestamp; every failure path above returns first.
+            preferences.setScheduledBackupLastAt(now)
             BackupOutcome.Success(name)
         } catch (_: SecurityException) {
             // The persisted permission was revoked (folder moved, app data

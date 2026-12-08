@@ -861,13 +861,15 @@ internal fun ValueRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(modifier = Modifier.padding(start = 20.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = 20.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
             if (value.isNotEmpty()) {
                 Text(
                     text = value,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
         }
@@ -882,8 +884,17 @@ internal fun ToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
+    summaryAccent: Boolean = true,
 ) {
-    ToggleRow(rememberVectorPainter(icon), title, subtitle, checked, onCheckedChange, enabled)
+    ToggleRow(
+        rememberVectorPainter(icon),
+        title,
+        subtitle,
+        checked,
+        onCheckedChange,
+        enabled,
+        summaryAccent,
+    )
 }
 
 @Composable
