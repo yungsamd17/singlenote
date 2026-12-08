@@ -54,7 +54,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.yungsamd17.singlenote.BuildConfig
 import com.yungsamd17.singlenote.R
-import com.yungsamd17.singlenote.util.LinkedText
 
 private const val GITHUB_URL = "https://github.com/yungsamd17/singlenote"
 private const val ISSUES_URL = "https://github.com/yungsamd17/singlenote/issues/new/choose"
@@ -251,66 +250,6 @@ fun AboutScreen(
         )
     }
 
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TermsScreen(onBack: () -> Unit) {
-    LegalScreen(
-        title = stringResource(R.string.terms_title),
-        body = stringResource(R.string.terms_body),
-        onBack = onBack
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun PrivacyScreen(onBack: () -> Unit) {
-    LegalScreen(
-        title = stringResource(R.string.privacy_title),
-        body = stringResource(R.string.privacy_body) +
-            // Contact and the full-policy link stay the final two paragraphs.
-            "\n\n" + stringResource(R.string.privacy_contact),
-        onBack = onBack
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun LegalScreen(
-    title: String,
-    body: String,
-    onBack: () -> Unit,
-) {
-    Scaffold(
-        topBar = {
-            CenterAlignedTopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    TooltipIconButton(
-                        onClick = onBack,
-                        tooltip = stringResource(R.string.cd_back),
-                    ) {
-                        Icon(
-                            Icons.AutoMirrored.Outlined.ArrowBack,
-                            contentDescription = stringResource(R.string.cd_back)
-                        )
-                    }
-                }
-            )
-        }
-    ) { innerPadding ->
-        LinkedText(
-            text = body,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp, vertical = 8.dp)
-                .padding(bottom = 32.dp)
-        )
-    }
 }
 
 @Composable
