@@ -170,7 +170,7 @@ Notunuz cihazınızdan asla ayrılmaz. Hesap, analiz ve izleme yoktur.
 SORUMLULUK
 Uygulama olduğu gibi, hiçbir garanti olmaksızın sunulur. Geliştirici, kullanımdan doğan kayıp veya zararlardan sorumlu değildir.
 
-OTOMATİK YEDEKLER\nTam yedekleri seçtiğiniz bir klasöre planlayabilirsiniz; bu dosyalardan siz sorumlusunuz.\n\nTam koşullar: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+OTOMATİK YEDEKLER\nTam yedekleri seçtiğiniz bir klasöre planlayabilirsiniz; bu dosyalardan siz sorumlusunuz.\n\nTam koşullar: [github.com/…/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
     <string name="privacy_body">Singlenote çevrimdışı önceliklidir ve hiçbir veri toplamaz.
 
 TOPLANAN VERİLER
@@ -349,7 +349,7 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="privacy_contact">İLETİŞİM
 Sorular: yungsamd@proton.me.
 
-Tam gizlilik politikası: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
+Tam gizlilik politikası: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Not önizlemesi</string>
     <string name="font_use_app">Uygulama yazı tipini kullan</string>
     <string name="settings_icon_widget">Uygulama simgesi ve widget</string>

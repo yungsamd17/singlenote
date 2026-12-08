@@ -170,7 +170,7 @@ Je notitie verlaat je apparaat nooit. Er zijn geen accounts, geen analyses en ge
 AANSPRAKELIJKHEID
 De app wordt geleverd zoals die is, zonder enige garantie. De auteur is niet aansprakelijk voor verlies of schade die voortvloeit uit het gebruik.
 
-AUTOMATISCHE BACK-UPS\nJe kunt volledige back-ups plannen in een map naar keuze; jij bent verantwoordelijk voor die bestanden.\n\nVolledige voorwaarden: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+AUTOMATISCHE BACK-UPS\nJe kunt volledige back-ups plannen in een map naar keuze; jij bent verantwoordelijk voor die bestanden.\n\nVolledige voorwaarden: [github.com/…/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
     <string name="privacy_body">Singlenote werkt offline-first en verzamelt niets.
 
 VERZAMELDE GEGEVENS
@@ -349,7 +349,7 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="privacy_contact">CONTACT
 Vragen: yungsamd@proton.me.
 
-Volledig privacybeleid: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
+Volledig privacybeleid: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Notitievoorbeeld</string>
     <string name="font_use_app">App-lettertype gebruiken</string>
     <string name="settings_icon_widget">App-pictogram en widget</string>

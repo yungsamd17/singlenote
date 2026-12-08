@@ -44,12 +44,14 @@ app/src/main/java/com/yungsamd17/singlenote/
     OnboardingDialog.kt                    # four-page first-launch intro with live note visuals
     ArchiveScreen.kt / ArchiveViewModel.kt # restore/delete archived notes
     SettingsScreen.kt / SettingsViewModel.kt
-    AboutScreen.kt     # about card, changelog sheet, terms/privacy screens
+    AboutScreen.kt     # about card, changelog sheet
+    LegalScreen.kt     # Terms/Privacy: selectable card with accent headings
     LicenseScreen.kt   # license list + full bundled license texts
     BrandText.kt       # bold-Single brand mark
   util/
     GithubReleases.kt  # on-demand release-notes fetch + update check (no tracking)
     LinkedText.kt      # linkified text + minimal markdown renderer
+    LegalText.kt       # Terms/Privacy paragraph + heading parser
     Texts.kt           # note text helpers
   backup/              # AutoBackupManager/Scheduler/Worker: scheduled full backups to a SAF folder; Android-only, outside Kover scope
   widget/              # Glance home-screen widget + NoteChangedReceiver
