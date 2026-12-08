@@ -113,7 +113,7 @@
     <string name="setting_hide_on_lockscreen_desc">Sabitlenmiş bildirimi kilit ekranında tamamen gizle</string>
     <string name="change">Değiştir</string>
     <string name="about_title">Uygulama hakkında</string>
-    <string name="about_subtitle">Sürüm, koşullar, gizlilik ve daha fazlası</string>
+    <string name="about_subtitle">Sürüm, yasal bilgiler ve destek</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote, bir aktif not ve arşivi olan gizli, çevrimdışı bir not uygulaması. Notlar cihazınızda şifresiz kalır; isteğe bağlı yedekler seçtiğiniz bir klasöre kaydedilir. Hesap veya takip yok.</string>
     <string name="about_license">Lisans</string>
@@ -150,7 +150,7 @@
     <string name="update_test_body">Bu, güncelleme iletişim kutusunun bir **testidir**. Düğme gerçek sürümler sayfasını açar.</string>
     <string name="update_prompt_dont_show">Bir daha gösterme</string>
     <string name="settings_section_updates">Güncellemeler</string>
-    <string name="settings_updates_summary">Güncelleme kontrolü ve sürüm notları</string>
+    <string name="settings_updates_summary">Güncelleme kontrolü ve sürüm geçmişi</string>
     <string name="settings_update_checks">Açılışta güncellemeleri kontrol et</string>
     <string name="settings_update_checks_desc">Her açılışta yeni bir sürüm ara</string>
     <string name="updates_section_checks">Güncelleme kontrolleri</string>
@@ -195,8 +195,8 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="archive_export_success">Arşiv kaydedildi</string>
     <string name="archive_export_failed">Arşiv kaydedilemedi</string>
     <string name="settings_typography">Tipografi</string>
-    <string name="settings_appearance_summary">Temalar, vurgu renkleri ve uygulama simgesi</string>
-    <string name="settings_typography_summary">Yazı tipi, stil ve boyut</string>
+    <string name="settings_appearance_summary">Temalar, renkler, simge ve widget</string>
+    <string name="settings_typography_summary">Uygulama ve not yazı tipleri, boyut ve aralık</string>
     <string name="settings_notifications_summary">Sabitlenmiş not ve kilit ekranı</string>
     <string name="settings_app_looks">Uygulama görünümü</string>
     <string name="settings_dynamic">Dinamik renkler</string>
@@ -352,7 +352,7 @@ Sorular: yungsamd@proton.me.
 Tam gizlilik politikası: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Not önizlemesi</string>
     <string name="font_use_app">Uygulama yazı tipini kullan</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">Uygulama simgesi ve widget</string>
     <string name="widget_customize">Widget\'i özelleştir</string>
     <string name="widget_customize_desc">Görünüm ve dokunma işlemleri</string>
     <string name="widget_add_home">Widget\'i ana ekrana ekle</string>

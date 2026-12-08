@@ -134,7 +134,7 @@
     <string name="setting_hide_on_lockscreen_desc">Angeheftete Benachrichtigung auf dem Sperrbildschirm vollständig ausblenden</string>
     <string name="change">Ändern</string>
     <string name="about_title">Über die App</string>
-    <string name="about_subtitle">Version, Bedingungen, Datenschutz und mehr</string>
+    <string name="about_subtitle">Version, Rechtliches und Support</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote ist eine private Offline-Notiz-App für eine aktive Notiz und ein Archiv. Notizen bleiben unverschlüsselt auf deinem Gerät; optionale Sicherungen landen in einem von dir gewählten Ordner. Keine Konten oder Tracking.</string>
     <string name="about_license">Lizenz</string>
@@ -171,7 +171,7 @@
     <string name="update_test_body">Dies ist ein **Test** des Update-Dialogs. Die Schaltfläche öffnet die echte Releases-Seite.</string>
     <string name="update_prompt_dont_show">Nicht mehr anzeigen</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="settings_updates_summary">Update-Prüfung und Versionshinweise</string>
+    <string name="settings_updates_summary">Update-Prüfung und Versionsverlauf</string>
     <string name="settings_update_checks">Beim Start nach Updates suchen</string>
     <string name="settings_update_checks_desc">Bei jedem Start nach einer neuen Version suchen</string>
     <string name="updates_section_checks">Update-Prüfung</string>
@@ -190,8 +190,8 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="archive_export_success">Archiv gespeichert</string>
     <string name="archive_export_failed">Archiv konnte nicht gespeichert werden</string>
     <string name="settings_typography">Typografie</string>
-    <string name="settings_appearance_summary">Designs, Akzentfarben und App-Symbol</string>
-    <string name="settings_typography_summary">Schriftart, Stil und Größe</string>
+    <string name="settings_appearance_summary">Designs, Farben, App-Symbol und Widget</string>
+    <string name="settings_typography_summary">App- und Notizschrift, Größe und Zeilenabstand</string>
     <string name="settings_notifications_summary">Angeheftete Notiz und Sperrbildschirm</string>
     <string name="settings_app_looks">App-Erscheinungsbild</string>
     <string name="settings_dynamic">Dynamische Farben</string>
@@ -323,7 +323,7 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="privacy_contact">KONTAKT\nFragen: yungsamd@proton.me.\n\nVollständige Datenschutzerklärung: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Notizvorschau</string>
     <string name="font_use_app">App-Schriftart verwenden</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">App-Symbol &amp; Widget</string>
     <string name="widget_customize">Widget anpassen</string>
     <string name="widget_customize_desc">Aussehen und Tippaktionen</string>
     <string name="widget_add_home">Widget zum Startbildschirm hinzufügen</string>

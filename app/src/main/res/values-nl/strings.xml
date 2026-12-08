@@ -113,7 +113,7 @@
     <string name="setting_hide_on_lockscreen_desc">Vastgemaakte melding volledig verbergen op het vergrendelscherm</string>
     <string name="change">Wijzigen</string>
     <string name="about_title">Over de app</string>
-    <string name="about_subtitle">Versie, voorwaarden, privacy en meer</string>
+    <string name="about_subtitle">Versie, juridisch en ondersteuning</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote is een privé-offline notitie-app met één actieve notitie en een archief. Notities blijven onversleuteld op je apparaat; optionele back-ups gaan naar een map naar keuze. Geen accounts of tracking.</string>
     <string name="about_license">Licentie</string>
@@ -150,7 +150,7 @@
     <string name="update_test_body">Dit is een **test** van het updatedialoogvenster. De knop opent de echte releasespagina.</string>
     <string name="update_prompt_dont_show">Niet meer tonen</string>
     <string name="settings_section_updates">Updates</string>
-    <string name="settings_updates_summary">Updates controleren en release notes</string>
+    <string name="settings_updates_summary">Updates controleren en versiegeschiedenis</string>
     <string name="settings_update_checks">Bij opstarten controleren op updates</string>
     <string name="settings_update_checks_desc">Bij elke start naar een nieuwe versie zoeken</string>
     <string name="updates_section_checks">Updatecontrole</string>
@@ -195,8 +195,8 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="archive_export_success">Archief opgeslagen</string>
     <string name="archive_export_failed">Kon het archief niet opslaan</string>
     <string name="settings_typography">Typografie</string>
-    <string name="settings_appearance_summary">Thema\'s, accentkleuren en app-pictogram</string>
-    <string name="settings_typography_summary">Lettertype, stijl en grootte</string>
+    <string name="settings_appearance_summary">Thema\'s, kleuren, app-pictogram en widget</string>
+    <string name="settings_typography_summary">Lettertypen van app en notitie, grootte en regelafstand</string>
     <string name="settings_notifications_summary">Vastgemaakte notitie en vergrendelscherm</string>
     <string name="settings_app_looks">Uiterlijk van de app</string>
     <string name="settings_dynamic">Dynamische kleuren</string>
@@ -352,7 +352,7 @@ Vragen: yungsamd@proton.me.
 Volledig privacybeleid: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Notitievoorbeeld</string>
     <string name="font_use_app">App-lettertype gebruiken</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">App-pictogram en widget</string>
     <string name="widget_customize">Widget aanpassen</string>
     <string name="widget_customize_desc">Uiterlijk en tikacties</string>
     <string name="widget_add_home">Widget aan het startscherm toevoegen</string>

@@ -113,7 +113,7 @@
     <string name="setting_hide_on_lockscreen_desc">Úplne skryť pripnuté upozornenie na uzamknutej obrazovke</string>
     <string name="change">Zmeniť</string>
     <string name="about_title">O aplikácii</string>
-    <string name="about_subtitle">Verzia, podmienky, súkromie a ďalšie</string>
+    <string name="about_subtitle">Verzia, právne informácie a podpora</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote je súkromná offline aplikácia s jednou aktívnou poznámkou a archívom. Poznámky zostávajú nešifrované na zariadení; voliteľné zálohy idú do vybraného priečinka. Bez účtov a sledovania.</string>
     <string name="about_license">Licencia</string>
@@ -150,7 +150,7 @@
     <string name="update_test_body">Toto je **test** dialógu aktualizácie. Tlačidlo otvorí skutočnú stránku vydaní.</string>
     <string name="update_prompt_dont_show">Nezobrazovať znova</string>
     <string name="settings_section_updates">Aktualizácie</string>
-    <string name="settings_updates_summary">Kontrola aktualizácií a poznámky</string>
+    <string name="settings_updates_summary">Kontrola aktualizácií a história verzií</string>
     <string name="settings_update_checks">Kontrolovať aktualizácie pri spustení</string>
     <string name="settings_update_checks_desc">Pri každom spustení hľadať novú verziu</string>
     <string name="updates_section_checks">Kontrola aktualizácií</string>
@@ -169,8 +169,8 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="archive_export_success">Archív bol uložený</string>
     <string name="archive_export_failed">Archív sa nepodarilo uložiť</string>
     <string name="settings_typography">Typografia</string>
-    <string name="settings_appearance_summary">Motívy, farby zvýraznenia a ikona aplikácie</string>
-    <string name="settings_typography_summary">Písmo, štýl a veľkosť</string>
+    <string name="settings_appearance_summary">Motívy, farby, ikona a widget</string>
+    <string name="settings_typography_summary">Písma aplikácie a poznámky, veľkosť a rozstup</string>
     <string name="settings_notifications_summary">Pripnutá poznámka a uzamknutá obrazovka</string>
     <string name="settings_app_looks">Vzhľad aplikácie</string>
     <string name="settings_dynamic">Dynamické farby</string>
@@ -323,7 +323,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="privacy_contact">KONTAKT\nOtázky: yungsamd@proton.me.\n\nÚplné znenie zásad ochrany súkromia: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Náhľad poznámky</string>
     <string name="font_use_app">Použiť font aplikácie</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">Ikona a widget</string>
     <string name="widget_customize">Prispôsobiť widget</string>
     <string name="widget_customize_desc">Vzhled a akcie pri ťuknutí</string>
     <string name="widget_add_home">Pridať widget na plochu</string>

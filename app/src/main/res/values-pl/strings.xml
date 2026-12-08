@@ -134,7 +134,7 @@
     <string name="setting_hide_on_lockscreen_desc">Całkowicie ukryj przypięte powiadomienie na ekranie blokady</string>
     <string name="change">Zmień</string>
     <string name="about_title">O aplikacji</string>
-    <string name="about_subtitle">Wersja, warunki, prywatność i więcej</string>
+    <string name="about_subtitle">Wersja, informacje prawne i wsparcie</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">Singlenote to prywatna aplikacja do notatek offline, z jedną aktywną notatką i archiwum. Notatki pozostają niezaszyfrowane na urządzeniu; opcjonalne kopie trafiają do wybranego folderu. Bez kont i śledzenia.</string>
     <string name="about_license">Licencja</string>
@@ -171,7 +171,7 @@
     <string name="update_test_body">To jest **test** okna aktualizacji. Przycisk otwiera prawdziwą stronę wydań.</string>
     <string name="update_prompt_dont_show">Nie pokazuj ponownie</string>
     <string name="settings_section_updates">Aktualizacje</string>
-    <string name="settings_updates_summary">Sprawdzanie aktualizacji i informacje</string>
+    <string name="settings_updates_summary">Sprawdzanie aktualizacji i historia wersji</string>
     <string name="settings_update_checks">Sprawdzaj aktualizacje przy starcie</string>
     <string name="settings_update_checks_desc">Szukaj nowej wersji przy każdym starcie</string>
     <string name="updates_section_checks">Sprawdzanie aktualizacji</string>
@@ -190,8 +190,8 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="archive_export_success">Archiwum zapisane</string>
     <string name="archive_export_failed">Nie udało się zapisać archiwum</string>
     <string name="settings_typography">Typografia</string>
-    <string name="settings_appearance_summary">Motywy, kolory akcentu i ikona aplikacji</string>
-    <string name="settings_typography_summary">Czcionka, styl i rozmiar</string>
+    <string name="settings_appearance_summary">Motywy, kolory, ikona i widżet</string>
+    <string name="settings_typography_summary">Czcionki aplikacji i notatki, rozmiar i odstępy</string>
     <string name="settings_notifications_summary">Przypięta notatka i ekran blokady</string>
     <string name="settings_app_looks">Wygląd aplikacji</string>
     <string name="settings_dynamic">Kolory dynamiczne</string>
@@ -323,7 +323,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="privacy_contact">KONTAKT\nPytania: yungsamd@proton.me.\n\nPełna polityka prywatności: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Podgląd notatki</string>
     <string name="font_use_app">Użyj czcionki aplikacji</string>
-    <string name="settings_widget">Widżet</string>
+    <string name="settings_icon_widget">Ikona i widżet</string>
     <string name="widget_customize">Dostosuj widżet</string>
     <string name="widget_customize_desc">Wygląd i działania</string>
     <string name="widget_add_home">Dodaj widżet do ekranu głównego</string>

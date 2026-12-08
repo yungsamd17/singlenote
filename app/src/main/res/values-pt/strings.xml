@@ -113,7 +113,7 @@
     <string name="setting_hide_on_lockscreen_desc">Ocultar completamente a notificação fixada na tela de bloqueio</string>
     <string name="change">Alterar</string>
     <string name="about_title">Sobre o app</string>
-    <string name="about_subtitle">Versão, termos, privacidade e mais</string>
+    <string name="about_subtitle">Versão, legal e suporte</string>
     <string name="about_version_line">v%1$s • %2$d</string>
     <string name="about_privacy_blurb">O Singlenote é um app de notas privado e offline, com uma nota ativa e um arquivo. As notas ficam sem cifrar no dispositivo; os backups opcionais vão para uma pasta à sua escolha. Sem contas ou rastreio.</string>
     <string name="about_license">Licença</string>
@@ -150,7 +150,7 @@
     <string name="update_test_body">Este é um **teste** da caixa de diálogo de atualização. O botão abre a página real de versões.</string>
     <string name="update_prompt_dont_show">Não mostrar novamente</string>
     <string name="settings_section_updates">Atualizações</string>
-    <string name="settings_updates_summary">Verificação de atualizações e notas</string>
+    <string name="settings_updates_summary">Verificação de atualizações e histórico</string>
     <string name="settings_update_checks">Verificar atualizações ao iniciar</string>
     <string name="settings_update_checks_desc">Procure uma versão nova a cada inicialização</string>
     <string name="updates_section_checks">Verificação de atualizações</string>
@@ -195,8 +195,8 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="archive_export_success">Arquivo salvo</string>
     <string name="archive_export_failed">Não foi possível salvar o arquivo</string>
     <string name="settings_typography">Tipografia</string>
-    <string name="settings_appearance_summary">Temas, cores de destaque e ícone</string>
-    <string name="settings_typography_summary">Fonte, estilo e tamanho</string>
+    <string name="settings_appearance_summary">Temas, cores, ícone e widget</string>
+    <string name="settings_typography_summary">Fontes do app e da nota, tamanho e espaçamento</string>
     <string name="settings_notifications_summary">Nota fixada e tela de bloqueio</string>
     <string name="settings_app_looks">Aparência do app</string>
     <string name="settings_dynamic">Cores dinâmicas</string>
@@ -352,7 +352,7 @@ Dúvidas: yungsamd@proton.me.
 Política completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Prévia da nota</string>
     <string name="font_use_app">Usar a fonte do app</string>
-    <string name="settings_widget">Widget</string>
+    <string name="settings_icon_widget">Ícone e widget</string>
     <string name="widget_customize">Personalizar widget</string>
     <string name="widget_customize_desc">Aparência e ações de toque</string>
     <string name="widget_add_home">Adicionar widget à tela inicial</string>
