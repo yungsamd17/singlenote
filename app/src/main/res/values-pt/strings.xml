@@ -170,7 +170,7 @@ Sua nota nunca sai do seu dispositivo. Não há contas, análises nem rastreamen
 RESPONSABILIDADE
 O app é fornecido como está, sem garantia de qualquer tipo. O autor não se responsabiliza por perdas ou danos decorrentes do uso.
 
-BACKUPS AUTOMÁTICOS\nPode agendar backups completos numa pasta à sua escolha; é responsável por esses ficheiros.\n\nTermos completos: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+BACKUPS AUTOMÁTICOS\nPode agendar backups completos numa pasta à sua escolha; é responsável por esses ficheiros.\n\nTermos completos: [github.com/…/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
     <string name="privacy_body">O Singlenote é offline-first e não coleta nada.
 
 DADOS COLETADOS
@@ -349,7 +349,7 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="privacy_contact">CONTATO
 Dúvidas: yungsamd@proton.me.
 
-Política completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
+Política completa: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Prévia da nota</string>
     <string name="font_use_app">Usar a fonte do app</string>
     <string name="settings_icon_widget">Ícone e widget</string>

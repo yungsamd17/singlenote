@@ -170,7 +170,7 @@ La tua nota non lascia mai il tuo dispositivo. Non ci sono account, analisi o tr
 RESPONSABILITÀ
 L\'app è fornita così com\'è, senza garanzie di alcun tipo. L\'autore non è responsabile per perdite o danni derivanti dal suo utilizzo.
 
-BACKUP AUTOMATICI\nPuoi pianificare backup completi in una cartella a tua scelta; sei responsabile di quei file.\n\nTermini completi: [github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
+BACKUP AUTOMATICI\nPuoi pianificare backup completi in una cartella a tua scelta; sei responsabile di quei file.\n\nTermini completi: [github.com/…/TERMS.md](https://github.com/yungsamd17/singlenote/blob/main/docs/TERMS.md)</string>
     <string name="privacy_body">Singlenote è offline-first e non raccoglie nulla.
 
 DATI RACCOLTI
@@ -349,7 +349,7 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="privacy_contact">CONTATTI
 Domande: yungsamd@proton.me.
 
-Informativa completa: [github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
+Informativa completa: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/singlenote/blob/main/docs/PRIVACY.md)</string>
     <string name="settings_note_preview">Anteprima della nota</string>
     <string name="font_use_app">Usa il carattere dell\'app</string>
     <string name="settings_icon_widget">Icona e widget</string>
