@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Schreib eine Sache auf, an die du dich erinnern willst…</string>
+    <string name="editor_open_link">Link öffnen</string>
+    <string name="text_action_copy">Kopieren</string>
+    <string name="text_action_cut">Ausschneiden</string>
+    <string name="text_action_paste">Einfügen</string>
+    <string name="text_action_select_all">Alle auswählen</string>
     <string name="cd_archive">Notiz archivieren</string>
     <string name="cd_delete">Endgültig löschen</string>
     <string name="action_restore">Wiederherstellen</string>
@@ -333,7 +338,7 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="backup_restored_settings">Einstellungen wiederhergestellt</string>
     <string name="backup_restore_failed">Dieses Backup konnte nicht wiederhergestellt werden</string>
     <string name="backup_too_large">Die Datei ist zu groß (höchstens %1$d MB).</string>
-    <string name="settings_section_personalization">Personalisierung</string>
+    <string name="settings_section_general">Allgemein</string>
     <string name="settings_section_data_updates">Daten &amp; Updates</string>
     <string name="share_note_label">Als Notiz speichern</string>
     <string name="share_sheet_title">Geteilter Text</string>
@@ -393,6 +398,7 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="updates_check_now_desc">Auf GitHub nach einer neuen Version suchen</string>
     <string name="action_next">Weiter</string>
     <string name="onboarding_page">Seite %1$d</string>
+    <string name="onboarding_skip">Überspringen</string>
     <string name="onboarding_welcome_body">Lerne die App kennen. Singlenote gibt dir einen ruhigen Ort für eine aktive Notiz, die beim Tippen automatisch gespeichert und mit einem Fingertipp archiviert wird.</string>
     <string name="onboarding_bullet_pin">Hefte deine Notiz an die Benachrichtigungsleiste oder als Widget an</string>
     <string name="onboarding_bullet_quick">Starte jederzeit eine neue Notiz über die Schnelleinstellungen</string>

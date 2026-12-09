@@ -65,7 +65,7 @@ replay entry.
 
 ## Settings layout and scrolling
 
-The hub is grouped into Personalization (Appearance, Typography, Language, Notifications), Data & updates (Backup & restore, then Updates) and About (About app, last). Each
+The hub is grouped into General (Appearance, Typography, Language, Notifications), Data & updates (Backup & restore, then Updates) and About (About app, last). Each
 page uses a large top bar. A page whose complete content fits below the bar does
 not scroll. Overflowing pages scroll under the pinned bar, which never collapses
 or hides; increasing the viewport enough to fit the page leaves the bar unchanged.

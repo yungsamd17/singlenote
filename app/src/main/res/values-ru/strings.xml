@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Напишите одну вещь, чтобы запомнить…</string>
+    <string name="editor_open_link">Открыть ссылку</string>
+    <string name="text_action_copy">Копировать</string>
+    <string name="text_action_cut">Вырезать</string>
+    <string name="text_action_paste">Вставить</string>
+    <string name="text_action_select_all">Выбрать всё</string>
     <string name="cd_archive">Архивировать заметку</string>
     <string name="cd_delete">Удалить навсегда</string>
     <string name="action_restore">Восстановить</string>
@@ -333,7 +338,7 @@
     <string name="backup_restored_settings">Настройки восстановлены</string>
     <string name="backup_restore_failed">Не удалось восстановить эту копию</string>
     <string name="backup_too_large">Файл слишком большой (не более %1$d МБ).</string>
-    <string name="settings_section_personalization">Персонализация</string>
+    <string name="settings_section_general">Общие</string>
     <string name="settings_section_data_updates">Данные и обновления</string>
     <string name="share_note_label">Сохранить как заметку</string>
     <string name="share_sheet_title">Общий текст</string>
@@ -393,6 +398,7 @@
     <string name="updates_check_now_desc">Проверить GitHub на наличие новой версии</string>
     <string name="action_next">Далее</string>
     <string name="onboarding_page">Страница %1$d</string>
+    <string name="onboarding_skip">Пропустить</string>
     <string name="onboarding_welcome_body">Познакомимся с приложением. Singlenote даёт вам спокойное место для одной активной заметки: она сохраняется автоматически по мере ввода и архивируется одним нажатием.</string>
     <string name="onboarding_bullet_pin">Закрепите заметку в панели уведомлений или в виджете</string>
     <string name="onboarding_bullet_quick">Создавайте новую заметку в любой момент из быстрых настроек</string>

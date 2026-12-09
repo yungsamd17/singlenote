@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Napisz jedną rzecz do zapamiętania…</string>
+    <string name="editor_open_link">Otwórz link</string>
+    <string name="text_action_copy">Kopiuj</string>
+    <string name="text_action_cut">Wytnij</string>
+    <string name="text_action_paste">Wklej</string>
+    <string name="text_action_select_all">Zaznacz wszystko</string>
     <string name="cd_archive">Zarchiwizuj notatkę</string>
     <string name="cd_delete">Usuń na zawsze</string>
     <string name="action_restore">Przywróć</string>
@@ -333,7 +338,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="backup_restored_settings">Ustawienia przywrócone</string>
     <string name="backup_restore_failed">Nie udało się przywrócić tej kopii</string>
     <string name="backup_too_large">Plik jest zbyt duży (maksymalnie %1$d MB).</string>
-    <string name="settings_section_personalization">Personalizacja</string>
+    <string name="settings_section_general">Ogólne</string>
     <string name="settings_section_data_updates">Dane i aktualizacje</string>
     <string name="share_note_label">Zapisz jako notatkę</string>
     <string name="share_sheet_title">Udostępniony tekst</string>
@@ -393,6 +398,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="updates_check_now_desc">Sprawdź GitHub pod kątem nowej wersji</string>
     <string name="action_next">Dalej</string>
     <string name="onboarding_page">Strona %1$d</string>
+    <string name="onboarding_skip">Pomiń</string>
     <string name="onboarding_welcome_body">Zapoznajmy się z aplikacją. Singlenote daje ci spokojne miejsce na jedną aktywną notatkę, zapisywaną automatycznie podczas pisania i archiwizowaną jednym dotknięciem.</string>
     <string name="onboarding_bullet_pin">Przypnij notatkę do panelu powiadomień lub widżetu</string>
     <string name="onboarding_bullet_quick">Zacznij nową notatkę w dowolnym momencie z szybkich ustawień</string>

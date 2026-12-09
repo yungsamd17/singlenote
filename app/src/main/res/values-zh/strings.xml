@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">写下一件要记住的事…</string>
+    <string name="editor_open_link">打开链接</string>
+    <string name="text_action_copy">复制</string>
+    <string name="text_action_cut">剪切</string>
+    <string name="text_action_paste">粘贴</string>
+    <string name="text_action_select_all">全选</string>
     <string name="cd_archive">归档笔记</string>
     <string name="cd_delete">永久删除</string>
     <string name="action_restore">恢复</string>
@@ -333,7 +338,7 @@
     <string name="backup_restored_settings">设置已恢复</string>
     <string name="backup_restore_failed">无法恢复此备份</string>
     <string name="backup_too_large">文件过大（最大 %1$d MB）。</string>
-    <string name="settings_section_personalization">个性化</string>
+    <string name="settings_section_general">通用</string>
     <string name="settings_section_data_updates">数据与更新</string>
     <string name="share_note_label">保存为笔记</string>
     <string name="share_sheet_title">分享的文本</string>
@@ -393,6 +398,7 @@
     <string name="updates_check_now_desc">在 GitHub 上查找新版本</string>
     <string name="action_next">下一步</string>
     <string name="onboarding_page">第 %1$d 页</string>
+    <string name="onboarding_skip">跳过</string>
     <string name="onboarding_welcome_body">来快速了解一下这个应用。Singlenote 为单篇当前笔记提供一个安静的空间，输入时自动保存，一键即可归档。</string>
     <string name="onboarding_bullet_pin">将笔记固定到通知栏或小组件</string>
     <string name="onboarding_bullet_quick">随时从快捷设置开始一篇新笔记</string>

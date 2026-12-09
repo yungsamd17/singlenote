@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Escreva uma coisa para lembrar…</string>
+    <string name="editor_open_link">Abrir link</string>
+    <string name="text_action_copy">Copiar</string>
+    <string name="text_action_cut">Recortar</string>
+    <string name="text_action_paste">Colar</string>
+    <string name="text_action_select_all">Selecionar tudo</string>
     <string name="cd_archive">Arquivar nota</string>
     <string name="cd_delete">Excluir permanentemente</string>
     <string name="action_restore">Restaurar</string>
@@ -359,7 +364,7 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="backup_restored_settings">Configurações restauradas</string>
     <string name="backup_restore_failed">Não foi possível restaurar este backup</string>
     <string name="backup_too_large">O arquivo é grande demais (máximo de %1$d MB).</string>
-    <string name="settings_section_personalization">Personalização</string>
+    <string name="settings_section_general">Geral</string>
     <string name="settings_section_data_updates">Dados e atualizações</string>
     <string name="share_note_label">Salvar como nota</string>
     <string name="share_sheet_title">Texto compartilhado</string>
@@ -422,6 +427,7 @@ Política completa: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/si
     <string name="updates_check_now_desc">Procure uma versão nova no GitHub</string>
     <string name="action_next">Próximo</string>
     <string name="onboarding_page">Página %1$d</string>
+    <string name="onboarding_skip">Ignorar</string>
     <string name="onboarding_welcome_body">Vamos conhecer o app. O Singlenote oferece um espaço tranquilo para uma única nota ativa, salva automaticamente enquanto você digita e arquivada com um toque.</string>
     <string name="onboarding_bullet_pin">Fixe sua nota na barra de notificações ou em um widget</string>
     <string name="onboarding_bullet_quick">Comece uma nota nova a qualquer momento nas Configurações rápidas</string>
