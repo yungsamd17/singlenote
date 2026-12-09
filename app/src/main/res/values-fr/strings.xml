@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Écrivez une chose à retenir…</string>
+    <string name="editor_open_link">Ouvrir le lien</string>
+    <string name="text_action_copy">Copier</string>
+    <string name="text_action_cut">Couper</string>
+    <string name="text_action_paste">Coller</string>
+    <string name="text_action_select_all">Tout sélectionner</string>
     <string name="cd_archive">Archiver la note</string>
     <string name="cd_delete">Supprimer définitivement</string>
     <string name="action_restore">Restaurer</string>
@@ -307,7 +312,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="backup_restored_settings">Paramètres restaurés</string>
     <string name="backup_restore_failed">Impossible de restaurer cette sauvegarde</string>
     <string name="backup_too_large">Le fichier est trop volumineux (maximum %1$d Mo).</string>
-    <string name="settings_section_personalization">Personnalisation</string>
+    <string name="settings_section_general">Général</string>
     <string name="settings_section_data_updates">Données et mises à jour</string>
     <string name="share_note_label">Enregistrer comme note</string>
     <string name="share_sheet_title">Texte partagé</string>
@@ -369,6 +374,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="updates_check_now_desc">Rechercher une nouvelle version sur GitHub</string>
     <string name="action_next">Suivant</string>
     <string name="onboarding_page">Page %1$d</string>
+    <string name="onboarding_skip">Passer</string>
     <string name="onboarding_welcome_body">Familiarisons-nous avec l\'app. Singlenote vous offre un espace calme pour une seule note active, enregistrée automatiquement au fil de la saisie et archivée en un geste.</string>
     <string name="onboarding_bullet_pin">Épinglez votre note dans le panneau des notifications ou sur un widget</string>
     <string name="onboarding_bullet_quick">Créez une nouvelle note à tout moment depuis les Réglages rapides</string>

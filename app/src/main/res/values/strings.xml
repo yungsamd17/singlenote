@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Write one thing to remember…</string>
+    <string name="editor_open_link">Open link</string>
+    <string name="text_action_copy">Copy</string>
+    <string name="text_action_cut">Cut</string>
+    <string name="text_action_paste">Paste</string>
+    <string name="text_action_select_all">Select all</string>
     <string name="cd_archive">Archive note</string>
     <string name="cd_delete">Delete permanently</string>
     <string name="action_restore">Restore</string>
@@ -307,7 +312,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="backup_restored_settings">Settings restored</string>
     <string name="backup_restore_failed">Could not restore this backup</string>
     <string name="backup_too_large">The file is too large (maximum %1$d MB).</string>
-    <string name="settings_section_personalization">Personalization</string>
+    <string name="settings_section_general">General</string>
     <string name="settings_section_data_updates">Data &amp; updates</string>
     <string name="share_note_label">Save as note</string>
     <string name="share_sheet_title">Shared text</string>
@@ -369,6 +374,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="updates_check_now_desc">Check GitHub for a newer version</string>
     <string name="action_next">Next</string>
     <string name="onboarding_page">Page %1$d</string>
+    <string name="onboarding_skip">Skip</string>
     <string name="onboarding_theme_system">System</string>
     <string name="onboarding_font_default">Default</string>
     <string name="onboarding_font_mono">Mono</string>

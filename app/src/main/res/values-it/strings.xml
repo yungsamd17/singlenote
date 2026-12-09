@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Scrivi una cosa da ricordare…</string>
+    <string name="editor_open_link">Apri link</string>
+    <string name="text_action_copy">Copia</string>
+    <string name="text_action_cut">Taglia</string>
+    <string name="text_action_paste">Incolla</string>
+    <string name="text_action_select_all">Seleziona tutto</string>
     <string name="cd_archive">Archivia nota</string>
     <string name="cd_delete">Elimina definitivamente</string>
     <string name="action_restore">Ripristina</string>
@@ -333,7 +338,7 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="backup_restored_settings">Impostazioni ripristinate</string>
     <string name="backup_restore_failed">Impossibile ripristinare questo backup</string>
     <string name="backup_too_large">Il file è troppo grande (massimo %1$d MB).</string>
-    <string name="settings_section_personalization">Personalizzazione</string>
+    <string name="settings_section_general">Generale</string>
     <string name="settings_section_data_updates">Dati e aggiornamenti</string>
     <string name="share_note_label">Salva come nota</string>
     <string name="share_sheet_title">Testo condiviso</string>
@@ -398,6 +403,7 @@ Informativa completa: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/
     <string name="updates_check_now_desc">Cerca una nuova versione su GitHub</string>
     <string name="action_next">Avanti</string>
     <string name="onboarding_page">Pagina %1$d</string>
+    <string name="onboarding_skip">Salta</string>
     <string name="onboarding_welcome_body">Facciamo conoscenza con l\'app. Singlenote ti offre uno spazio tranquillo per una sola nota attiva, salvata automaticamente mentre scrivi e archiviata con un tocco.</string>
     <string name="onboarding_bullet_pin">Fissa la nota nella barra delle notifiche o in un widget</string>
     <string name="onboarding_bullet_quick">Inizia una nuova nota in qualsiasi momento dalle Impostazioni rapide</string>

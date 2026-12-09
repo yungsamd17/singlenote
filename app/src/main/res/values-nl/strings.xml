@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Schrijf één ding om te onthouden…</string>
+    <string name="editor_open_link">Link openen</string>
+    <string name="text_action_copy">Kopiëren</string>
+    <string name="text_action_cut">Knippen</string>
+    <string name="text_action_paste">Plakken</string>
+    <string name="text_action_select_all">Alles selecteren</string>
     <string name="cd_archive">Notitie archiveren</string>
     <string name="cd_delete">Permanent verwijderen</string>
     <string name="action_restore">Herstellen</string>
@@ -333,7 +338,7 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="backup_restored_settings">Instellingen hersteld</string>
     <string name="backup_restore_failed">Deze back-up kon niet worden hersteld</string>
     <string name="backup_too_large">Het bestand is te groot (maximaal %1$d MB).</string>
-    <string name="settings_section_personalization">Personalisatie</string>
+    <string name="settings_section_general">Algemeen</string>
     <string name="settings_section_data_updates">Gegevens en updates</string>
     <string name="share_note_label">Opslaan als notitie</string>
     <string name="share_sheet_title">Gedeelde tekst</string>
@@ -398,6 +403,7 @@ Volledig privacybeleid: [github.com/…/PRIVACY.md](https://github.com/yungsamd1
     <string name="updates_check_now_desc">Op GitHub naar een nieuwe versie zoeken</string>
     <string name="action_next">Volgende</string>
     <string name="onboarding_page">Pagina %1$d</string>
+    <string name="onboarding_skip">Overslaan</string>
     <string name="onboarding_welcome_body">We laten je kennismaken met de app. Singlenote geeft je een rustige plek voor één actieve notitie, die automatisch wordt opgeslagen terwijl je typt en met één tik wordt gearchiveerd.</string>
     <string name="onboarding_bullet_pin">Maak je notitie vast in het meldingenpaneel of als widget</string>
     <string name="onboarding_bullet_quick">Begin op elk moment een nieuwe notitie via Snelle instellingen</string>

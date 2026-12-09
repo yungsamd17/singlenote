@@ -8,10 +8,15 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Open link in the editor.** Selecting a link shows an **Open link** action in the system text-selection menu, next to Copy, Paste, Cut and Select all.
+- **Skip the intro.** The first onboarding page has a **Skip** button left of Next; it closes the intro without the Back button's border.
+
 ### Changed
 
 - **Launcher options in one place.** Appearance now groups the app icon with **Customize widget** and **Add widget to home screen** under one **App icon & widget** section, and the Settings hub summaries describe what each screen actually holds.
 - **Line-spacing glyph.** The line-spacing row in Typography uses its own line-spacing icon instead of the text-size one.
+- **General, not Personalization.** The first settings hub section is now called **General**.
+- **Accent color on the row.** The Accent row in Appearance shows the selected accent as a color circle the size of a toggle, centered above the toggles below, with a ring in the off-toggle grey.
 - **Terms and Privacy screens.** Both now read as one card with accent-colored section headings and selectable, copyable text, and their links show just the domain and file name (`github.com/…/TERMS.md`) so each fits on one line.
 
 ### Fixed

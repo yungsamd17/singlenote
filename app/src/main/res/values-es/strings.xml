@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Escribe una cosa para recordar…</string>
+    <string name="editor_open_link">Abrir enlace</string>
+    <string name="text_action_copy">Copiar</string>
+    <string name="text_action_cut">Cortar</string>
+    <string name="text_action_paste">Pegar</string>
+    <string name="text_action_select_all">Seleccionar todo</string>
     <string name="cd_archive">Archivar nota</string>
     <string name="cd_delete">Eliminar permanentemente</string>
     <string name="action_restore">Restaurar</string>
@@ -307,7 +312,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="backup_restored_settings">Ajustes restaurados</string>
     <string name="backup_restore_failed">No se pudo restaurar esta copia</string>
     <string name="backup_too_large">El archivo es demasiado grande (máximo %1$d MB).</string>
-    <string name="settings_section_personalization">Personalización</string>
+    <string name="settings_section_general">General</string>
     <string name="settings_section_data_updates">Datos y actualizaciones</string>
     <string name="share_note_label">Guardar como nota</string>
     <string name="share_sheet_title">Texto compartido</string>
@@ -369,6 +374,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="updates_check_now_desc">Buscar una versión nueva en GitHub</string>
     <string name="action_next">Siguiente</string>
     <string name="onboarding_page">Página %1$d</string>
+    <string name="onboarding_skip">Omitir</string>
     <string name="onboarding_welcome_body">Vamos a familiarizarte con la app. Singlenote te da un espacio tranquilo para una sola nota activa, que se guarda automáticamente mientras escribes y se archiva con un toque.</string>
     <string name="onboarding_bullet_pin">Ancla tu nota a la barra de notificaciones o al widget</string>
     <string name="onboarding_bullet_quick">Empieza una nota nueva en cualquier momento desde Ajustes rápidos</string>
