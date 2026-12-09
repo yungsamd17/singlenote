@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Hatırlamak için bir şey yaz…</string>
+    <string name="editor_open_link">Bağlantıyı aç</string>
+    <string name="text_action_copy">Kopyala</string>
+    <string name="text_action_cut">Kes</string>
+    <string name="text_action_paste">Yapıştır</string>
+    <string name="text_action_select_all">Tümünü seç</string>
     <string name="cd_archive">Notu arşivle</string>
     <string name="cd_delete">Kalıcı olarak sil</string>
     <string name="action_restore">Geri yükle</string>
@@ -333,7 +338,7 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="backup_restored_settings">Ayarlar geri yüklendi</string>
     <string name="backup_restore_failed">Bu yedek geri yüklenemedi</string>
     <string name="backup_too_large">Dosya çok büyük (en fazla %1$d MB).</string>
-    <string name="settings_section_personalization">Kişiselleştirme</string>
+    <string name="settings_section_general">Genel</string>
     <string name="settings_section_data_updates">Veriler ve güncellemeler</string>
     <string name="share_note_label">Not olarak kaydet</string>
     <string name="share_sheet_title">Paylaşılan metin</string>
@@ -398,6 +403,7 @@ Tam gizlilik politikası: [github.com/…/PRIVACY.md](https://github.com/yungsam
     <string name="updates_check_now_desc">GitHub\'da yeni sürüm ara</string>
     <string name="action_next">İleri</string>
     <string name="onboarding_page">Sayfa %1$d</string>
+    <string name="onboarding_skip">Atla</string>
     <string name="onboarding_welcome_body">Uygulamayı birlikte tanıyalım. Singlenote size tek bir etkin not için sakin bir alan sunar; not yazarken otomatik kaydedilir ve tek dokunuşla arşivlenir.</string>
     <string name="onboarding_bullet_pin">Notunuzu bildirim panelinde veya widget\'ta sabitleyin</string>
     <string name="onboarding_bullet_quick">Hızlı Ayarlar\'dan istediğiniz zaman yeni bir not başlatın</string>

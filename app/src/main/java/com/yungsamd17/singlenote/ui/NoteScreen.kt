@@ -98,6 +98,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -122,6 +123,8 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalTextToolbar
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.SolidColor
@@ -1119,6 +1122,29 @@ private fun NoteEditorField(
     // Accessible label: the visual hint overlay below is invisible to
     // TalkBack, so expose it as the text field's content description.
     val editorHint = stringResource(R.string.hint_write_one_thing)
+    // The selection menu is the platform floating toolbar, plus an Open
+    // link item when the selection is a link (see LinkTextToolbar). The
+    // toolbar reads the live selection through the provider, so it always
+    // sees the value the field just committed.
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+    val linkToolbar = remember(composeView) {
+        LinkTextToolbar(
+            view = composeView,
+            copyTitle = { context.getString(R.string.text_action_copy) },
+            pasteTitle = { context.getString(R.string.text_action_paste) },
+            cutTitle = { context.getString(R.string.text_action_cut) },
+            selectAllTitle = { context.getString(R.string.text_action_select_all) },
+            openLinkTitle = { context.getString(R.string.editor_open_link) },
+            selectedText = {
+                val selection = fieldValue.selection
+                if (selection.collapsed) null
+                else fieldValue.text.substring(selection.min, selection.max)
+            },
+            onOpenLink = { url -> uriHandler.openUri(url) },
+        )
+    }
+    CompositionLocalProvider(LocalTextToolbar provides linkToolbar) {
     BasicTextField(
         value = fieldValue,
         onValueChange = { incoming ->
@@ -1327,6 +1353,7 @@ private fun NoteEditorField(
             }
         }
     )
+    }
 }
 
 /** Word under [position] in the laid-out text, or null when nothing is there. */

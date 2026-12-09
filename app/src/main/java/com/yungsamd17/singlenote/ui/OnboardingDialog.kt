@@ -69,6 +69,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -296,6 +297,7 @@ fun OnboardingDialog(
                             page = page,
                             onPageSelected = { goToPage(it) },
                             onBack = { goToPage(page - 1) },
+                            onSkip = { onFinished(languageTag) },
                             onNext = {
                                 if (page < ONBOARDING_PAGE_COUNT - 1) {
                                     goToPage(page + 1)
@@ -319,6 +321,7 @@ private fun OnboardingFooter(
     page: Int,
     onPageSelected: (Int) -> Unit,
     onBack: () -> Unit,
+    onSkip: () -> Unit,
     onNext: () -> Unit,
 ) {
     val lastPage = page == ONBOARDING_PAGE_COUNT - 1
@@ -370,17 +373,24 @@ private fun OnboardingFooter(
             }
         }
         Spacer(Modifier.weight(1f))
-        OutlinedButton(
-            onClick = onBack,
-            enabled = page > 0,
-            modifier = Modifier
-                .width(76.dp)
-                .height(36.dp)
-                .alpha(if (page > 0) 1f else 0f)
-                .then(if (page > 0) Modifier else Modifier.clearAndSetSemantics { }),
-            contentPadding = PaddingValues(0.dp),
-        ) {
-            Text(stringResource(R.string.cd_back), maxLines = 1)
+        if (page == 0) {
+            // Skip is an exit, not a step back, so it has no border like
+            // the Back button on the other pages.
+            TextButton(
+                onClick = onSkip,
+                modifier = Modifier.width(76.dp).height(36.dp),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Text(stringResource(R.string.onboarding_skip), maxLines = 1)
+            }
+        } else {
+            OutlinedButton(
+                onClick = onBack,
+                modifier = Modifier.width(76.dp).height(36.dp),
+                contentPadding = PaddingValues(0.dp),
+            ) {
+                Text(stringResource(R.string.cd_back), maxLines = 1)
+            }
         }
         Spacer(Modifier.width(8.dp))
         Button(

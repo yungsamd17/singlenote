@@ -1,6 +1,7 @@
 package com.yungsamd17.singlenote.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Arrangement
@@ -248,7 +249,7 @@ fun SettingsScreen(
     ) {
         when (screen) {
             "settings" -> {
-                SettingsSectionHeader(stringResource(R.string.settings_section_personalization))
+                SettingsSectionHeader(stringResource(R.string.settings_section_general))
                 SettingsGroup(
                     listOf(
                         {
@@ -339,6 +340,36 @@ fun SettingsScreen(
                                 // Monochrome replaces every color: the accent
                                 // (and the wallpaper colors) no longer apply.
                                 enabled = !dynamic && !monochrome,
+                                // The selected accent shows as a colour circle
+                                // on the right, like the swatches in the
+                                // picker dialog, so it reads at a glance. The
+                                // circle sits in a 52dp by 32dp box, the
+                                // toggle's footprint, centered in it, so its
+                                // center sits on the toggles' center line.
+                                // The ring is the off-toggle grey
+                                // (colorScheme.outline, #938F99 in dark
+                                // theme), with no check mark inside.
+                                trailingContent = {
+                                    val color = accentPreviewColor(accent)
+                                    Box(
+                                        modifier = Modifier.size(width = 52.dp, height = 32.dp),
+                                        contentAlignment = Alignment.Center,
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(32.dp)
+                                                .background(
+                                                    if (monochrome) color.toGray() else color,
+                                                    CircleShape,
+                                                )
+                                                .border(
+                                                    2.dp,
+                                                    MaterialTheme.colorScheme.outline,
+                                                    CircleShape,
+                                                ),
+                                        )
+                                    }
+                                },
                             )
                         },
                         {
@@ -828,6 +859,7 @@ internal fun ValueRow(
     value: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    trailingContent: @Composable (() -> Unit)? = null,
 ) {
     ValueRow(
         icon = rememberVectorPainter(icon),
@@ -835,6 +867,7 @@ internal fun ValueRow(
         value = value,
         onClick = onClick,
         enabled = enabled,
+        trailingContent = trailingContent,
     )
 }
 
@@ -845,6 +878,7 @@ internal fun ValueRow(
     value: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
+    trailingContent: @Composable (() -> Unit)? = null,
 ) {
     Row(
         modifier =
@@ -860,7 +894,7 @@ internal fun ValueRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Column(modifier = Modifier.padding(start = 20.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(start = 20.dp)) {
             Text(text = title, style = MaterialTheme.typography.bodyLarge)
             if (value.isNotEmpty()) {
                 Text(
@@ -869,6 +903,9 @@ internal fun ValueRow(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+        }
+        trailingContent?.let { content ->
+            Box(modifier = Modifier.padding(start = 12.dp)) { content() }
         }
     }
 }
