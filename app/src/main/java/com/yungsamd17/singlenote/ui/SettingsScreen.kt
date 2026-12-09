@@ -45,7 +45,6 @@ import androidx.compose.material.icons.outlined.Widgets
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -151,7 +150,7 @@ fun SettingsPage(
             // Centered like the note and archive toolbars: the title sits in
             // the middle, and the bar stays put. It never collapses on
             // scroll, so the page keeps its frame while the content moves.
-            CenterAlignedTopAppBar(
+            AppTopBar(
                 title = { Text(title) },
                 navigationIcon = {
                     TooltipIconButton(
