@@ -56,10 +56,10 @@ fun buildArchiveText(notes: List<Note>): String =
 /**
  * Parses an archive export into notes.
  *
- * Imported notes always come back archived: the file only ever holds archived
- * notes, and the active note is never part of an export. Throws
- * [ArchiveFormatException] for malformed JSON, a foreign format, an
- * unsupported version or a note without content.
+ * The entry without an archive time is the active note; the rest are
+ * archived. The importer puts that entry back in the main view, so an
+ * export round-trips. Throws [ArchiveFormatException] for malformed JSON,
+ * a foreign format, an unsupported version or a note without content.
  */
 fun parseArchiveJson(raw: String): List<Note> {
     val root = try {

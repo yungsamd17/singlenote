@@ -195,6 +195,36 @@ class NotePreferencesTest {
     }
 
     @Test
+    fun manualAndScheduledBackupTimestampsRoundTrip() = runBlocking {
+        val prefs = preferences
+
+        // No initial-value assertions: the DataStore file is shared
+        // across the tests in this class, so another test may have
+        // written these keys already. The migration from the old key
+        // is covered by the pure BackupStatusTest instead.
+        prefs.setManualBackupLastAt(111L)
+        prefs.setScheduledBackupLastAt(222L)
+
+        assertEquals(111L, prefs.manualBackupLastAt.first())
+        assertEquals(222L, prefs.scheduledBackupLastAt.first())
+        // The legacy key stays in sync with the scheduled time.
+        assertEquals(222L, prefs.autoBackupLastAt.first())
+    }
+
+    @Test
+    fun backupTimestampsSurviveARestore() = runBlocking {
+        val prefs = preferences
+
+        prefs.setManualBackupLastAt(111L)
+        prefs.setScheduledBackupLastAt(222L)
+
+        prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT))
+
+        assertEquals(111L, prefs.manualBackupLastAt.first())
+        assertEquals(222L, prefs.scheduledBackupLastAt.first())
+    }
+
+    @Test
     fun dynamicColorsFollowTheLegacySystemAccent() {
         assertEquals(true, NotePreferences.resolveDynamicColors(null, NotePreferences.ACCENT_SYSTEM))
         assertEquals(false, NotePreferences.resolveDynamicColors(null, NotePreferences.ACCENT_DEFAULT))

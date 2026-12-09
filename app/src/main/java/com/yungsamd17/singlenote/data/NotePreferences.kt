@@ -11,6 +11,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.yungsamd17.singlenote.util.AUTO_BACKUP_DAILY
 import com.yungsamd17.singlenote.util.AUTO_BACKUP_OFF
 import com.yungsamd17.singlenote.util.AUTO_UNIT_DAYS
+import com.yungsamd17.singlenote.util.migrateScheduledBackupTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -126,6 +127,27 @@ class NotePreferences private constructor(private val context: Context) : Prefer
     val autoBackupLastAt: Flow<Long> =
         context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_LAST_AT] ?: 0L }
 
+    /**
+     * When the last manual "Create backup" write succeeded, in epoch millis.
+     * A failed or cancelled export never writes this.
+     */
+    val manualBackupLastAt: Flow<Long?> =
+        context.settingsDataStore.data.map { it[KEY_MANUAL_BACKUP_LAST_AT]?.takeIf { value -> value > 0 } }
+
+    /**
+     * When the last scheduled backup write succeeded, in epoch millis.
+     * Installs from before this split stored the scheduled time under the
+     * old [KEY_AUTO_BACKUP_LAST_AT] key, so that value is migrated here
+     * on read: it is the scheduled backup time, and it is not lost.
+     */
+    val scheduledBackupLastAt: Flow<Long?> =
+        context.settingsDataStore.data.map { prefs ->
+            migrateScheduledBackupTime(
+                prefs[KEY_SCHEDULED_BACKUP_LAST_AT],
+                prefs[KEY_AUTO_BACKUP_LAST_AT],
+            )
+        }
+
     val autoBackupCustomValue: Flow<Int> =
         context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_CUSTOM_VALUE] ?: 1 }
 
@@ -148,7 +170,22 @@ class NotePreferences private constructor(private val context: Context) : Prefer
     }
 
     suspend fun setAutoBackupLastAt(value: Long) {
-        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_LAST_AT] = value }
+        setScheduledBackupLastAt(value)
+    }
+
+    suspend fun setManualBackupLastAt(value: Long) {
+        context.settingsDataStore.edit { it[KEY_MANUAL_BACKUP_LAST_AT] = value }
+    }
+
+    /**
+     * Records a successful scheduled backup. Writes the new key and keeps
+     * the legacy key in sync, so the old value never goes stale.
+     */
+    suspend fun setScheduledBackupLastAt(value: Long) {
+        context.settingsDataStore.edit { prefs ->
+            prefs[KEY_SCHEDULED_BACKUP_LAST_AT] = value
+            prefs[KEY_AUTO_BACKUP_LAST_AT] = value
+        }
     }
 
     suspend fun setAutoBackupCustom(value: Int, unit: String) {
@@ -165,6 +202,8 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val frequency = saved[KEY_AUTO_BACKUP_FREQUENCY]
         val enabled = saved[KEY_AUTO_BACKUP_ENABLED]
         val lastAt = saved[KEY_AUTO_BACKUP_LAST_AT]
+        val manualLastAt = saved[KEY_MANUAL_BACKUP_LAST_AT]
+        val scheduledLastAt = saved[KEY_SCHEDULED_BACKUP_LAST_AT]
         val customValue = saved[KEY_AUTO_BACKUP_CUSTOM_VALUE]
         val customUnit = saved[KEY_AUTO_BACKUP_CUSTOM_UNIT]
         // The intro is local to this install and the backup sanitizer drops
@@ -186,6 +225,8 @@ class NotePreferences private constructor(private val context: Context) : Prefer
             frequency?.let { prefs[KEY_AUTO_BACKUP_FREQUENCY] = it }
             enabled?.let { prefs[KEY_AUTO_BACKUP_ENABLED] = it }
             lastAt?.let { prefs[KEY_AUTO_BACKUP_LAST_AT] = it }
+            manualLastAt?.let { prefs[KEY_MANUAL_BACKUP_LAST_AT] = it }
+            scheduledLastAt?.let { prefs[KEY_SCHEDULED_BACKUP_LAST_AT] = it }
             customValue?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_VALUE] = it }
             customUnit?.let { prefs[KEY_AUTO_BACKUP_CUSTOM_UNIT] = it }
             onboardingCompleted?.let { prefs[KEY_ONBOARDING_COMPLETED] = it }
@@ -380,6 +421,8 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_AUTO_BACKUP_CUSTOM_VALUE = intPreferencesKey("auto_backup_custom_value")
         val KEY_AUTO_BACKUP_CUSTOM_UNIT = stringPreferencesKey("auto_backup_custom_unit")
         val KEY_AUTO_BACKUP_LAST_AT = longPreferencesKey("auto_backup_last_at")
+        val KEY_MANUAL_BACKUP_LAST_AT = longPreferencesKey("manual_backup_last_at")
+        val KEY_SCHEDULED_BACKUP_LAST_AT = longPreferencesKey("scheduled_backup_last_at")
 
         const val THEME_SYSTEM = "system"
         const val THEME_LIGHT = "light"

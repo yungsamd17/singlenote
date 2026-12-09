@@ -46,18 +46,22 @@ it is not a backup or durable history.
 
 Open Settings → Backup & restore and choose **Export notes only**:
 
-- **JSON** exports archived notes in Singlenote's versioned format. Each entry
-  includes the full content, first line as `title`, creation/update times, and
-  nullable edit/archive timestamps. Use this format to import notes back into
-  Singlenote.
-- **Plain text** exports note contents separated by `---`. It does not contain
-  timestamps or structured title metadata; on import those notes get the
-  current time as their creation, update and archive time.
+- **JSON** exports the active note first, then the archived notes, in
+  Singlenote's versioned format. Each entry includes the full content, first
+  line as `title`, creation/update times, and nullable edit/archive
+  timestamps. Use this format to import notes back into Singlenote.
+- **Plain text** exports the active note first, then the archived notes, as
+  contents separated by `---`. It does not contain timestamps or structured
+  title metadata; on import those notes get the current time as their
+  creation, update and archive time.
 
 Use Android's document picker to choose where to save the file. **Import notes
 only** accepts both Singlenote formats — JSON and plain text — and adds the notes
-to the archive with new database IDs. It does not replace the current archive. Save
-a copy of any important notes before testing import or delete behavior.
+to the archive with new database IDs. It does not replace the current archive. A
+JSON import also puts the active note back in the main view when it is empty; it
+never overwrites the note already there. A plain-text import has no way to tell
+the active note apart, so every block goes to the archive. Save a copy of any
+important notes before testing import or delete behavior.
 
 Both formats live in `util/ArchiveFile.kt` (`buildArchiveJson` /
 `buildArchiveText` / `parseArchive`) and are covered by `ArchiveFileTest`. The
@@ -71,15 +75,18 @@ notes match on content **and** creation time, text notes on content alone
 (because a text backup has no timestamps). Duplicates within the imported file
 are skipped too. The snackbar reports how many notes were added and how many
 were skipped, so importing the same backup twice is now a no-op the second time.
+An import that only brings the active note back says so instead of reporting
+zero notes.
 
-These notes-only exports include **archived notes only**: they do not include the
-active note, app settings, widgets, or notification preferences. For all of
+These notes-only exports hold notes only: the active note and the archive. They
+do not include app settings, widgets, or notification preferences. For all of
 those, use **Backup & restore** in Settings: it writes a versioned
-`singlenote-backup` JSON file with the categories you select (active note,
-archive, app settings, widget styles, language) and can restore them with a
-merge or replace choice. The file picker also accepts the older notes-only
-archives described here. Export files are readable, unencrypted files; keep them
-in a location you trust. The app does not upload them for you.
+`singlenote-manual-…` JSON file (scheduled runs write `singlenote-scheduled-…`)
+with the categories you select (active note, archive, app settings, widget
+styles, language) and can restore them with a merge or replace choice. The file
+picker also accepts the older notes-only archives described here. Export files
+are readable, unencrypted files; keep them in a location you trust. The app does
+not upload them for you.
 
 See [BUILDING.md](BUILDING.md) for preview builds and device verification, and
 [V1.0.0-PLAN.md](V1.0.0-PLAN.md) for the broader backup/restore goal.

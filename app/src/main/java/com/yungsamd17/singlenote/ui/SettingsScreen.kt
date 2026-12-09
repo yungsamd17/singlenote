@@ -901,6 +901,8 @@ internal fun ValueRow(
                     text = value,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                 )
             }
         }
@@ -918,8 +920,17 @@ internal fun ToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
     enabled: Boolean = true,
+    summaryAccent: Boolean = true,
 ) {
-    ToggleRow(rememberVectorPainter(icon), title, subtitle, checked, onCheckedChange, enabled)
+    ToggleRow(
+        rememberVectorPainter(icon),
+        title,
+        subtitle,
+        checked,
+        onCheckedChange,
+        enabled,
+        summaryAccent,
+    )
 }
 
 @Composable

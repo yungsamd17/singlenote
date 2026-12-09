@@ -18,17 +18,58 @@ class AutoBackupFilesTest {
         assertTrue(isAutoBackupFileName(later))
         assertTrue(first < later)
         assertEquals(
-            "singlenote-auto-2023-11-14-221320-000.json",
+            "singlenote-scheduled-2023-11-14-221320-000.json",
             autoBackupFileName(1_700_000_000_000L),
+        )
+    }
+
+    @Test
+    fun manualNamesSayManualAndCarryTheDateAndTime() {
+        val first = manualBackupFileName(1_700_000_000_000L)
+        val later = manualBackupFileName(1_700_000_001_000L)
+
+        assertEquals("singlenote-manual-2023-11-14-221320-000.json", first)
+        assertTrue(first < later)
+        // A manual backup is never pruned as a scheduled one.
+        assertFalse(isAutoBackupFileName(first))
+    }
+
+    @Test
+    fun notesExportNamesSayNotesAndCarryTheDateAndTime() {
+        val first = notesExportFileName(1_700_000_000_000L, json = true)
+        val later = notesExportFileName(1_700_000_001_000L, json = true)
+
+        assertEquals("singlenote-notes-2023-11-14-221320-000.json", first)
+        assertEquals("singlenote-notes-2023-11-14-221320-000.txt", notesExportFileName(1_700_000_000_000L, json = false))
+        assertTrue(first < later)
+        // A notes export is not a scheduled backup, so it is never pruned.
+        assertFalse(isAutoBackupFileName(first))
+    }
+
+    @Test
+    fun legacyAutoNamesAreStillRecognizedAndPrunedByDate() {
+        val legacy = "singlenote-auto-2023-11-14-221320-000.json"
+        val newer = autoBackupFileName(1_700_000_001_000L)
+
+        assertTrue(isAutoBackupFileName(legacy))
+        // The sort uses the stamp, not the prefix, so the newer
+        // scheduled file is kept and the older legacy one is pruned.
+        assertEquals(listOf(legacy), autoBackupNamesToDelete(listOf(newer, legacy), keep = 1))
+        // ...and a newer legacy file outranks an older scheduled one.
+        assertEquals(
+            listOf(newer),
+            autoBackupNamesToDelete(listOf(newer, "singlenote-auto-2023-11-14-221330-000.json"), keep = 1),
         )
     }
 
     @Test
     fun manualExportsAreNeverMistakenForScheduledBackups() {
         assertFalse(isAutoBackupFileName("singlenote-backup.json"))
+        assertFalse(isAutoBackupFileName("singlenote-manual-2023-11-14-221320-000.json"))
+        assertFalse(isAutoBackupFileName("singlenote-scheduled-2023-11-14.json"))
         assertFalse(isAutoBackupFileName("singlenote-auto-2023-11-14.json"))
-        assertFalse(isAutoBackupFileName("singlenote-auto-2023-11-14-223200-000.json.bak"))
-        assertFalse(isAutoBackupFileName("singlenote-auto-2023-11-14-223200-000.json (1)"))
+        assertFalse(isAutoBackupFileName("singlenote-scheduled-2023-11-14-223200-000.json.bak"))
+        assertFalse(isAutoBackupFileName("singlenote-scheduled-2023-11-14-223200-000.json (1)"))
     }
 
     @Test
