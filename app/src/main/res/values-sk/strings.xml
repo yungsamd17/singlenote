@@ -2,6 +2,11 @@
 <resources>
     <string name="app_name">Singlenote</string>
     <string name="hint_write_one_thing">Zapíšte si jednu dôležitú vec…</string>
+    <string name="editor_open_link">Otvoriť odkaz</string>
+    <string name="text_action_copy">Kopírovať</string>
+    <string name="text_action_cut">Vystrihnúť</string>
+    <string name="text_action_paste">Prilepiť</string>
+    <string name="text_action_select_all">Vybrať všetko</string>
     <string name="cd_archive">Archivovať poznámku</string>
     <string name="cd_delete">Natrvalo odstrániť</string>
     <string name="action_restore">Obnoviť</string>
@@ -307,7 +312,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="backup_restored_settings">Nastavenia obnovené</string>
     <string name="backup_restore_failed">Túto zálohu sa nepodarilo obnoviť</string>
     <string name="backup_too_large">Súbor je príliš veľký (maximum %1$d MB).</string>
-    <string name="settings_section_personalization">Prispôsobenie</string>
+    <string name="settings_section_general">Všeobecné</string>
     <string name="settings_section_data_updates">Údaje a aktualizácie</string>
     <string name="share_note_label">Uložiť ako poznámku</string>
     <string name="share_sheet_title">Zdieľaný text</string>
@@ -369,6 +374,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="updates_check_now_desc">Skontrolovať GitHub pre novú verziu</string>
     <string name="action_next">Ďalej</string>
     <string name="onboarding_page">Strana %1$d</string>
+    <string name="onboarding_skip">Preskočiť</string>
     <string name="onboarding_welcome_body">Zoznámme sa s aplikáciou. Singlenote vám ponúka pokojné miesto pre jednu aktívnu poznámku, ktorá sa automaticky ukladá počas písania a archivuje sa jedným klepnutím.</string>
     <string name="onboarding_bullet_pin">Pripnite poznámku do panela upozornení alebo do widgetu</string>
     <string name="onboarding_bullet_quick">Kedykoľvek začnite novú poznámku z rýchlych nastavení</string>
