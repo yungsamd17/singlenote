@@ -118,6 +118,9 @@ dependencies {
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)
+    // SQLCipher encrypts the Room database file; the passphrase is wrapped by
+    // an Android Keystore key (see DatabaseKeyStore).
+    implementation(libs.sqlcipher.android)
     implementation(libs.kotlinx.coroutines.android)
 
     testImplementation(libs.junit)

@@ -5,6 +5,8 @@ import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -82,7 +84,7 @@ class DiagnosticsTest {
 
         val report = Diagnostics.report(context)
 
-        listOf("[BUILD]", "[WIDGET]", "[GLANCE WORK]", "[SETTINGS]", "[EVENTS]", "[LAST CRASH]", "[LOGCAT]")
+        listOf("[BUILD]", "[WIDGET]", "[GLANCE WORK]", "[SETTINGS]", "[STARTUP]", "[EVENTS]", "[LAST CRASH]", "[LOGCAT]")
             .forEach { assertTrue("missing $it", report.contains(it)) }
         assertTrue(report.contains("package: "))
         assertTrue(report.contains("I/widget updated"))
@@ -97,5 +99,29 @@ class DiagnosticsTest {
         // An empty log reads as "none" instead of an empty section.
         assertTrue(report.contains("[EVENTS]"))
         assertTrue(report.contains("none"))
+    }
+
+    @Test
+    fun startupTraceReportsOnlyCompletedPhases() {
+        var now = 0L
+        val trace = StartupTrace { now }
+        trace.mark("app:create")
+        now = 100
+        trace.mark("db:key")
+        // A repeated mark keeps the first timestamp.
+        now = 150
+        trace.mark("db:key")
+        now = 250
+        trace.mark("db:open")
+
+        assertEquals(100L, trace.duration("app:create", "db:key"))
+        assertEquals(150L, trace.duration("db:key", "db:open"))
+        assertEquals(250L, trace.duration("app:create", "db:open"))
+        assertEquals(null, trace.duration("db:open", "note:first"))
+        assertEquals(0L, trace.since("db:open"))
+        val summary = trace.summary()
+        assertTrue(summary.contains("app:create -> db:key: 100ms"))
+        assertTrue(summary.contains("db:key -> db:open: 150ms"))
+        assertFalse(summary.contains("note:first"))
     }
 }

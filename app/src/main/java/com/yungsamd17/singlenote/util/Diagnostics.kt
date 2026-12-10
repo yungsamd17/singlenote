@@ -22,6 +22,67 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
+ * In-memory timing marks for one process launch, surfaced in the diagnostics
+ * report and the event log.
+ *
+ * Each name is recorded once: a later call never moves an earlier mark, so a
+ * phase measured from two different code paths (warm-up and first query)
+ * keeps its first, honest timestamp. The clock is injectable for JVM tests.
+ */
+class StartupTrace(private val clock: () -> Long = { System.nanoTime() / 1_000_000L }) {
+    private val marks = LinkedHashMap<String, Long>()
+
+    fun mark(name: String) {
+        synchronized(marks) { marks.putIfAbsent(name, clock()) }
+    }
+
+    /** Milliseconds between two recorded marks, or null until both exist. */
+    fun duration(from: String, to: String): Long? =
+        synchronized(marks) {
+            val start = marks[from] ?: return null
+            val end = marks[to] ?: return null
+            (end - start).coerceAtLeast(0)
+        }
+
+    /** Milliseconds since one mark, or null when it was never recorded. */
+    fun since(name: String): Long? =
+        synchronized(marks) { marks[name]?.let { (clock() - it).coerceAtLeast(0) } }
+
+    /** One line per phase whose two marks both exist; empty before any is measured. */
+    fun summary(): String {
+        val phases =
+            listOf(
+                "app:create" to "db:key",
+                "db:key.start" to "db:key",
+                "db:key" to "db:open",
+                "app:create" to "db:open",
+                "db:open" to "db:firstQuery",
+                "db:firstQuery" to "note:first",
+                "db:open" to "note:first",
+                "app:create" to "ui:content",
+                "ui:content" to "note:first",
+                "app:create" to "note:first",
+                "note:first" to "editor:prefs",
+                "editor:prefs" to "editor:ready",
+                "note:first" to "editor:ready",
+                "app:create" to "editor:ready",
+            )
+        return synchronized(marks) {
+            phases
+                .mapNotNull { (from, to) ->
+                    val start = marks[from] ?: return@mapNotNull null
+                    val end = marks[to] ?: return@mapNotNull null
+                    "$from -> $to: ${(end - start).coerceAtLeast(0)}ms"
+                }
+                .joinToString("\n")
+        }
+    }
+}
+
+/** The marks of this process, shared by the database, the editor and the report. */
+val startupTrace = StartupTrace()
+
+/**
  * On-device diagnostics for builds where nobody can attach a debugger.
  *
  * Release APKs have no usable logcat window, so widget failures and crashes are
@@ -96,6 +157,9 @@ object Diagnostics {
             appendLine()
             appendLine("[SETTINGS]")
             appendLine(settingsSection(context))
+            appendLine()
+            appendLine("[STARTUP]")
+            appendLine(startupTrace.summary().ifEmpty { "none" })
             appendLine()
             appendLine("[EVENTS]")
             appendLine(readLog(context, EVENT_FILE))
