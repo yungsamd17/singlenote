@@ -119,17 +119,27 @@ object PinNotification {
 
         val notificationsEnabled = prefs.notificationsEnabled.first()
         val pinned = prefs.pinned.first()
-        val lockscreenVisible = prefs.lockscreenVisible.first()
-        val hideOnLockscreen = prefs.hideOnLockscreen.first()
-        val titleFirstLine = prefs.notificationTitleFirstLine.first()
-        val note = AppDatabase.get(context).noteDao().getActive()
-
-        if (!notificationsEnabled || !pinned || note == null || note.content.isBlank()) {
+        fun clearPosted() {
             manager.cancel(NOTIFICATION_ID)
             cachedContent = null
             cachedIntents = null
             lastNotification = null
             PinnedNoteService.stop(context)
+        }
+        // Nothing to pin: stop before the remaining preference reads and,
+        // more importantly, before the database. This runs on every resume,
+        // and its first note read must not compete with the editor's.
+        if (!notificationsEnabled || !pinned) {
+            clearPosted()
+            return
+        }
+        val lockscreenVisible = prefs.lockscreenVisible.first()
+        val hideOnLockscreen = prefs.hideOnLockscreen.first()
+        val titleFirstLine = prefs.notificationTitleFirstLine.first()
+        val note = AppDatabase.get(context).noteDao().getActive()
+
+        if (note == null || note.content.isBlank()) {
+            clearPosted()
             return
         }
         if (!manager.areNotificationsEnabled()) return

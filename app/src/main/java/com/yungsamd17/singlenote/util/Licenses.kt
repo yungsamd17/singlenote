@@ -19,6 +19,7 @@ enum class LicenseKind(val label: String, val url: String) {
     MIT("MIT License", "https://opensource.org/license/mit"),
     Apache2("Apache License 2.0", "https://www.apache.org/licenses/LICENSE-2.0"),
     OFL("SIL Open Font License 1.1", "https://openfontlicense.org"),
+    BSD3("BSD 3-Clause License", "https://opensource.org/license/bsd-3-clause"),
 }
 
 /** One bundled component; [asset] is relative to `assets/licenses/`. */
@@ -179,6 +180,17 @@ val licenseSections: List<LicenseSection> =
                     sourceUrl = ANDROIDX_SOURCE,
                     copyrightYears = "2018-2026",
                     copyrightHolder = AOSP_HOLDER,
+                ),
+                LicenseEntry(
+                    id = "sqlcipher",
+                    name = "SQLCipher for Android",
+                    version = "4.21.0",
+                    kind = LicenseKind.BSD3,
+                    asset = "SQLCipher-BSD-3-Clause.txt",
+                    sourceUrl = "https://github.com/sqlcipher/sqlcipher-android",
+                    copyrightYears = "2008-2023",
+                    copyrightHolder = "ZETETIC LLC",
+                    copyrightInAsset = true,
                 ),
             ),
         ),

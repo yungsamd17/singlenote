@@ -57,9 +57,12 @@ trade-off:
 - **Pinned channel stays `IMPORTANCE_DEFAULT`** — the old `LOW` channel never
   surfaced on the lock screen and was replaced with `VISIBILITY_PRIVATE` plus a
   user toggle (`notify/PinNotification.kt`).
-- **`allowBackup="false"` stays** — plaintext DB/prefs must not go to Drive.
-  Backup is an explicit user export or a scheduled copy into a folder the user
-  chooses.
+- **`allowBackup="false"` stays** — the encrypted DB must never go to Drive
+  without its Keystore key, and backups are explicit user exports anyway.
+- **Backups stay unencrypted** — full backups and note exports are plain
+  JSON/text written through SAF, because they must stay restorable on a new
+  install where the old Keystore key no longer exists. Encryption at rest
+  covers the app's own database instead.
 - **Portrait lock stays on phones** — a deliberate scope decision; Android 16
   ignores the lock on screens 600 dp and wider, and large-screen layouts are
   tracked above.

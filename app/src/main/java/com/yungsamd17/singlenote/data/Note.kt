@@ -10,7 +10,12 @@ import androidx.room.PrimaryKey
     // SQLite treats NULLs as distinct, so archived rows (NULL) never
     // collide — only a second ACTIVE row violates the index. Every DAO
     // write keeps the slot in sync with `state`; see NotesDatabase.
-    indices = [Index(value = ["activeSlot"], unique = true)],
+    // The second index serves the two hot reads: the active note and the
+    // archive list both filter on `state` and order by `updatedAt`.
+    indices = [
+        Index(value = ["activeSlot"], unique = true),
+        Index(value = ["state", "updatedAt"]),
+    ],
 )
 data class Note(
     @PrimaryKey(autoGenerate = true) val id: Long = 0L,

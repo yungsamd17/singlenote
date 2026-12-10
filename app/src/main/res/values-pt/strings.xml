@@ -120,7 +120,7 @@
     <string name="about_title">Sobre o app</string>
     <string name="about_subtitle">Versão, legal e suporte</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">O Singlenote é um app de notas privado e offline, com uma nota ativa e um arquivo. As notas ficam sem cifrar no dispositivo; os backups opcionais vão para uma pasta à sua escolha. Sem contas ou rastreio.</string>
+    <string name="about_privacy_blurb">O Singlenote é um app de notas privado e offline, com uma nota ativa e um arquivo. Suas notas são criptografadas no dispositivo; os backups exportados continuam sem criptografia no local escolhido. Sem contas ou rastreio.</string>
     <string name="about_license">Licença</string>
     <string name="license_short">Licença MIT</string>
     <string name="license_intro">O Singlenote é gratuito e de código aberto. Toque em um componente para ler a licença e o código-fonte.</string>
@@ -182,7 +182,7 @@ DADOS COLETADOS
 Nenhum. Sem contas, sem análises, sem anúncios, sem identificadores de rastreamento.
 
 NO SEU DISPOSITIVO
-Sua nota e suas configurações ficam no armazenamento privado do app no seu dispositivo. Elas são armazenadas sem criptografia (banco de dados e preferências em texto simples): qualquer pessoa com acesso ao dispositivo desbloqueado pode lê-las. O backup automático está desativado, então nada é copiado para sua conta Google; desinstalar o app apaga tudo.
+Sua nota, seu arquivo e suas configurações ficam no armazenamento privado do app no seu dispositivo. O banco de dados de notas é criptografado com uma chave mantida pelo Android Keystore, então um arquivo de banco copiado não pode ser lido; as configurações do app continuam sem criptografia. Qualquer pessoa que use seu dispositivo desbloqueado ainda pode abrir o app e ler a nota. O backup automático está desativado, então nada é copiado para sua conta Google; desinstalar o app apaga tudo.
 
 COPIAR E COMPARTILHAR
 Copiar coloca texto simples na área de transferência do sistema; o sistema pode mostrar uma prévia e ele pode permanecer no histórico do teclado. Compartilhar envia texto simples para o app que você escolher. O texto compartilhado com o Singlenote pode virar uma nova nota (sua nota atual é arquivada primeiro, nunca excluída, e você pode desfazer) ou ser adicionado ao final; a ação Editar da notificação edita a nota em segundo plano sem abrir o app. Ao descartar a notificação fixada, a nota é desafixada.
@@ -191,7 +191,7 @@ PERMISSÕES
 Notificações (opcional): apenas para fixar sua nota e mantê-la visível. Serviço em primeiro plano (apenas com uma nota fixada): mantém a notificação e suas atualizações na tela de bloqueio ativas mesmo em dispositivos que encerram tarefas em segundo plano. Receptor de inicialização: restaura a nota fixada após reiniciar. Sem acesso à localização, câmera ou microfone.
 
 REDE
-A verificação de atualizações contata o GitHub uma vez na inicialização quando "Verificar atualizações ao iniciar" está ativado (padrão), e ao abrir as notas de versão ou tocar em "Verificar atualizações" em Configurações → Atualizações. Você pode desativar a verificação na inicialização lá. Sem contas, sem análises, nada mais é enviado a lugar nenhum.\n\nACESSO A ARQUIVOS E COMPARTILHAMENTO\nBackups e texto compartilhado com o Singlenote são ações opcionais, não permissões do app. O seletor abre apenas o arquivo escolhido; compartilhar com o app não exige acesso aos seus arquivos.\nOs backups permanecem onde você os salva até que você os exclua.
+A verificação de atualizações contata o GitHub uma vez na inicialização quando "Verificar atualizações ao iniciar" está ativado (padrão), e ao abrir as notas de versão ou tocar em "Verificar atualizações" em Configurações → Atualizações. Você pode desativar a verificação na inicialização lá. Sem contas, sem análises, nada mais é enviado a lugar nenhum.\n\nACESSO A ARQUIVOS E COMPARTILHAMENTO\nBackups e texto compartilhado com o Singlenote são ações opcionais, não permissões do app. O seletor abre apenas o arquivo escolhido; compartilhar com o app não exige acesso aos seus arquivos.\nOs backups não são criptografados e permanecem onde você os salva até que você os exclua.
 
 BACKUPS AUTOMÁTICOS
 Quando ativados, um backup completo é gravado conforme a frequência escolhida na pasta selecionada; os últimos sete backups automáticos são mantidos. As exportações manuais nunca são removidas. O agendamento usa o WorkManager, um agendador local; nenhum serviço do Google é contactado.</string>

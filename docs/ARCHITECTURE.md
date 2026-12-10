@@ -165,7 +165,7 @@ JVM tests use store/DAO fakes instead of Android storage. Interface changes must
 update every implementation and fake. UI timing, keyboard behavior, launcher
 scrolling and locale transitions additionally need device verification.
 
-Notes/settings are unencrypted in private app storage; cloud backup is disabled.
+Notes live in a SQLCipher-encrypted Room database whose passphrase is wrapped by an Android Keystore key; app settings remain unencrypted and cloud backup is disabled.
 Explicit backups use SAF and are unencrypted files in a location the user picks;
 imports read one chosen file, cap it at `BACKUP_MAX_BYTES` and deduplicate notes
 before writing. There are no accounts, analytics or tracking. `GithubReleases`

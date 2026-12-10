@@ -120,7 +120,7 @@
     <string name="about_title">Informazioni sull\'app</string>
     <string name="about_subtitle">Versione, note legali e supporto</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote è un\'app per note privata e offline, con una nota attiva e un archivio. Le note restano non crittografate sul dispositivo; i backup opzionali vanno in una cartella scelta. Nessun account o tracciamento.</string>
+    <string name="about_privacy_blurb">Singlenote è un\'app per note privata e offline, con una nota attiva e un archivio. Le note sono crittografate sul dispositivo; i backup esportati restano non crittografati nella posizione scelta. Nessun account o tracciamento.</string>
     <string name="about_license">Licenza</string>
     <string name="license_short">Licenza MIT</string>
     <string name="license_intro">Singlenote è gratuito e open source. Tocca un componente per leggere la licenza e il codice sorgente.</string>
@@ -182,7 +182,7 @@ DATI RACCOLTI
 Nessuno. Nessun account, nessuna analisi, nessuna pubblicità, nessun identificatore di tracciamento.
 
 SUL TUO DISPOSITIVO
-La tua nota e le impostazioni restano nello spazio privato dell\'app sul tuo dispositivo. Sono salvate non crittografate (database e preferenze in chiaro): chiunque abbia accesso al dispositivo sbloccato può leggerle. Il backup automatico è disattivato, quindi nulla viene copiato sul tuo account Google; disinstallare l\'app cancella tutto.
+La tua nota, il tuo archivio e le impostazioni restano nello spazio privato dell\'app sul tuo dispositivo. Il database delle note è crittografato con una chiave custodita da Android Keystore, quindi un file di database copiato non è leggibile; le impostazioni dell\'app restano non crittografate. Chiunque usi il tuo dispositivo sbloccato può comunque aprire l\'app e leggere la nota. Il backup automatico è disattivato, quindi nulla viene copiato sul tuo account Google; disinstallare l\'app cancella tutto.
 
 COPIA E CONDIVISIONE
 Copia mette il testo in chiaro negli appunti di sistema: il sistema può mostrarne un\'anteprima e può restare nella cronologia della tastiera. Condividi invia il testo in chiaro all\'app che scegli. Il testo condiviso con Singlenote può diventare una nuova nota (la nota attuale viene prima archiviata, mai eliminata, e puoi annullare) o essere aggiunto alla fine; l\'azione Modifica della notifica modifica la nota in background senza aprire l\'app. Scorrendo via la notifica fissata, la nota non è più fissata.
@@ -191,7 +191,7 @@ AUTORIZZAZIONI
 Notifiche (facoltative): solo per fissare la nota e mantenerla visibile. Servizio in primo piano (solo con una nota fissata): mantiene attive la notifica e le modifiche sulla schermata di blocco anche sui dispositivi che interrompono le attività in background. Ricevitore all\'avvio: ripristina la nota fissata dopo un riavvio. Nessun accesso a posizione, fotocamera o microfono.
 
 RETE
-Il controllo degli aggiornamenti contatta GitHub una volta all\'avvio se «Controlla gli aggiornamenti all\'avvio» è attivo (impostazione predefinita), e quando apri le note di rilascio o tocchi «Controlla gli aggiornamenti» in Impostazioni → Aggiornamenti. Puoi disattivare il controllo all\'avvio lì. Nessun account, nessuna analisi, nient\'altro viene mai inviato da nessuna parte.\n\nACCESSO AI FILE E CONDIVISIONE\nI backup e il testo condiviso con Singlenote sono azioni facoltative, non autorizzazioni dell\'app. Il selettore apre solo il file scelto; condividere con l\'app non richiede l\'accesso ai file.\nI backup restano dove li salvi finché non li elimini.
+Il controllo degli aggiornamenti contatta GitHub una volta all\'avvio se «Controlla gli aggiornamenti all\'avvio» è attivo (impostazione predefinita), e quando apri le note di rilascio o tocchi «Controlla gli aggiornamenti» in Impostazioni → Aggiornamenti. Puoi disattivare il controllo all\'avvio lì. Nessun account, nessuna analisi, nient\'altro viene mai inviato da nessuna parte.\n\nACCESSO AI FILE E CONDIVISIONE\nI backup e il testo condiviso con Singlenote sono azioni facoltative, non autorizzazioni dell\'app. Il selettore apre solo il file scelto; condividere con l\'app non richiede l\'accesso ai file.\nI backup restano non crittografati dove li salvi finché non li elimini.
 
 BACKUP AUTOMATICI
 Se attivati, un backup completo viene scritto secondo la frequenza scelta nella cartella selezionata; vengono conservati gli ultimi sette backup automatici. I backup manuali non vengono mai rimossi. La pianificazione usa WorkManager, uno schedulatore locale; nessun servizio Google viene contattato.</string>

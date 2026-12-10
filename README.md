@@ -31,7 +31,7 @@ See the [changelog](CHANGELOGS.md) for release history and pending changes.
 - **First-launch intro** — a short four-page tour with a live note preview, theme, accent, font and size controls, and pinned-notification setup; it appears once after a fresh install
 - **Widgets** — live preview and adjustable style, size, text and tap action when adding or long-pressing a widget
 - **Updates & languages** — release notes, update checks and 12 languages that follow the system; pick one in Settings → Language
-- **Privacy first** — offline, no accounts, analytics or tracking. Notes stay unencrypted on your device; backups stay where you save them. Notifications and a foreground service keep the pinned note accurate, and the only network use is update checks. No storage permission.
+- **Privacy first** — offline, no accounts, analytics or tracking. Notes are encrypted on your device; backups you export stay unencrypted where you save them. Notifications and a foreground service keep the pinned note accurate, and the only network use is update checks. No storage permission.
 
 ## Screenshots
 
@@ -71,6 +71,8 @@ Requires JDK 17 and the Android SDK (API 36). Open the project in Android Studio
 To install a separate debug preview alongside the release, build with
 `./gradlew -PpreviewBuild=true assembleDebug`. It uses the package
 `com.yungsamd17.singlenote.preview` and the launcher name **Singlenote Preview**.
+For a release-like preview that is much faster but still unshrunk (no R8), use
+`./gradlew -PpreviewBuild=true assemblePreview`.
 
 CI builds and tests every push to `main`; tagged releases (`v*`) automatically publish
 installable APKs to [Releases](https://github.com/yungsamd17/singlenote/releases).

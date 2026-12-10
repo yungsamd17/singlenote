@@ -139,10 +139,10 @@ class MigrationTest {
             db.execSQL(insert("old", updatedAt = 4, state = Note.STATE_ARCHIVED))
         }.close()
 
-        // The file is already at v3; opening it with Room proves the migrated
-        // schema is the one the DAO queries expect.
+        // The file is already migrated; opening it with Room proves the
+        // migrated schema is the one the DAO queries expect.
         val database = Room.databaseBuilder(context, AppDatabase::class.java, dbFile.absolutePath)
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
             .build()
         try {
             val active = runBlocking { database.noteDao().getActive() }
@@ -171,6 +171,7 @@ class MigrationTest {
                     ) {
                         if (oldVersion < 2) MIGRATION_1_2.migrate(db)
                         if (oldVersion < 3) MIGRATION_2_3.migrate(db)
+                        if (oldVersion < 4) MIGRATION_3_4.migrate(db)
                     }
                 })
                 .build()
@@ -181,23 +182,23 @@ class MigrationTest {
     }
 
     private fun openMigrated(): SQLiteDatabase {
-        // Re-open with the real migration path (v1/v2 file -> v3).
-        openHelper(version = 3) { error("the database already exists") }.close()
+        // Re-open with the real migration path (v1/v2 file -> current).
+        openHelper(version = 4) { error("the database already exists") }.close()
         return SQLiteDatabase.openDatabase(dbFile.absolutePath, null, SQLiteDatabase.OPEN_READWRITE)
     }
 
-    /** Compares the migrated table/index shape with a fresh Room-created v3 DB. */
+    /** Compares the migrated table/index shape with a fresh Room-created DB. */
     private fun assertSchemaMatchesCurrentRoom(migrated: SQLiteDatabase) {
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
         try {
             val current = database.openHelper.writableDatabase
             assertEquals(
-                "column shape drifted from the Room v3 schema",
+                "column shape drifted from the Room schema",
                 tableInfo(current),
                 tableInfo(migrated)
             )
             assertEquals(
-                "index shape drifted from the Room v3 schema",
+                "index shape drifted from the Room schema",
                 indexInfo(current),
                 indexInfo(migrated)
             )

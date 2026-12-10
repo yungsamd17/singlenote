@@ -120,7 +120,7 @@
     <string name="about_title">Over de app</string>
     <string name="about_subtitle">Versie, juridisch en ondersteuning</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote is een privé-offline notitie-app met één actieve notitie en een archief. Notities blijven onversleuteld op je apparaat; optionele back-ups gaan naar een map naar keuze. Geen accounts of tracking.</string>
+    <string name="about_privacy_blurb">Singlenote is een privé-offline notitie-app met één actieve notitie en een archief. Je notities worden op je apparaat versleuteld; geëxporteerde back-ups blijven onversleuteld op de locatie die je kiest. Geen accounts of tracking.</string>
     <string name="about_license">Licentie</string>
     <string name="license_short">MIT-licentie</string>
     <string name="license_intro">Singlenote is gratis en open source. Tik op een component om de licentie en broncode te lezen.</string>
@@ -182,7 +182,7 @@ VERZAMELDE GEGEVENS
 Geen. Geen accounts, geen analyses, geen advertenties, geen tracking-identificatoren.
 
 OP JE APPARAAT
-Je notitie en instellingen blijven in de privéopslag van de app op je apparaat. Ze worden onversleuteld opgeslagen (database en voorkeuren als platte tekst): iedereen met toegang tot je ontgrendelde apparaat kan ze lezen. Automatische back-up staat uit, dus er wordt niets naar je Google-account gekopieerd; als je de app verwijdert, is alles weg.
+Je notitie, je archief en je instellingen blijven in de privéopslag van de app op je apparaat. De notitiedatabase is versleuteld met een sleutel die Android Keystore bewaart, dus een gekopieerd databasebestand is niet leesbaar; de app-instellingen blijven onversleuteld. Iedereen die je ontgrendelde apparaat gebruikt, kan de app nog steeds openen en de notitie lezen. Automatische back-up staat uit, dus er wordt niets naar je Google-account gekopieerd; als je de app verwijdert, is alles weg.
 
 KOPIËREN EN DELEN
 Kopiëren zet platte tekst op het klembord van het systeem; het systeem kan een voorbeeld tonen en de tekst kan in de toetsenbordgeschiedenis blijven staan. Delen stuurt platte tekst naar de app die je kiest. Gedeelde tekst kan een nieuwe notitie worden (je huidige notitie wordt eerst gearchiveerd, nooit verwijderd, en je kunt ongedaan maken) of aan het einde worden toegevoegd; de Bewerken-actie van de melding past de notitie op de achtergrond aan zonder de app te openen. Als je de vastgemaakte melding wegveegt, wordt de notitie niet langer vastgemaakt.
@@ -191,7 +191,7 @@ MACHTIGINGEN
 Meldingen (optioneel): alleen om je notitie vast te maken zodat die zichtbaar blijft. Voorgrondservice (alleen met een vastgemaakte notitie): houdt de melding en de updates voor het vergrendelscherm actief, ook op apparaten die achtergrondtaken stoppen. Ontvanger bij opstarten: herstelt de vastgemaakte notitie na een herstart. Geen toegang tot locatie, camera of microfoon.
 
 NETWERK
-Bij het controleren op updates wordt eenmaal bij het opstarten contact met GitHub opgenomen als «Bij opstarten controleren op updates» aan staat (standaard), en wanneer je releaseopmerkingen opent of «Controleren op updates» tikt in Instellingen → Updates. Je kunt de controle bij opstarten daar uitzetten. Geen accounts, geen analyses, niets anders wordt ooit ergens heen gestuurd.\n\nBESTANDS- EN DEELTOEGANG\nBack-ups en tekst die je met Singlenote deelt zijn optionele acties, geen app-machtigingen. De bestandskiezer opent alleen het bestand dat jij kiest; delen met de app vereist geen toegang tot je bestanden.\nBack-ups blijven op de gekozen locatie tot je ze verwijdert.
+Bij het controleren op updates wordt eenmaal bij het opstarten contact met GitHub opgenomen als «Bij opstarten controleren op updates» aan staat (standaard), en wanneer je releaseopmerkingen opent of «Controleren op updates» tikt in Instellingen → Updates. Je kunt de controle bij opstarten daar uitzetten. Geen accounts, geen analyses, niets anders wordt ooit ergens heen gestuurd.\n\nBESTANDS- EN DEELTOEGANG\nBack-ups en tekst die je met Singlenote deelt zijn optionele acties, geen app-machtigingen. De bestandskiezer opent alleen het bestand dat jij kiest; delen met de app vereist geen toegang tot je bestanden.\nBack-ups zijn onversleuteld en blijven op de gekozen locatie tot je ze verwijdert.
 
 AUTOMATISCHE BACK-UPS
 Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar de gekozen map geschreven; de laatste zeven automatische back-ups worden bewaard. Handmatige exports worden nooit verwijderd. Planning gebruikt WorkManager, een lokale taakplanner; er wordt geen Google-service benaderd.</string>

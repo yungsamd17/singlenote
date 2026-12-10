@@ -120,9 +120,19 @@ Libraries
     Source: https://github.com/androidx/androidx/tree/androidx-main/work
     Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
+12. SQLCipher for Android (net.zetetic:sqlcipher-android 4.21.0) — encrypts
+    the note database at rest.
+
+    Copyright (c) 2008-2023, ZETETIC LLC. All rights reserved.
+    Licensed under the BSD 3-Clause License. You may obtain a copy
+    of the License at https://opensource.org/license/bsd-3-clause
+
+    Source: https://github.com/sqlcipher/sqlcipher-android
+    Full text: app/src/main/assets/licenses/SQLCipher-BSD-3-Clause.txt
+
 Icons
 
-12. Material Symbols — "license" and "format_paint" glyphs (About and
+13. Material Symbols — "license" and "format_paint" glyphs (About and
     Settings screens).
 
     Copyright 2014-2026 Google LLC.
@@ -133,7 +143,7 @@ Icons
     Browse: https://fonts.google.com/icons
     Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-13. Bootstrap Icons — "sticky-fill" glyph used for the launcher icon and the
+14. Bootstrap Icons — "sticky-fill" glyph used for the launcher icon and the
     About header mark (recolored, composed with s17 Labs Icon Maker,
     https://s17labs.github.io/tools/icon-maker/).
 
@@ -145,7 +155,7 @@ Icons
 
 Fonts
 
-14. Google Sans Flex
+15. Google Sans Flex
 
     Copyright 2015 The Google Sans Flex Authors
     (https://github.com/googlefonts/googlesans-flex).
@@ -154,7 +164,7 @@ Fonts
     Bundled font: app/src/main/res/font/google_sans_flex.ttf
     Full text: app/src/main/assets/licenses/GoogleSansFlex-OFL.txt
 
-15. Inter
+16. Inter
 
     Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
     Licensed under the SIL Open Font License 1.1.
@@ -162,7 +172,7 @@ Fonts
     Bundled font: app/src/main/res/font/inter.ttf
     Full text: app/src/main/assets/licenses/Inter-OFL.txt
 
-16. Roboto Slab
+17. Roboto Slab
 
     Copyright 2015 The Roboto Slab Project Authors
     (https://github.com/googlefonts/robotoslab).

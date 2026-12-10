@@ -12,9 +12,10 @@
         No analytics, no tracking; see the Privacy Policy in the app. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- No cloud backup: the Room DB and DataStore prefs are plaintext,
-        so nothing is copied to Drive. Uninstalling deletes everything;
-        see the Privacy Policy in the app. -->
+    <!-- No cloud backup: the encrypted Room database must never leave the
+        device without its Keystore key, and the DataStore prefs are not
+        backed up either. Uninstalling deletes everything; see the Privacy
+        Policy in the app. -->
     <application
         android:name=".SinglenoteApplication"
         android:allowBackup="false"

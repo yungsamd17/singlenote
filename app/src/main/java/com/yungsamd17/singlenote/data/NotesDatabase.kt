@@ -7,6 +7,10 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.SupportSQLiteOpenHelper
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import com.yungsamd17.singlenote.util.Diagnostics
+import com.yungsamd17.singlenote.util.startupTrace
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -14,8 +18,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
 const val ACTION_NOTE_UPDATED = "com.yungsamd17.singlenote.NOTE_UPDATED"
 
@@ -24,7 +30,7 @@ const val ACTION_NOTE_UPDATED = "com.yungsamd17.singlenote.NOTE_UPDATED"
 // generated baseline is committed; migrations are covered by MigrationTest
 // (raw legacy schema -> Room validation), because versions 1 and 2 predate
 // schema export and cannot be regenerated from the current entity.
-@Database(entities = [Note::class], version = 3, exportSchema = true)
+@Database(entities = [Note::class], version = 4, exportSchema = true)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
@@ -34,13 +40,142 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun get(context: Context): AppDatabase =
             instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    "singlenote.db"
-                ).addMigrations(MIGRATION_1_2, MIGRATION_2_3).build().also { instance = it }
+                instance ?: create(context.applicationContext).also { instance = it }
             }
+
+        /**
+         * Opens the note database with SQLCipher. The key is wrapped by an
+         * Android Keystore key (see [DatabaseKeyStore]).
+         *
+         * Nothing touches the key on the main thread: the Keystore unwrap, the
+         * SQLCipher library load and the legacy-key rekey are deferred to the
+         * first real open, which Room runs on its query executor. Only a
+         * plaintext install, which needs a one-time migration anyway, reads the
+         * key here on the thread that opens the database for the first time.
+         */
+        private fun create(context: Context): AppDatabase {
+            val databaseFile = context.getDatabasePath(DatabaseEncryption.DATABASE_NAME)
+            if (!DatabaseEncryption.isPlaintext(databaseFile)) {
+                return encrypted(context, EncryptedStorageFactory(context))
+            }
+            val keyStore = DatabaseKeyStore.get(context)
+            System.loadLibrary("sqlcipher")
+            val target = SupportOpenHelperFactory(keyStore.getOrCreateKey().sqlCipherKey())
+            return try {
+                DatabaseEncryption.migrateIfNeeded(
+                    context,
+                    FrameworkSQLiteOpenHelperFactory(),
+                    target,
+                )
+                keyStore.markRawFormat()
+                encrypted(context, target)
+            } catch (error: Exception) {
+                // Keep the app usable when the one-time copy fails: the
+                // plaintext database is intact, so open it and retry on the
+                // next launch instead of locking the user out of their notes.
+                // Only fall back when that file is still there; opening a
+                // missing database would create an empty one and hide the loss.
+                Diagnostics.failure("database", error)
+                if (!DatabaseEncryption.isPlaintext(databaseFile)) throw error
+                plaintext(context)
+            }
+        }
+
+        private fun encrypted(
+            context: Context,
+            factory: SupportSQLiteOpenHelper.Factory,
+        ): AppDatabase =
+            Room.databaseBuilder(context, AppDatabase::class.java, DatabaseEncryption.DATABASE_NAME)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .openHelperFactory(factory)
+                .build()
+
+        private fun plaintext(context: Context): AppDatabase =
+            Room.databaseBuilder(context, AppDatabase::class.java, DatabaseEncryption.DATABASE_NAME)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                .build()
     }
+}
+
+/**
+ * Defers the Keystore unwrap and the SQLCipher library load until Room opens
+ * the database, which happens on its query executor, never on the main thread.
+ * The delegate is cached for the process, so the passphrase is unwrapped once.
+ */
+private class EncryptedStorageFactory(private val context: Context) :
+    SupportSQLiteOpenHelper.Factory {
+
+    @Volatile
+    private var delegate: SupportSQLiteOpenHelper.Factory? = null
+
+    override fun create(
+        configuration: SupportSQLiteOpenHelper.Configuration,
+    ): SupportSQLiteOpenHelper = delegate().create(configuration)
+
+    private fun delegate(): SupportSQLiteOpenHelper.Factory =
+        delegate ?: synchronized(this) { delegate ?: build().also { delegate = it } }
+
+    private fun build(): SupportSQLiteOpenHelper.Factory {
+        startupTrace.mark("db:key.start")
+        val keyStore = DatabaseKeyStore.get(context)
+        val key = keyStore.getOrCreateKey()
+        startupTrace.mark("db:key")
+        System.loadLibrary("sqlcipher")
+        startupTrace.mark("db:library")
+        if (key.raw) return SupportOpenHelperFactory(key.sqlCipherKey())
+        return rekeyLegacy(keyStore, key)
+    }
+
+    /**
+     * Early preview builds passed the random bytes as a passphrase, so
+     * SQLCipher ran PBKDF2 on every database connection. Copy the database into
+     * the raw-key format once; if that fails, keep the legacy key so the notes
+     * stay readable.
+     *
+     * Runs on Room's query executor only for an install that predates the
+     * raw-key format; the migration's own queries use the rest of the pool.
+     */
+    private fun rekeyLegacy(
+        keyStore: DatabaseKeyStore,
+        key: DatabaseKey,
+    ): SupportSQLiteOpenHelper.Factory {
+        val legacy = SupportOpenHelperFactory(key.sqlCipherKey())
+        val raw = SupportOpenHelperFactory(key.asRaw().sqlCipherKey())
+        val databaseFile = context.getDatabasePath(DatabaseEncryption.DATABASE_NAME)
+        return try {
+            runBlocking { DatabaseEncryption.migrate(context, databaseFile, legacy, raw) }
+            keyStore.markRawFormat()
+            raw
+        } catch (error: Exception) {
+            Diagnostics.failure("database", error)
+            // A crash after the swap but before the marker would leave a
+            // raw-key database behind: finish the marker instead of going back
+            // to a key that can no longer open it.
+            if (canOpen(raw)) {
+                keyStore.markRawFormat()
+                raw
+            } else {
+                legacy
+            }
+        }
+    }
+
+    private fun canOpen(factory: SupportSQLiteOpenHelper.Factory): Boolean =
+        try {
+            val database =
+                Room.databaseBuilder(context, AppDatabase::class.java, DatabaseEncryption.DATABASE_NAME)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .openHelperFactory(factory)
+                    .build()
+            try {
+                runBlocking { database.noteDao().getActive() }
+            } finally {
+                database.close()
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
 }
 
 // Adds the activeSlot single-ACTIVE-row guard (see Note). Pre-existing
@@ -67,6 +202,14 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
         db.execSQL("ALTER TABLE notes ADD COLUMN editedAt INTEGER")
         db.execSQL("ALTER TABLE notes ADD COLUMN archivedAt INTEGER")
         db.execSQL("UPDATE notes SET archivedAt = updatedAt WHERE state = ${Note.STATE_ARCHIVED}")
+    }
+}
+
+// Serves both hot reads: the active note and the archive list filter on
+// `state` and order by `updatedAt`, so the index covers filter and sort.
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_notes_state_updatedAt ON notes(state, updatedAt)")
     }
 }
 
