@@ -120,7 +120,7 @@
     <string name="about_title">Uygulama hakkında</string>
     <string name="about_subtitle">Sürüm, yasal bilgiler ve destek</string>
     <string name="about_version_line">v%1$s • %2$d</string>
-    <string name="about_privacy_blurb">Singlenote, bir aktif not ve arşivi olan gizli, çevrimdışı bir not uygulaması. Notlar cihazınızda şifresiz kalır; isteğe bağlı yedekler seçtiğiniz bir klasöre kaydedilir. Hesap veya takip yok.</string>
+    <string name="about_privacy_blurb">Singlenote, bir aktif not ve arşivi olan gizli, çevrimdışı bir not uygulaması. Notlarınız cihazınızda şifrelenir; dışa aktardığınız yedekler seçtiğiniz konumda şifresiz kalır. Hesap veya takip yok.</string>
     <string name="about_license">Lisans</string>
     <string name="license_short">MIT Lisansı</string>
     <string name="license_intro">Singlenote ücretsiz ve açık kaynaklıdır. Lisansını ve kaynak kodunu okumak için bir bileşene dokunun.</string>
@@ -182,7 +182,7 @@ TOPLANAN VERİLER
 Hiçbiri. Hesap, analiz, reklam veya izleme tanımlayıcısı yoktur.
 
 CİHAZINIZDA
-Notunuz ve ayarlarınız cihazınızdaki uygulamanın özel alanında kalır. Şifrelenmeden saklanırlar (düz metin veritabanı ve tercihler): kilidi açık cihazınıza erişimi olan herkes bunları okuyabilir. Otomatik yedekleme kapalıdır, bu yüzden Google hesabınıza hiçbir şey kopyalanmaz; uygulamayı kaldırmak her şeyi siler.
+Notunuz, arşiviniz ve ayarlarınız cihazınızdaki uygulamanın özel alanında kalır. Not veritabanı Android Keystore\'un tuttuğu bir anahtarla şifrelenir, bu yüzden kopyalanan bir veritabanı dosyası okunamaz; uygulama ayarları şifresiz kalır. Kilidi açık cihazınızı kullanan herkes yine de uygulamayı açıp notu okuyabilir. Otomatik yedekleme kapalıdır, bu yüzden Google hesabınıza hiçbir şey kopyalanmaz; uygulamayı kaldırmak her şeyi siler.
 
 KOPYALAMA VE PAYLAŞMA
 Kopyala, düz metni sistem panosuna koyar; sistem bir önizleme gösterebilir ve metin klavye geçmişinde kalabilir. Paylaş, düz metni seçtiğiniz uygulamaya gönderir. Singlenote ile paylaşılan metin yeni bir not olabilir (geçerli notunuz önce arşivlenir, asla silinmez ve geri alabilirsiniz) veya sonuna eklenebilir; bildirimdeki Düzenle eylemi notu arka planda düzenler, uygulamayı açmaz. Sabitlenmiş bildirimi kaydırıp kaldırmak notun sabitlemesini kaldırır.
@@ -191,7 +191,7 @@ Kopyala, düz metni sistem panosuna koyar; sistem bir önizleme gösterebilir ve
 Bildirimler (isteğe bağlı): yalnızca notunuzu sabitleyip görünür tutmak için. Ön plan servisi (yalnızca bir not sabitlenmişken): arka plan işlerini durduran cihazlarda bile bildirimi ve kilit ekranı güncellemelerini etkin tutar. Açılış alıcısı: yeniden başlatmadan sonra sabitlenmiş notu geri getirir. Konum, kamera veya mikrofon erişimi yoktur.
 
 AĞ
-Güncelleme denetimi, "Başlatma sırasında güncellemeleri denetle" açıksa (varsayılan) başlatmada bir kez, ayrıca sürüm notlarını açtığınızda veya Ayarlar → Güncellemeler bölümünde "Güncellemeleri denetle"ye dokunduğunuzda GitHub ile iletişim kurar. Başlatmadaki denetimi oradan kapatabilirsiniz. Hesap yok, analiz yok, başka hiçbir şey hiçbir yere gönderilmez.\n\nDOSYA ERİŞİMİ VE PAYLAŞMA\nYedekler ve Singlenote ile paylaşılan metin isteğe bağlı işlemlerdir, uygulama izinleri değildir. Dosya seçici yalnızca seçtiğiniz dosyayı açar; uygulamaya paylaşım dosya erişimi gerektirmez.\nYedekler, siz silene kadar kaydettiğiniz yerde kalır.
+Güncelleme denetimi, "Başlatma sırasında güncellemeleri denetle" açıksa (varsayılan) başlatmada bir kez, ayrıca sürüm notlarını açtığınızda veya Ayarlar → Güncellemeler bölümünde "Güncellemeleri denetle"ye dokunduğunuzda GitHub ile iletişim kurar. Başlatmadaki denetimi oradan kapatabilirsiniz. Hesap yok, analiz yok, başka hiçbir şey hiçbir yere gönderilmez.\n\nDOSYA ERİŞİMİ VE PAYLAŞMA\nYedekler ve Singlenote ile paylaşılan metin isteğe bağlı işlemlerdir, uygulama izinleri değildir. Dosya seçici yalnızca seçtiğiniz dosyayı açar; uygulamaya paylaşım dosya erişimi gerektirmez.\nYedekler şifresizdir ve siz silene kadar kaydettiğiniz yerde kalır.
 
 OTOMATİK YEDEKLER
 Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılır; son yedi otomatik yedek saklanır. Elle yapılan dışa aktarımlar asla silinmez. Zamanlama, yerel bir iş zamanlayıcı olan WorkManager\'ı kullanır; hiçbir Google servisine başvurulmaz.</string>

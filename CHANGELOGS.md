@@ -8,12 +8,14 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Encrypted note storage.** The note database is now encrypted at rest with SQLCipher, and its random key is wrapped by a key held in Android Keystore, so a copied database file cannot be read. Existing notes migrate in place on the first launch after updating. Exported backups stay unencrypted files in the location you choose.
 - **Last backup status on Backup & restore.** The screen now opens with a card showing when the last backup ran, whether it was manual or automatic, and a warning when scheduled backups are overdue.
 - **Open link in the editor.** Selecting a link shows an **Open link** action in the system text-selection menu, next to Copy, Paste, Cut and Select all.
 - **Skip the intro.** The first onboarding page has a **Skip** button left of Next; it closes the intro without the Back button's border.
 
 ### Changed
 
+- **Much faster launch.** The database key is unwrapped off the main thread, the first note query is warmed before the editor asks for it, the settings file is read once, and the active-note and archive queries use a new index. Getting to a ready editor now takes a fraction of the previous time.
 - **Backup and export filenames carry the date and time.** Manual backups are `singlenote-manual-…`, scheduled ones `singlenote-scheduled-…`, and notes exports `singlenote-notes-…`, so saving again no longer overwrites the previous file.
 - **Notes-only exports include the active note.** JSON and plain-text exports start with the note on the main screen, then the archive. Importing a JSON export puts it back in the main view when it is empty; it never overwrites the note already there.
 - **Clearer backup and restore messages.** Every action now reports what actually happened: a notes export no longer claims a backup was saved, and an import that only brings the active note back says so.
@@ -26,6 +28,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **A note could be lost when editing before it loaded.** If you typed, archived or deleted in the window before the stored note appeared, the empty editor could overwrite it. The editor now waits for the stored note before it becomes editable.
 - **Plain-text notes export no longer gains a `.json` extension.** Text exports now use a plain-text save picker instead of the JSON one.
 - **The toolbar follows the theme instantly.** Switching the theme no longer leaves the top bar on the old colors for a moment: every top bar now repaints in the same frame as the rest of the screen.
 - **Widget customization opens in your theme.** The system widget configuration screen waits for the stored theme before it draws, so it no longer flashes the system theme (for example a dark toolbar over a light app) and then switches.

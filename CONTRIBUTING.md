@@ -32,6 +32,8 @@ setup, SDK/build-tool troubleshooting, and a separately installable preview.
 
 ```bash
 ./gradlew -PpreviewBuild=true assembleDebug
+# release-like preview without R8, for real performance checks
+./gradlew -PpreviewBuild=true assemblePreview
 ./gradlew testDebugUnitTest lintDebug
 ```
 

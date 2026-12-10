@@ -151,17 +151,30 @@ qemu-user with a small amd64 sysroot, and points AGP at the wrapped aapt2 with
 The preview has separate notes, settings, permissions and widgets. It starts as a
 fresh installation and does not import the release app's data. Each rebuild
 writes to the same APK path, so copy/rename an APK before switching variants if
-you need to keep both artifacts. Preview mode is a Gradle property, not another
-build type; keep passing it for every preview build or install command.
+you need to keep both artifacts. Preview mode is a Gradle property; keep passing
+it for every preview build or install command.
+
+For judging real performance, build the release-like preview instead:
+
+```bash
+./gradlew -PpreviewBuild=true assemblePreview
+```
+
+It uses the same application ID and launcher label and is signed with the same
+local debug key, but it is **not debuggable** and does not run R8: Compose runs
+close to shipping speed while the code stays unshrunk. Its APK is written to
+`app/build/outputs/apk/preview/app-preview.apk`.
 
 With a compatible device/emulator and USB or wireless debugging:
 
 ```bash
 ./gradlew -PpreviewBuild=true installDebug
+# or, for the release-like preview:
+./gradlew -PpreviewBuild=true installPreview
 ```
 
 Or copy the APK to the device's Downloads folder and tap it in Files. Android
-may ask you to allow installation from that file manager. Debug builds from a
+may ask you to allow installation from that file manager. Builds from a
 different local signing key may not update an existing preview. Keep your debug
 key consistent; uninstalling a preview deletes its own notes and settings.
 
