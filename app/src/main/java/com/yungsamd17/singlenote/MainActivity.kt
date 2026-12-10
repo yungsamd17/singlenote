@@ -73,6 +73,7 @@ import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.AppShortcuts
 import com.yungsamd17.singlenote.util.Diagnostics
 import com.yungsamd17.singlenote.util.ActionSecurity
+import com.yungsamd17.singlenote.util.startupTrace
 import com.yungsamd17.singlenote.util.GithubReleases
 import com.yungsamd17.singlenote.widget.refreshSinglenoteWidgets
 import androidx.lifecycle.lifecycleScope
@@ -259,34 +260,31 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val release = updateRelease
-            val themeMode by produceState<String?>(
-                initialValue = null,
-                producer = {
-                    NotePreferences.get(applicationContext).themeMode.collect { value = it }
-                }
-            )
-            val accent by produceState<String?>(
-                initialValue = null,
-                producer = {
-                    NotePreferences.get(applicationContext).accentColor.collect { value = it }
-                }
-            )
             val preferences = NotePreferences.get(applicationContext)
-            val dynamic by produceState<Boolean?>(null) { preferences.dynamicColors.collect { value = it } }
-            val amoled by produceState<Boolean?>(null) { preferences.amoled.collect { value = it } }
-            val monochrome by produceState<Boolean?>(null) { preferences.monochrome.collect { value = it } }
-            val appFont by produceState<String?>(null) { preferences.appFont.collect { value = it } }
-            val appIcon by produceState<String?>(null) { preferences.appIcon.collect { value = it } }
-            if (dynamic == null || amoled == null || monochrome == null || appFont == null || appIcon == null) return@setContent
+            // One subscription for the whole first frame. The gate below still
+            // waits for the real stored values, so the no-flash behavior is
+            // unchanged; it just costs one collector instead of seven.
+            val startup by produceState<NotePreferences.StartupAppearance?>(null) {
+                preferences.startupAppearance.collect { value = it }
+            }
             // Paint nothing until the stored theme arrives: falling back to
             // the system theme/default accent first would flash a wrong-theme
             // frame over the matched launch window (see onCreate) on every
             // cold start where the two disagree.
-            if (themeMode == null || accent == null) return@setContent
+            val appearance = startup ?: return@setContent
             // Locals: delegated properties keep their nullable type (and
             // can't be smart-cast), so re-assert non-null here.
-            val theme: String = themeMode ?: return@setContent
-            val accentKey: String = accent ?: return@setContent
+            val theme: String = appearance.themeMode
+            val accentKey: String = appearance.accentColor
+            val dynamic = appearance.dynamicColors
+            val amoled = appearance.amoled
+            val monochrome = appearance.monochrome
+            val appFont = appearance.appFont
+            val appIcon = appearance.appIcon
+            // The theme gate is the last thing between launch and the first
+            // real composition: marked so the diagnostics can split preference
+            // loading from note loading.
+            startupTrace.mark("ui:content")
             // First-launch intro. The check is remembered across recreation
             // so a rotation while the dialog is open can't trigger a second
             // read (or re-show it after it was finished).
@@ -317,7 +315,11 @@ class MainActivity : ComponentActivity() {
             }
             var iconInitialized by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             LaunchedEffect(appIcon, accentKey) {
-                val changed = com.yungsamd17.singlenote.util.AppIcon.apply(this@MainActivity, appIcon ?: "default", accentKey)
+                // Component toggles are PackageManager IPC: keep them off the
+                // frame that is still building the first screen.
+                val changed = withContext(Dispatchers.IO) {
+                    com.yungsamd17.singlenote.util.AppIcon.apply(this@MainActivity, appIcon, accentKey)
+                }
                 if (iconInitialized && changed) finishAndRemoveTask()
                 iconInitialized = true
             }
@@ -333,15 +335,15 @@ class MainActivity : ComponentActivity() {
                 lastDarkTheme = darkTheme
                 applyBarAppearance(darkTheme)
             }
-            val baseScheme = if (dynamic == true && Build.VERSION.SDK_INT >= 31) {
+            val baseScheme = if (dynamic && Build.VERSION.SDK_INT >= 31) {
                 if (darkTheme) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
             } else accentScheme(accentKey, darkTheme)
             // Monochrome replaces every color role with a shade of gray, so
             // it wins over both the accent and the wallpaper colors.
-            val colorScheme = if (monochrome == true) baseScheme.toMonochrome() else baseScheme
+            val colorScheme = if (monochrome) baseScheme.toMonochrome() else baseScheme
             MaterialTheme(
-                typography = com.yungsamd17.singlenote.ui.appTypography(appFont ?: "system"),
-                colorScheme = if (amoled == true && darkTheme) colorScheme.copy(
+                typography = com.yungsamd17.singlenote.ui.appTypography(appFont),
+                colorScheme = if (amoled && darkTheme) colorScheme.copy(
                     background = androidx.compose.ui.graphics.Color.Black,
                     surface = androidx.compose.ui.graphics.Color.Black
                 ) else colorScheme

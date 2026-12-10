@@ -11,7 +11,11 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_MEDIUM
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_SMALL
 import com.yungsamd17.singlenote.data.ArchiveStore
 import com.yungsamd17.singlenote.data.NoteStore
+import com.yungsamd17.singlenote.data.StartupNoteCache
+import com.yungsamd17.singlenote.util.Diagnostics
 import com.yungsamd17.singlenote.util.MAX_NOTE_LENGTH
+import com.yungsamd17.singlenote.util.startupTrace
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,17 +110,54 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
 
     init {
         viewModelScope.launch {
+            val noteLoaded = CompletableDeferred<Unit>()
+            var firstNote = true
+            // The warm-up already read the stored note before composition:
+            // adopting it here saves the editor a second query round trip.
+            // Consumed once per process; the flow below stays the truth.
+            if (StartupNoteCache.isLoaded()) {
+                val cached = StartupNoteCache.get()
+                StartupNoteCache.reset()
+                adopt(cached)
+                firstNote = false
+                startupTrace.mark("note:first")
+                noteLoaded.complete(Unit)
+            }
             // Continuous truth: notification actions and the archive screen
             // change the database without this ViewModel involved. Adopting
             // every emission keeps a resumed editor in sync (an archived or
             // deleted note clears it at once). Own saves re-emit the same
             // note id, which adopt() ignores, so typing is never disturbed.
-            launch { store.activeNote.collect { adopt(it) } }
+            launch {
+                store.activeNote.collect { note ->
+                    adopt(note)
+                    if (firstNote) {
+                        firstNote = false
+                        // The user-visible end of the first read: the startup
+                        // timings in Diagnostics hang off this mark.
+                        startupTrace.mark("note:first")
+                        noteLoaded.complete(Unit)
+                    }
+                }
+            }
             // DataStore/Room first emissions are the stored truth (the
-            // StateFlow defaults above are only a pre-load stand-in).
-            combine(store.textSize, store.fontFamily) { _, _ -> Unit }.first()
-            store.lineSpacing.first()
+            // StateFlow defaults above are only a pre-load stand-in). One
+            // collector for all three: three separate first() reads would
+            // each subscribe to the same DataStore flow.
+            combine(store.textSize, store.fontFamily, store.lineSpacing) { _, _, _ -> Unit }.first()
+            startupTrace.mark("editor:prefs")
+            // Never hand the editor an empty field before the stored note is
+            // adopted: a save, archive or delete in that window would write
+            // the empty text over the real note and lose it.
+            noteLoaded.await()
             _ready.value = true
+            startupTrace.mark("editor:ready")
+            Diagnostics.event(
+                "startup",
+                "editor ready ${startupTrace.duration("app:create", "editor:ready") ?: "?"}ms " +
+                    "(note ${startupTrace.duration("db:open", "note:first") ?: "?"}ms, " +
+                    "prefs ${startupTrace.duration("note:first", "editor:prefs") ?: "?"}ms)",
+            )
         }
     }
 

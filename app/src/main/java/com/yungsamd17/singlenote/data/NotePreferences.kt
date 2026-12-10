@@ -100,6 +100,56 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         }.toMap()
 
     /**
+     * Reads the settings file once so the first composition finds it cached
+     * instead of paying the file read on the frame that is already busy.
+     */
+    suspend fun warmUp() {
+        context.settingsDataStore.data.first()
+    }
+
+    /**
+     * Everything the first composed frame needs, read in one subscription.
+     * Collecting the individual flows would subscribe seven times to the same
+     * DataStore snapshot.
+     */
+    data class StartupAppearance(
+        val themeMode: String,
+        val accentColor: String,
+        val dynamicColors: Boolean,
+        val amoled: Boolean,
+        val monochrome: Boolean,
+        val appFont: String,
+        val appIcon: String,
+    )
+
+    val startupAppearance: Flow<StartupAppearance> =
+        context.settingsDataStore.data.map { prefs ->
+            val dynamic =
+                resolveDynamicColors(
+                    prefs[KEY_DYNAMIC_COLORS],
+                    prefs[KEY_ACCENT],
+                    Build.VERSION.SDK_INT >= 31,
+                )
+            val monochrome = prefs[KEY_MONOCHROME] ?: false
+            // The launch window is painted before the first frame: keep the
+            // flags there so it can match the scheme.
+            context.getSharedPreferences("launch_theme", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("dynamic", dynamic)
+                .putBoolean("monochrome", monochrome)
+                .apply()
+            StartupAppearance(
+                themeMode = prefs[KEY_THEME] ?: THEME_SYSTEM,
+                accentColor = resolveAccentColor(prefs[KEY_ACCENT]),
+                dynamicColors = dynamic,
+                amoled = prefs[KEY_AMOLED] ?: false,
+                monochrome = monochrome,
+                appFont = prefs[KEY_APP_FONT] ?: "system",
+                appIcon = prefs[KEY_APP_ICON] ?: "default",
+            )
+        }
+
+    /**
      * Auto-backup settings belong to this install (a backup from another
      * device must not repoint the folder or change the schedule), so they are
      * deliberately absent from the backup format and survive a restore.

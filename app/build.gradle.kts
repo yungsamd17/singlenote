@@ -60,6 +60,19 @@ android {
             )
             signingConfig = signingConfigs.getByName("release")
         }
+        if (providers.gradleProperty("previewBuild").orNull == "true") {
+            // Release-like preview for judging real performance: no R8 (the
+            // requested build), but none of the debug flags either, so Compose
+            // runs at shipping speed. Debug-signed on purpose: it is a local
+            // test artifact with its own .preview application id, never a
+            // release, and the release keystore stays out of local builds.
+            create("preview") {
+                initWith(getByName("release"))
+                isMinifyEnabled = false
+                isShrinkResources = false
+                signingConfig = signingConfigs.getByName("debug")
+            }
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
