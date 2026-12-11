@@ -17,8 +17,10 @@ project follows [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Much faster launch.** The database key is unwrapped off the main thread, the first note query is warmed before the editor asks for it, the settings file is read once, and the active-note and archive queries use a new index. Getting to a ready editor now takes a fraction of the previous time.
+- **Less work on every launch.** WorkManager starts only when the widget or backup schedule actually needs it, the launch update check runs at most once a day, and launcher shortcuts are republished only when their labels change.
 - **Onboarding is a full screen.** The first-launch intro now opens as its own screen instead of a dialog over the editor, so the editor is never visible or tappable before it, and the intro appears with the first frame.
 - **Onboarding uses the full screen.** The intro fills the screen with even spacing between its sections and the buttons pinned at the bottom, instead of leaving empty bands or stretching the gaps.
+- **Onboarding previews share one settings read.** The four simultaneously composed intro pages no longer subscribe to the same preferences four times.
 - **Backup and export filenames carry the date and time.** Manual backups are `singlenote-manual-…`, scheduled ones `singlenote-scheduled-…`, and notes exports `singlenote-notes-…`, so saving again no longer overwrites the previous file.
 - **Notes-only exports include the active note.** JSON and plain-text exports start with the note on the main screen, then the archive. Importing a JSON export puts it back in the main view when it is empty; it never overwrites the note already there.
 - **Clearer backup and restore messages.** Every action now reports what actually happened: a notes export no longer claims a backup was saved, and an import that only brings the active note back says so.

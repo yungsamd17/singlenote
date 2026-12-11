@@ -27,6 +27,9 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
 - [ ] **Performance** — cold start under 700 ms on a mid-range device and no
   StrictMode violations (add a debug-only StrictMode harness), no notify
   `SecurityException`, and bounded widget repaint while typing.
+- [ ] **Baseline profile** — generate a startup baseline profile on a device or
+  emulator (macrobenchmark module). Only library profiles are merged today, so
+  first-launch JIT remains the largest startup cost.
 - [ ] **Widget regression watch** — re-test on MIUI/One UI after any Glance
   bump; the in-process render deliberately compensates for their worker
   behaviour.

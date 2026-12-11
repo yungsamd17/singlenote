@@ -93,6 +93,12 @@ Restored language tags are applied immediately on Android 13+; on Android 10–1
 the tag is stored and applied on the next launch, because a restore runs on the
 application context with no activity to reconfigure.
 
+At process start the settings file is warmed on IO and the first frame waits on
+one `StartupAppearance` snapshot (`NotePreferences.startupAppearance`), so the
+no-flash theme gate never pays for a cold disk read. Auto-backup compares a
+stored schedule fingerprint before touching WorkManager, which is initialized
+on demand rather than by a startup provider.
+
 Language is separate: `AppLanguage` uses Android per-app locales on Android 13+
 and SharedPreferences plus a context/resource override on Android 10–12. An empty
 tag follows the system. The activity handles locale/layout-direction changes in
@@ -124,8 +130,9 @@ Launcher caching and monochrome themed icons remain under launcher control.
   content and starts the reply as a new note), with Add to note and Off as the
   other choices. Turning off notifications also clears the pinned preference.
 - `util/AppShortcuts.kt`: dynamic launcher shortcuts (New note, Archive,
-  Settings). They are published at runtime and after a language change, and
-  their intents carry the same action token as the widget and notification.
+  Settings). They are published at runtime and republished only when their
+  labels or the locale change, and their intents carry the same action token as
+  the widget and notification.
 - `ShareNoteActivity`: exported `ACTION_SEND` / `text/plain` share-sheet target.
   It forwards only the shared text to MainActivity with the app's own token;
   NoteScreen shows a bottom sheet to replace the current note or append the
