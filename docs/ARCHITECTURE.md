@@ -24,6 +24,19 @@ as its navigation start destination. Actions that start the app from outside
 (widget, tile, notification, share sheet or launcher shortcut) bypass it and
 open on the note screen instead.
 
+Every cold start first shows the platform starting window
+(`Theme.Singlenote.Starting`, installed before `super.onCreate`) as a plain
+themed background with no icon — it can appear before onboarding state is
+known, so the logo never lives there; it dismisses at the first frame with
+no animation. Only a plain first launch heading for onboarding draws the
+logo, in Compose inside `OnboardingScreen`: onboarding composes underneath
+invisible and untappable while the logo rests at the center for at least
+900ms since install (`FirstLaunchSplash`, process-wide so a recreation
+neither restarts the clock nor replays a finished reveal), then flies up
+into the welcome hero card over 500ms as the page elements fade/rise in
+with a stagger. Later launches, external starts and reduced-motion first
+launches skip the logo entirely and keep the fastest path to the editor.
+
 ## Note data flow
 
 ```text
