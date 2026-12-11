@@ -51,6 +51,7 @@ import com.yungsamd17.singlenote.BuildConfig
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.util.GithubReleases
 import com.yungsamd17.singlenote.util.MarkdownText
+import com.yungsamd17.singlenote.util.shortenFullChangelogLink
 import com.yungsamd17.singlenote.util.stripLeadingVersionHeading
 
 /**
@@ -82,9 +83,11 @@ fun UpdateDialog(
     val downloadUrl = release.downloadUrl(BuildConfig.DEBUG) ?: release.htmlUrl
     val notes =
         remember(release.body, release.tag) {
-            stripLeadingVersionHeading(
-                    release.body,
-                    listOf(release.tag, latest, "v$latest"),
+            shortenFullChangelogLink(
+                    stripLeadingVersionHeading(
+                        release.body,
+                        listOf(release.tag, latest, "v$latest"),
+                    )
                 )
                 .ifBlank { context.getString(R.string.changelog_empty_notes) }
         }
