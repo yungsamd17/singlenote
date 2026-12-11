@@ -242,12 +242,10 @@ class MainActivity : ComponentActivity() {
         receiveExternalAction(intent)
         val splashScreen = installSplashScreen()
         firstLaunchSplash.install(externalStart = isExternalStart())
-        // The splash logo shows from the first instant on every launch.
-        // Normal and external launches release it at the first frame; a
-        // plain first launch holds it for the minimum, then the same-sized
-        // Compose logo in onboarding takes over the motion (no exit
-        // animation on the system splash itself — the handoff is seamless).
-        splashScreen.setKeepOnScreenCondition { firstLaunchSplash.shouldKeepOnScreen() }
+        // The starting window is only a plain themed background (no logo —
+        // it can appear before onboarding state is known), so dismiss it the
+        // moment the first frame is ready: no hold and no exit animation on
+        // any launch. A first launch draws its logo in Compose instead.
         splashScreen.setOnExitAnimationListener { provider -> provider.remove() }
         super.onCreate(savedInstanceState)
         // Launcher shortcuts are published at runtime so their intents can

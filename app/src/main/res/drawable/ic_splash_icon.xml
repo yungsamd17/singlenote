@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Splash logo (light mode): the launcher foreground glyph alone, in the
-     launcher background's dark ink, on the light launch background.
-     drawable-night/ carries the cream twin. The onboarding reveal draws
-     this same glyph at splash size (tinted onBackground in Compose). -->
+<!-- First-launch Compose logo: the launcher foreground glyph alone. The
+     overlay and brand hero tint it with the theme's onBackground, so this
+     single file serves both modes. Never referenced by the system splash. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
