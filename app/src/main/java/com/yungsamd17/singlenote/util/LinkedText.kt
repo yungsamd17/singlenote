@@ -163,6 +163,21 @@ fun linkify(source: String, linkColor: Color = Color.Unspecified): AnnotatedStri
 }
 
 /**
+ * Turns the release-notes footer "**Full Changelog**: <compare-url>" into a
+ * short "[Full Changelog](<url>)" link, so the changelog shows one short
+ * label instead of the long compare URL. The destination is unchanged, and
+ * lines in any other shape are left alone.
+ */
+fun shortenFullChangelogLink(markdown: String): String {
+    val pattern = Regex("""^\*\*Full Changelog\*\*:\s*(https?://\S+)\s*$""")
+    return markdown.lines().joinToString("\n") { line ->
+        val match = pattern.matchEntire(line.trim())
+        if (match == null) line
+        else "[Full Changelog](${match.groupValues[1].trimEnd('.', ',', ';', ':', '!', '?', ')')})"
+    }
+}
+
+/**
  * Drops a leading version line ("v0.3.3", "# v0.3.3") from release notes —
  * the sheet title already shows the version, so repeating it is noise.
  */

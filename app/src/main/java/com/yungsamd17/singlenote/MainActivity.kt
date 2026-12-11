@@ -38,6 +38,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.yungsamd17.singlenote.BuildConfig
@@ -56,7 +57,7 @@ import com.yungsamd17.singlenote.ui.LicenseDetailScreen
 import com.yungsamd17.singlenote.ui.LicenseListScreen
 import com.yungsamd17.singlenote.ui.NoteScreen
 import com.yungsamd17.singlenote.ui.NoteViewModel
-import com.yungsamd17.singlenote.ui.OnboardingDialog
+import com.yungsamd17.singlenote.ui.OnboardingScreen
 import com.yungsamd17.singlenote.ui.PrivacyScreen
 import com.yungsamd17.singlenote.ui.SettingsScreen
 import com.yungsamd17.singlenote.ui.SettingsViewModel
@@ -285,34 +286,22 @@ class MainActivity : ComponentActivity() {
             // real composition: marked so the diagnostics can split preference
             // loading from note loading.
             startupTrace.mark("ui:content")
-            // First-launch intro. The check is remembered across recreation
-            // so a rotation while the dialog is open can't trigger a second
-            // read (or re-show it after it was finished).
-            var onboardingChecked by rememberSaveable { mutableStateOf(false) }
-            var showOnboarding by rememberSaveable { mutableStateOf(false) }
-            LaunchedEffect(Unit) {
-                if (!onboardingChecked) {
-                    // Actions that started the app (a widget tap, quick
-                    // capture, a shared text, a notification or a launcher
-                    // shortcut) keep their destination instead of being
-                    // covered by the intro. The intro waits for a plain
-                    // launch.
-                    val external = widgetAction != null || quickCapture ||
-                        sharedText != null || openFromNotification || pendingRoute != null
-                    val preferences = NotePreferences.get(applicationContext)
-                    val completed = preferences.onboardingCompleted.first()
-                    // Updating from a build that predates the intro leaves
-                    // the flag absent even though the install is in use. Any
-                    // saved note marks it done, so updates never replay it.
-                    val inUse = !completed && (
-                        repository.getActive()?.content?.isNotBlank() == true ||
-                            repository.archivedNotes.first().isNotEmpty()
-                    )
-                    if (inUse) preferences.setOnboardingCompleted(true)
-                    onboardingChecked = true
-                    showOnboarding = !external && !completed && !inUse
-                }
-            }
+            // First-launch intro. The decision is made here, synchronously
+            // with the first composition, from the onboarding flag that rides
+            // along with the gated appearance above: no second read after the
+            // editor is already showing, and no Room check for saved notes.
+            // An install that predates the intro and already has notes sees
+            // it once (Skip is on the first page); a fresh install has no
+            // notes to check for, so waiting on that query only delayed the
+            // intro. Actions that started the app (a widget tap, quick
+            // capture, a shared text, a notification or a launcher shortcut)
+            // keep their destination instead of being covered by the intro.
+            // The intro waits for a plain launch.
+            var onboardingFinished by rememberSaveable { mutableStateOf(false) }
+            val external = widgetAction != null || quickCapture ||
+                sharedText != null || openFromNotification || pendingRoute != null
+            val startOnboarding = !onboardingFinished && !external && !appearance.onboardingCompleted
+            val startDestination = if (startOnboarding) "onboarding" else "note"
             var iconInitialized by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             LaunchedEffect(appIcon, accentKey) {
                 // Component toggles are PackageManager IPC: keep them off the
@@ -350,9 +339,12 @@ class MainActivity : ComponentActivity() {
             ) {
                 // Dialogs must be composed inside MaterialTheme so they pick
                 // up the stored theme, accent, monochrome/AMOLED mode and font.
+                val navController = rememberNavController()
+                SideEffect { navControllerRef = navController }
                 // The first-launch intro comes first: an update prompt waits
-                // until the intro is closed instead of stacking dialogs.
-                if (release != null && !showOnboarding) {
+                // until the intro is closed instead of stacking on top of it.
+                val currentDestination by navController.currentBackStackEntryAsState()
+                if (release != null && currentDestination?.destination?.route != "onboarding") {
                     UpdateDialog(
                         release = release,
                         onDismiss = { updateRelease = null },
@@ -370,8 +362,6 @@ class MainActivity : ComponentActivity() {
                     window.decorView.setBackgroundColor(background)
                 }
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    val navController = rememberNavController()
-                    SideEffect { navControllerRef = navController }
                     // A launcher shortcut that started the app before the
                     // NavHost existed: open its destination now.
                     LaunchedEffect(pendingRoute) {
@@ -445,7 +435,7 @@ class MainActivity : ComponentActivity() {
                     }
                     NavHost(
                         navController = navController,
-                        startDestination = "note",
+                        startDestination = startDestination,
                         // Slide + fade page transitions, kept short on purpose:
                         // sliding full screens recomposes every frame, so a
                         // long slide janks on slower devices.
@@ -474,6 +464,36 @@ class MainActivity : ComponentActivity() {
                             ) + fadeOut(animationSpec = motionSpec(AppMotion.FAST_MS))
                         }
                     ) {
+                        // The first screen on a fresh install. Leaving it
+                        // pops it off the stack, so Back from the editor
+                        // never returns to it.
+                        composable("onboarding") {
+                            OnboardingScreen(
+                                viewModel = settingsViewModel,
+                                onFinished = { languageTag ->
+                                    // Leave the intro before applying the
+                                    // previewed language, so the configuration
+                                    // change lands on the note screen instead
+                                    // of restarting the intro. The flag write
+                                    // below is async, so remember it here too:
+                                    // a configuration change that recreates
+                                    // the activity before the write lands must
+                                    // not replay the intro.
+                                    onboardingFinished = true
+                                    navController.navigate("note") {
+                                        popUpTo("onboarding") { inclusive = true }
+                                        launchSingleTop = true
+                                    }
+                                    lifecycleScope.launch(Dispatchers.IO) {
+                                        NotePreferences.get(applicationContext).setOnboardingCompleted(true)
+                                    }
+                                    // Re-applying the same tag is a cheap no-op and
+                                    // clears a leftover platform locale when the
+                                    // user went back to following the device.
+                                    AppLanguage.setLanguage(this@MainActivity, languageTag)
+                                },
+                            )
+                        }
                         composable(
                             "note",
                             // The archive is the one screen that comes from
@@ -620,25 +640,6 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() },
                             )
                         }
-                    }
-                    if (showOnboarding) {
-                        OnboardingDialog(
-                            viewModel = settingsViewModel,
-                            onFinished = { languageTag ->
-                                // Close the intro before applying the
-                                // previewed language, so the configuration
-                                // change lands on the note screen instead of
-                                // restarting the dialog.
-                                showOnboarding = false
-                                lifecycleScope.launch(Dispatchers.IO) {
-                                    NotePreferences.get(applicationContext).setOnboardingCompleted(true)
-                                }
-                                // Re-applying the same tag is a cheap no-op and
-                                // clears a leftover platform locale when the
-                                // user went back to following the device.
-                                AppLanguage.setLanguage(this@MainActivity, languageTag)
-                            },
-                        )
                     }
                 }
             }

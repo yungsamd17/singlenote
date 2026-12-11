@@ -33,7 +33,7 @@ Kotlin + Jetpack Compose (Material 3), Room, DataStore Preferences, Glance widge
 
 ```
 app/src/main/java/com/yungsamd17/singlenote/
-  MainActivity.kt      # Compose NavHost: note / archive / settings / settings/* / terms / privacy / license, theme from DataStore
+  MainActivity.kt      # Compose NavHost: onboarding / note / archive / settings / settings/* / terms / privacy / license, theme from DataStore
   data/
     Note.kt            # Room entity
     NoteDao.kt         # queries (active note + archive)
@@ -41,7 +41,7 @@ app/src/main/java/com/yungsamd17/singlenote/
     NotePreferences.kt # DataStore prefs + preference keys/constants
   ui/
     NoteScreen.kt / NoteViewModel.kt       # editor + top bar (archive, pin, menu)
-    OnboardingDialog.kt                    # four-page first-launch intro with live note visuals
+    OnboardingScreen.kt                    # four-page first-launch intro with live note visuals, as the first screen
     ArchiveScreen.kt / ArchiveViewModel.kt # restore/delete archived notes
     SettingsScreen.kt / SettingsViewModel.kt
     AboutScreen.kt     # about card, changelog sheet
@@ -67,7 +67,7 @@ Key patterns:
 - `AppLanguage` manages Android per-app locales on Android 13+ and a SharedPreferences/context override on Android 10–12. The activity handles `locale|layoutDirection` changes in place; preserve the themed background and snapshot crossfade when modifying this flow. Our own stored choice is the source of truth for the picker: the platform keeps an explicit locale after the app asked to follow the device, and it dispatches no configuration change when that locale matches the device language — so the stored choice decides what the picker shows.
 - Links and light markdown live in those strings as `[label](url)` and render via `LinkedText` / `MarkdownText` (`util/LinkedText.kt`): accent-colored, shown without the `https://` prefix. Bare URLs, emails, `#1234` issue refs, `@mentions` and `**bold**` linkify/style automatically; `#` / `##` / `###` become headings.
 - Settings other than app language persist via `NotePreferences` (DataStore). Expose flows as `StateFlow` with `SharingStarted.WhileSubscribed(5000)` in ViewModels.
-- The first-launch intro lives in `ui/OnboardingDialog.kt`: four pages over the dimmed editor, driven by the `onboarding_completed` DataStore flag. Show it only on a plain first launch, skip external starts, treat an install with a note or archive as already onboarded, and keep every page string translated. Page 2 writes the same theme, accent, font and size preferences as Settings, so the dimmed editor updates live. Page 1's language card previews through `AppLanguage.localizedContext` and applies the choice only when the intro closes, so the first language switch never restarts the dialog; keep the activity's `ActivityResultRegistryOwner` provided for page 3's notification-permission launcher.
+- The first-launch intro lives in `ui/OnboardingScreen.kt`: four pages as a full screen, the NavHost start destination on a fresh install, driven by the `onboarding_completed` DataStore flag. Show it only on a plain first launch, skip external starts, and keep every page string translated. The start destination is decided synchronously with the first composition from the flag (which rides along with the gated startup appearance), never from a Room check: an install that predates the intro and already has notes sees it once, with Skip on the first page. Page 2 writes the same theme, accent, font and size preferences as Settings, so the preview updates live. Page 1's language card previews through `AppLanguage.localizedContext` and applies the choice only when the intro closes, so the first language switch never restarts the screen; keep the activity's `ActivityResultRegistryOwner` provided for page 3's notification-permission launcher.
 - Note edits debounce-save (500ms) and flush on ON_STOP; repository broadcasts `ACTION_NOTE_UPDATED` so widget/tile/notification refresh.
 - Room schema export is on (`exportSchema = true`): every version bump writes `app/schemas/<database>/<version>.json` and that file is committed. Ship the migration and a test with it — `MigrationTest` rebuilds the legacy schemas and diffs them against a fresh database, `NoteDaoTest` runs the DAO against real SQLite (Robolectric). Keep the destructive-migration fallback absent.
 - Archive import/export lives in `util/ArchiveFile.kt` (`buildArchiveJson` / `buildArchiveText` / `parseArchive` / `filterDuplicateNotes`), not in the screen. Keep the `format`/`version` markers, reject foreign or newer files with a clear error, and cover every change with `ArchiveFileTest`. Plain-text import has no markers: it splits on `ARCHIVE_TEXT_SEPARATOR`, stamps imported notes with the current time, and must never turn malformed JSON into a single text note. Imports are deduplicated before writing — content + creation time for JSON, content only for text — and the UI reports added/skipped counts from `ArchiveViewModel.importArchived`.

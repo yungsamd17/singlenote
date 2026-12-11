@@ -179,6 +179,19 @@ class NotePreferencesTest {
     }
 
     @Test
+    fun startupAppearanceCarriesTheOnboardingFlag() = runBlocking {
+        val prefs = preferences
+
+        // The first screen is decided from this one snapshot, so the flag
+        // must ride along with the theme instead of a second read. Reset it
+        // first: another test in this class may already have finished it.
+        prefs.setOnboardingCompleted(false)
+        assertEquals(false, prefs.startupAppearance.first().onboardingCompleted)
+        prefs.setOnboardingCompleted(true)
+        assertEquals(true, prefs.startupAppearance.first().onboardingCompleted)
+    }
+
+    @Test
     fun systemAccentResolvesToTheDefaultAccent() {
         assertEquals(
             NotePreferences.ACCENT_DEFAULT,

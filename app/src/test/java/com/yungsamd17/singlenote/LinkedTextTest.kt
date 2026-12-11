@@ -1,5 +1,6 @@
 package com.yungsamd17.singlenote
 
+import com.yungsamd17.singlenote.util.shortenFullChangelogLink
 import com.yungsamd17.singlenote.util.stripLeadingVersionHeading
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -47,5 +48,27 @@ class LinkedTextTest {
     @Test
     fun blankInputStaysBlank() {
         assertEquals("", stripLeadingVersionHeading("\n  \n", names))
+    }
+
+    @Test
+    fun shortensFullChangelogFooterToLabel() {
+        val body =
+            "## Added\n- something\n\n**Full Changelog**: https://github.com/yungsamd17/singlenote/compare/v1.2.0...v1.3.0"
+        assertEquals(
+            "## Added\n- something\n\n[Full Changelog](https://github.com/yungsamd17/singlenote/compare/v1.2.0...v1.3.0)",
+            shortenFullChangelogLink(body)
+        )
+    }
+
+    @Test
+    fun leavesBodyWithoutFooterAlone() {
+        val body = "## Fixed\n- something"
+        assertEquals(body, shortenFullChangelogLink(body))
+    }
+
+    @Test
+    fun leavesOtherFullChangelogLinesAlone() {
+        val body = "See the Full Changelog at https://example.com for details"
+        assertEquals(body, shortenFullChangelogLink(body))
     }
 }

@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -30,6 +31,7 @@ import com.yungsamd17.singlenote.BuildConfig
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.util.GithubReleases
 import com.yungsamd17.singlenote.util.MarkdownText
+import com.yungsamd17.singlenote.util.shortenFullChangelogLink
 import com.yungsamd17.singlenote.util.stripLeadingVersionHeading
 
 /**
@@ -48,9 +50,11 @@ internal suspend fun loadInstalledChangelog(): GithubReleases.Release? =
             } ?: releases.firstOrNull()
         val core = (picked?.tag ?: installed).trimStart('v', 'V')
         picked?.copy(
-            body = stripLeadingVersionHeading(
-                picked.body,
-                listOf(picked.tag, core, "v$core"),
+            body = shortenFullChangelogLink(
+                stripLeadingVersionHeading(
+                    picked.body,
+                    listOf(picked.tag, core, "v$core"),
+                )
             )
         )
     } catch (_: Exception) {
@@ -114,13 +118,15 @@ fun ChangelogSheet(
                             Text(stringResource(R.string.action_retry))
                         }
                     }
-                // Blank while the notes load: no spinner flash for a fetch
-                // that usually resolves in a beat.
+                // Material 3 spinner while the notes load; it clears as soon
+                // as the notes arrive or the fetch fails (error state above).
                 release == null ->
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier.fillMaxWidth().padding(vertical = 32.dp),
-                    ) {}
+                    ) {
+                        CircularProgressIndicator()
+                    }
                 else ->
                     MarkdownText(
                         markdown = release.body.ifBlank { context.getString(R.string.changelog_empty_notes) },

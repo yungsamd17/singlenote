@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,13 +119,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -150,14 +150,17 @@ import kotlin.math.roundToInt
 private const val ONBOARDING_PAGE_COUNT = 4
 
 /**
- * First-launch introduction: four pages over the dimmed main screen.
+ * First-launch introduction: four pages as the first screen on a fresh
+ * install. The intro is a NavHost destination, not a dialog over the editor,
+ * so no editor is visible or tappable before it.
  *
- * Each page is composed side by side and the container takes the tallest one,
- * so stepping or swiping never resizes the dialog. Shorter pages are centred
- * in that space; a page that cannot fit scrolls vertically.
+ * Each page is composed side by side and fills the same pager area above the
+ * pinned footer, so stepping or swiping never resizes the screen. A page
+ * keeps one even gap between its sections and centers the group in that
+ * area, and a page that cannot fit scrolls vertically instead.
  */
 @Composable
-fun OnboardingDialog(
+fun OnboardingScreen(
     viewModel: SettingsViewModel,
     onFinished: (String) -> Unit,
 ) {
@@ -174,7 +177,7 @@ fun OnboardingDialog(
             "Onboarding needs the activity's ActivityResultRegistryOwner"
         }
     // The intro previews a language without applying it: the localized context
-    // keeps the first switch from restarting the dialog through an activity
+    // keeps the first switch from restarting the screen through an activity
     // configuration change. The choice is applied once, on Done.
     var languageTag by rememberSaveable { mutableStateOf(AppLanguage.getLanguageTag(activityContext)) }
     val localizedContext =
@@ -193,43 +196,39 @@ fun OnboardingDialog(
         }
     }
 
-    Dialog(
-        onDismissRequest = {},
-        properties = DialogProperties(
-            dismissOnBackPress = false,
-            dismissOnClickOutside = false,
-            usePlatformDefaultWidth = false,
-            decorFitsSystemWindows = false,
-        ),
+    CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalConfiguration provides localizedContext.resources.configuration,
+        LocalActivityResultRegistryOwner provides activityResultOwner,
     ) {
-        CompositionLocalProvider(
-            LocalContext provides localizedContext,
-            LocalConfiguration provides localizedContext.resources.configuration,
-            LocalActivityResultRegistryOwner provides activityResultOwner,
+        // A full screen on the theme background, not a card over the editor:
+        // the intro is the first thing the user sees, and there is nothing
+        // behind it to peek at or tap. The content uses the full phone
+        // width with standard padding, capped only so it stays readable on
+        // large screens and tablets.
+        Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = MaterialTheme.colorScheme.background,
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    // Standard Material 3 scrim: the main screen stays readable
-                    // so the live preview on page 2 is visible behind the card.
-                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.32f))
-                    .windowInsetsPadding(WindowInsets.safeDrawing)
-                    .padding(horizontal = 20.dp, vertical = 24.dp),
-                contentAlignment = Alignment.Center,
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
+                contentAlignment = Alignment.TopCenter,
             ) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().widthIn(max = 440.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    tonalElevation = 6.dp,
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = 560.dp)
+                        .padding(horizontal = 24.dp, vertical = 16.dp),
                 ) {
-                    Column(Modifier.padding(24.dp)) {
                         BoxWithConstraints(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                // Takes the tallest page, but never more than the
-                                // room left above the fixed footer.
-                                .weight(1f, fill = false)
+                                // Takes all the room above the fixed footer,
+                                // so the footer stays pinned at the bottom
+                                // and every page is the same height.
+                                .weight(1f)
                                 .clipToBounds()
                                 .onSizeChanged { pageWidthPx = it.width.toFloat() }
                                 .draggable(
@@ -262,14 +261,13 @@ fun OnboardingDialog(
                                 )
                         ) {
                             val widthPx = with(LocalDensity.current) { maxWidth.toPx() }
+                            // The pager's height is the viewport each page
+                            // fills; see OnboardingPage.
+                            val pageMinHeight = maxHeight
                             repeat(ONBOARDING_PAGE_COUNT) { index ->
                                 Box(
                                     modifier = Modifier
-                                        .fillMaxWidth()
-                                        // Centre a shorter page in the tallest
-                                        // page's space instead of leaving a dead
-                                        // band at the bottom.
-                                        .align(Alignment.Center)
+                                        .fillMaxSize()
                                         .graphicsLayer {
                                             translationX = (index - page) * widthPx + offset.value
                                         }
@@ -284,10 +282,24 @@ fun OnboardingDialog(
                                             active = page == 0,
                                             languageTag = languageTag,
                                             onLanguageSelected = { languageTag = it },
+                                            minHeight = pageMinHeight,
                                         )
-                                        1 -> CustomizePage(viewModel, active = page == 1)
-                                        2 -> PinnedPage(viewModel, active = page == 2)
-                                        else -> DonePage(viewModel, active = page == 3, languageTag = languageTag)
+                                        1 -> CustomizePage(
+                                            viewModel,
+                                            active = page == 1,
+                                            minHeight = pageMinHeight,
+                                        )
+                                        2 -> PinnedPage(
+                                            viewModel,
+                                            active = page == 2,
+                                            minHeight = pageMinHeight,
+                                        )
+                                        else -> DonePage(
+                                            viewModel,
+                                            active = page == 3,
+                                            languageTag = languageTag,
+                                            minHeight = pageMinHeight,
+                                        )
                                     }
                                 }
                             }
@@ -304,7 +316,7 @@ fun OnboardingDialog(
                                 } else {
                                     // The intro previews the language locally; hand
                                     // the choice to the host so it can close the
-                                    // dialog before applying it.
+                                    // screen before applying it.
                                     onFinished(languageTag)
                                 }
                             },
@@ -314,7 +326,6 @@ fun OnboardingDialog(
             }
         }
     }
-}
 
 @Composable
 private fun OnboardingFooter(
@@ -406,14 +417,25 @@ private fun OnboardingFooter(
     }
 }
 
-// The page area is scrollable vertically so a short screen never clips the
-// content; the horizontal swipe stays with the pager.
+// A page fills the pager area with one even rhythm between its sections.
+// The scrolling column is given the pager height as its minimum — a
+// scrolling region measures its content with an unbounded height, so without
+// that floor the column would wrap its content and the group would sit at
+// the top. The sections keep a fixed 20dp gap and the group is centered in
+// the area, so a sparse page has balanced margins instead of the giant
+// stretched gaps SpaceBetween left between its sections. A page that cannot
+// fit still scrolls vertically; the horizontal swipe stays with the pager.
 @Composable
-private fun OnboardingPage(content: @Composable () -> Unit) {
+private fun OnboardingPage(
+    minHeight: Dp,
+    content: @Composable () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
+            .defaultMinSize(minHeight = minHeight),
+        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
     ) {
         content()
     }
@@ -512,27 +534,28 @@ private fun WelcomePage(
     active: Boolean,
     languageTag: String,
     onLanguageSelected: (String) -> Unit,
+    minHeight: Dp,
 ) {
-    OnboardingPage {
+    OnboardingPage(minHeight) {
         ShowcaseNoteCard(viewModel, active, completed = false)
-        Spacer(Modifier.height(18.dp))
-        PageHeadline(stringResource(R.string.onboarding_page1_title), active)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.onboarding_welcome_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(14.dp))
-        FeatureRow(Icons.Outlined.PushPin, stringResource(R.string.onboarding_bullet_pin))
-        FeatureRow(Icons.Outlined.Bolt, stringResource(R.string.onboarding_bullet_quick))
-        FeatureRow(Icons.Outlined.WifiOff, stringResource(R.string.onboarding_bullet_offline))
-        Spacer(Modifier.height(14.dp))
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_page1_title), active)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.onboarding_welcome_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Column(Modifier.fillMaxWidth()) {
+            FeatureRow(Icons.Outlined.PushPin, stringResource(R.string.onboarding_bullet_pin))
+            FeatureRow(Icons.Outlined.Bolt, stringResource(R.string.onboarding_bullet_quick))
+            FeatureRow(Icons.Outlined.WifiOff, stringResource(R.string.onboarding_bullet_offline))
+        }
         LanguageCard(
             selectedTag = languageTag,
             onSelect = onLanguageSelected,
         )
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -832,6 +855,7 @@ private fun ShowcaseNoteCard(
                 style = noteTextStyle(style),
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -839,7 +863,11 @@ private fun ShowcaseNoteCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun CustomizePage(viewModel: SettingsViewModel, active: Boolean) {
+private fun CustomizePage(
+    viewModel: SettingsViewModel,
+    active: Boolean,
+    minHeight: Dp,
+) {
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
     val accent by viewModel.accentColor.collectAsStateWithLifecycle()
     val font by viewModel.fontFamily.collectAsStateWithLifecycle()
@@ -847,30 +875,32 @@ private fun CustomizePage(viewModel: SettingsViewModel, active: Boolean) {
     val amoled by viewModel.amoled.collectAsStateWithLifecycle()
     val style = rememberNoteStyle(viewModel)
 
-    OnboardingPage {
-        PageHeadline(stringResource(R.string.onboarding_customize_title), active)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = stringResource(R.string.onboarding_customize_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
+    OnboardingPage(minHeight) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_customize_title), active)
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = stringResource(R.string.onboarding_customize_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         NotePreviewCard(style)
-        Spacer(Modifier.height(16.dp))
-        ControlLabel(stringResource(R.string.settings_theme))
-        Spacer(Modifier.height(6.dp))
-        SegmentedOptions(
-            options = THEMES,
-            selected = theme,
-            label = { themeOptionLabel(it) },
-            onSelect = viewModel::setThemeMode,
-        )
-        Spacer(Modifier.height(12.dp))
-        ControlLabel(stringResource(R.string.settings_accent))
-        Spacer(Modifier.height(8.dp))
-        AccentSwatches(selected = accent, onSelect = viewModel::setAccentColor)
-        Spacer(Modifier.height(12.dp))
+        Column(Modifier.fillMaxWidth()) {
+            ControlLabel(stringResource(R.string.settings_theme))
+            Spacer(Modifier.height(6.dp))
+            SegmentedOptions(
+                options = THEMES,
+                selected = theme,
+                label = { themeOptionLabel(it) },
+                onSelect = viewModel::setThemeMode,
+            )
+        }
+        Column(Modifier.fillMaxWidth()) {
+            ControlLabel(stringResource(R.string.settings_accent))
+            Spacer(Modifier.height(8.dp))
+            AccentSwatches(selected = accent, onSelect = viewModel::setAccentColor)
+        }
         AmoledCard(
             checked = amoled,
             onCheckedChange = { enabled ->
@@ -882,25 +912,26 @@ private fun CustomizePage(viewModel: SettingsViewModel, active: Boolean) {
                 }
             },
         )
-        Spacer(Modifier.height(12.dp))
-        ControlLabel(stringResource(R.string.settings_font))
-        Spacer(Modifier.height(6.dp))
-        SegmentedOptions(
-            options = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF),
-            selected = font,
-            label = { fontOptionLabel(it) },
-            onSelect = viewModel::setFontFamily,
-        )
-        Spacer(Modifier.height(12.dp))
-        ControlLabel(stringResource(R.string.settings_text_size))
-        Spacer(Modifier.height(6.dp))
-        SegmentedOptions(
-            options = SIZES,
-            selected = size,
-            label = { sizeOptionLabel(it) },
-            onSelect = viewModel::setTextSize,
-        )
-        Spacer(Modifier.height(8.dp))
+        Column(Modifier.fillMaxWidth()) {
+            ControlLabel(stringResource(R.string.settings_font))
+            Spacer(Modifier.height(6.dp))
+            SegmentedOptions(
+                options = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF),
+                selected = font,
+                label = { fontOptionLabel(it) },
+                onSelect = viewModel::setFontFamily,
+            )
+        }
+        Column(Modifier.fillMaxWidth()) {
+            ControlLabel(stringResource(R.string.settings_text_size))
+            Spacer(Modifier.height(6.dp))
+            SegmentedOptions(
+                options = SIZES,
+                selected = size,
+                label = { sizeOptionLabel(it) },
+                onSelect = viewModel::setTextSize,
+            )
+        }
     }
 }
 
@@ -949,6 +980,7 @@ private fun NotePreviewCard(style: OnboardingNoteStyle) {
             style = noteTextStyle(style),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -1072,7 +1104,11 @@ private fun AmoledCard(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
 }
 
 @Composable
-private fun PinnedPage(viewModel: SettingsViewModel, active: Boolean) {
+private fun PinnedPage(
+    viewModel: SettingsViewModel,
+    active: Boolean,
+    minHeight: Dp,
+) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
@@ -1100,17 +1136,17 @@ private fun PinnedPage(viewModel: SettingsViewModel, active: Boolean) {
     }
     val allowed = permissionGranted && notificationsEnabled
 
-    OnboardingPage {
+    OnboardingPage(minHeight) {
         NotificationPreviewCard(style = style, allowed = allowed, active = active)
-        Spacer(Modifier.height(18.dp))
-        PageHeadline(stringResource(R.string.onboarding_pin_title), active)
-        Spacer(Modifier.height(10.dp))
-        MarkdownText(
-            markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
-            bodyStyle = MaterialTheme.typography.bodyMedium,
-            bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(16.dp))
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_pin_title), active)
+            Spacer(Modifier.height(10.dp))
+            MarkdownText(
+                markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
+                bodyStyle = MaterialTheme.typography.bodyMedium,
+                bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_pin_permission_title),
             subtitle = stringResource(
@@ -1131,7 +1167,6 @@ private fun PinnedPage(viewModel: SettingsViewModel, active: Boolean) {
                 }
             },
         )
-        Spacer(Modifier.height(8.dp))
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_lockscreen_title),
             subtitle = stringResource(R.string.onboarding_lockscreen_summary),
@@ -1139,7 +1174,6 @@ private fun PinnedPage(viewModel: SettingsViewModel, active: Boolean) {
             enabled = allowed,
             onCheckedChange = viewModel::setLockscreenVisible,
         )
-        Spacer(Modifier.height(8.dp))
     }
 }
 
@@ -1221,72 +1255,83 @@ private fun NotificationPreviewCard(
             style = noteTextStyle(style),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
-private fun DonePage(viewModel: SettingsViewModel, active: Boolean, languageTag: String) {
+private fun DonePage(
+    viewModel: SettingsViewModel,
+    active: Boolean,
+    languageTag: String,
+    minHeight: Dp,
+) {
     val context = LocalContext.current
     val theme by viewModel.themeMode.collectAsStateWithLifecycle()
     val accent by viewModel.accentColor.collectAsStateWithLifecycle()
     val font by viewModel.fontFamily.collectAsStateWithLifecycle()
     val size by viewModel.textSize.collectAsStateWithLifecycle()
 
-    OnboardingPage {
+    OnboardingPage(minHeight) {
         ShowcaseNoteCard(viewModel, active, completed = true)
-        Spacer(Modifier.height(18.dp))
-        PageHeadline(stringResource(R.string.onboarding_done_title), active)
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.onboarding_done_body),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(18.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SummaryTile(
-                icon = Icons.Outlined.Palette,
-                label = stringResource(R.string.settings_theme),
-                value = themeOptionLabel(theme),
-                modifier = Modifier.weight(1f),
-            )
-            SummaryTile(
-                swatch = accentPreviewColor(accent),
-                label = stringResource(R.string.settings_accent),
-                value = accentOptionLabel(accent),
-                modifier = Modifier.weight(1f),
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_done_title), active)
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.onboarding_done_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(8.dp))
-        Row(
+        // The five overview tiles form one grid with a single gap in both
+        // directions, so the spacing between tiles is the same horizontally
+        // and vertically instead of 8dp across and 20dp down.
+        Column(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SummaryTile(
+                    icon = Icons.Outlined.Palette,
+                    label = stringResource(R.string.settings_theme),
+                    value = themeOptionLabel(theme),
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryTile(
+                    swatch = accentPreviewColor(accent),
+                    label = stringResource(R.string.settings_accent),
+                    value = accentOptionLabel(accent),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                SummaryTile(
+                    iconPainter = painterResource(R.drawable.ic_symbol_serif),
+                    label = stringResource(R.string.settings_font),
+                    value = fontOptionLabel(font),
+                    modifier = Modifier.weight(1f),
+                )
+                SummaryTile(
+                    icon = Icons.Outlined.TextFields,
+                    label = stringResource(R.string.settings_text_size),
+                    value = sizeOptionLabel(size),
+                    modifier = Modifier.weight(1f),
+                )
+            }
             SummaryTile(
-                iconPainter = painterResource(R.drawable.ic_symbol_serif),
-                label = stringResource(R.string.settings_font),
-                value = fontOptionLabel(font),
-                modifier = Modifier.weight(1f),
-            )
-            SummaryTile(
-                icon = Icons.Outlined.TextFields,
-                label = stringResource(R.string.settings_text_size),
-                value = sizeOptionLabel(size),
-                modifier = Modifier.weight(1f),
+                icon = Icons.Outlined.Language,
+                label = stringResource(R.string.settings_app_language),
+                value = languageLabel(context, languageTag),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
-        Spacer(Modifier.height(8.dp))
-        SummaryTile(
-            icon = Icons.Outlined.Language,
-            label = stringResource(R.string.settings_app_language),
-            value = languageLabel(context, languageTag),
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(8.dp))
     }
 }
 

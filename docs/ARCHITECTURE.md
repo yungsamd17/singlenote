@@ -19,9 +19,10 @@ archive and legal screens (`terms`, `privacy`, `license` and `license/{id}`)
 retain their own routes. Widget actions arrive through
 validated intents and return to the note screen.
 
-On a fresh install, `MainActivity` also shows the first-launch onboarding dialog
-over the editor. It is not a NavHost route, and actions that start the app from
-outside (widget, tile, notification, share sheet or launcher shortcut) bypass it.
+On a fresh install, `MainActivity` opens on the first-launch onboarding screen
+as its navigation start destination. Actions that start the app from outside
+(widget, tile, notification, share sheet or launcher shortcut) bypass it and
+open on the note screen instead.
 
 ## Note data flow
 
