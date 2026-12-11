@@ -184,6 +184,11 @@ fun OnboardingScreen(
         remember(languageTag, activityContext) {
             AppLanguage.localizedContext(activityContext, languageTag)
         }
+    // All four pages are composed at once so the drag can slide between them.
+    // Reading the same preferences inside every page multiplied the DataStore
+    // collectors (and the recomposition fan-out) by four: one snapshot here,
+    // passed down, keeps the live previews without the duplicate work.
+    val look = rememberOnboardingLook(viewModel)
 
     /** Slides [target] in from the side, then settles the shared offset. */
     fun goToPage(target: Int) {
@@ -278,27 +283,29 @@ fun OnboardingScreen(
                                 ) {
                                     when (index) {
                                         0 -> WelcomePage(
-                                            viewModel,
                                             active = page == 0,
                                             languageTag = languageTag,
                                             onLanguageSelected = { languageTag = it },
                                             minHeight = pageMinHeight,
+                                            style = look.style,
                                         )
                                         1 -> CustomizePage(
                                             viewModel,
                                             active = page == 1,
                                             minHeight = pageMinHeight,
+                                            look = look,
                                         )
                                         2 -> PinnedPage(
                                             viewModel,
                                             active = page == 2,
                                             minHeight = pageMinHeight,
+                                            look = look,
                                         )
                                         else -> DonePage(
-                                            viewModel,
                                             active = page == 3,
                                             languageTag = languageTag,
                                             minHeight = pageMinHeight,
+                                            look = look,
                                         )
                                     }
                                 }
@@ -530,14 +537,14 @@ private fun FeatureRow(icon: ImageVector, text: String) {
 
 @Composable
 private fun WelcomePage(
-    viewModel: SettingsViewModel,
     active: Boolean,
     languageTag: String,
     onLanguageSelected: (String) -> Unit,
     minHeight: Dp,
+    style: OnboardingNoteStyle,
 ) {
     OnboardingPage(minHeight) {
-        ShowcaseNoteCard(viewModel, active, completed = false)
+        ShowcaseNoteCard(style, active, completed = false)
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_page1_title), active)
             Spacer(Modifier.height(10.dp))
@@ -753,15 +760,41 @@ private data class OnboardingNoteStyle(
     val lineHeight: TextUnit,
 )
 
+/** One snapshot of everything the four simultaneously composed pages read. */
+private data class OnboardingLook(
+    val style: OnboardingNoteStyle,
+    val theme: String,
+    val accent: String,
+    val amoled: Boolean,
+    val font: String,
+    val size: String,
+    val notificationsEnabled: Boolean,
+    val lockscreenVisible: Boolean,
+)
+
 @Composable
-private fun rememberNoteStyle(viewModel: SettingsViewModel): OnboardingNoteStyle {
+private fun rememberOnboardingLook(viewModel: SettingsViewModel): OnboardingLook {
     val font by viewModel.fontFamily.collectAsStateWithLifecycle()
     val size by viewModel.textSize.collectAsStateWithLifecycle()
     val appFont by viewModel.appFont.collectAsStateWithLifecycle()
-    return OnboardingNoteStyle(
-        family = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
-        size = noteFontSizeFor(size),
-        lineHeight = noteLineHeightFor(size, LINE_SPACING_DEFAULT),
+    val theme by viewModel.themeMode.collectAsStateWithLifecycle()
+    val accent by viewModel.accentColor.collectAsStateWithLifecycle()
+    val amoled by viewModel.amoled.collectAsStateWithLifecycle()
+    val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
+    val lockscreenVisible by viewModel.lockscreenVisible.collectAsStateWithLifecycle()
+    return OnboardingLook(
+        style = OnboardingNoteStyle(
+            family = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
+            size = noteFontSizeFor(size),
+            lineHeight = noteLineHeightFor(size, LINE_SPACING_DEFAULT),
+        ),
+        theme = theme,
+        accent = accent,
+        amoled = amoled,
+        font = font,
+        size = size,
+        notificationsEnabled = notificationsEnabled,
+        lockscreenVisible = lockscreenVisible,
     )
 }
 
@@ -780,11 +813,10 @@ private fun noteTextStyle(style: OnboardingNoteStyle): TextStyle =
  */
 @Composable
 private fun ShowcaseNoteCard(
-    viewModel: SettingsViewModel,
+    style: OnboardingNoteStyle,
     active: Boolean,
     completed: Boolean,
 ) {
-    val style = rememberNoteStyle(viewModel)
     val scale by animateFloatAsState(
         targetValue = if (active) 1f else 0.96f,
         animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
@@ -867,14 +899,8 @@ private fun CustomizePage(
     viewModel: SettingsViewModel,
     active: Boolean,
     minHeight: Dp,
+    look: OnboardingLook,
 ) {
-    val theme by viewModel.themeMode.collectAsStateWithLifecycle()
-    val accent by viewModel.accentColor.collectAsStateWithLifecycle()
-    val font by viewModel.fontFamily.collectAsStateWithLifecycle()
-    val size by viewModel.textSize.collectAsStateWithLifecycle()
-    val amoled by viewModel.amoled.collectAsStateWithLifecycle()
-    val style = rememberNoteStyle(viewModel)
-
     OnboardingPage(minHeight) {
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_customize_title), active)
@@ -885,13 +911,13 @@ private fun CustomizePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        NotePreviewCard(style)
+        NotePreviewCard(look.style)
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(6.dp))
             SegmentedOptions(
                 options = THEMES,
-                selected = theme,
+                selected = look.theme,
                 label = { themeOptionLabel(it) },
                 onSelect = viewModel::setThemeMode,
             )
@@ -899,15 +925,15 @@ private fun CustomizePage(
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_accent))
             Spacer(Modifier.height(8.dp))
-            AccentSwatches(selected = accent, onSelect = viewModel::setAccentColor)
+            AccentSwatches(selected = look.accent, onSelect = viewModel::setAccentColor)
         }
         AmoledCard(
-            checked = amoled,
+            checked = look.amoled,
             onCheckedChange = { enabled ->
                 viewModel.setAmoled(enabled)
                 // AMOLED only paints a pure black background in dark mode,
                 // so switching it on from Light moves the app to Dark.
-                if (enabled && theme == NotePreferences.THEME_LIGHT) {
+                if (enabled && look.theme == NotePreferences.THEME_LIGHT) {
                     viewModel.setThemeMode(NotePreferences.THEME_DARK)
                 }
             },
@@ -917,7 +943,7 @@ private fun CustomizePage(
             Spacer(Modifier.height(6.dp))
             SegmentedOptions(
                 options = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF),
-                selected = font,
+                selected = look.font,
                 label = { fontOptionLabel(it) },
                 onSelect = viewModel::setFontFamily,
             )
@@ -927,7 +953,7 @@ private fun CustomizePage(
             Spacer(Modifier.height(6.dp))
             SegmentedOptions(
                 options = SIZES,
-                selected = size,
+                selected = look.size,
                 label = { sizeOptionLabel(it) },
                 onSelect = viewModel::setTextSize,
             )
@@ -1108,12 +1134,10 @@ private fun PinnedPage(
     viewModel: SettingsViewModel,
     active: Boolean,
     minHeight: Dp,
+    look: OnboardingLook,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
-    val lockscreenVisible by viewModel.lockscreenVisible.collectAsStateWithLifecycle()
-    val style = rememberNoteStyle(viewModel)
     var permissionGranted by remember { mutableStateOf(hasNotificationPermission(context)) }
 
     // The permission prompt lives in the system window; refresh the switch
@@ -1134,10 +1158,10 @@ private fun PinnedPage(
         permissionGranted = granted
         if (granted) viewModel.setNotificationsEnabled(true)
     }
-    val allowed = permissionGranted && notificationsEnabled
+    val allowed = permissionGranted && look.notificationsEnabled
 
     OnboardingPage(minHeight) {
-        NotificationPreviewCard(style = style, allowed = allowed, active = active)
+        NotificationPreviewCard(style = look.style, allowed = allowed, active = active)
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_pin_title), active)
             Spacer(Modifier.height(10.dp))
@@ -1170,7 +1194,7 @@ private fun PinnedPage(
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_lockscreen_title),
             subtitle = stringResource(R.string.onboarding_lockscreen_summary),
-            checked = lockscreenVisible,
+            checked = look.lockscreenVisible,
             enabled = allowed,
             onCheckedChange = viewModel::setLockscreenVisible,
         )
@@ -1262,19 +1286,15 @@ private fun NotificationPreviewCard(
 
 @Composable
 private fun DonePage(
-    viewModel: SettingsViewModel,
     active: Boolean,
     languageTag: String,
     minHeight: Dp,
+    look: OnboardingLook,
 ) {
     val context = LocalContext.current
-    val theme by viewModel.themeMode.collectAsStateWithLifecycle()
-    val accent by viewModel.accentColor.collectAsStateWithLifecycle()
-    val font by viewModel.fontFamily.collectAsStateWithLifecycle()
-    val size by viewModel.textSize.collectAsStateWithLifecycle()
 
     OnboardingPage(minHeight) {
-        ShowcaseNoteCard(viewModel, active, completed = true)
+        ShowcaseNoteCard(look.style, active, completed = true)
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_done_title), active)
             Spacer(Modifier.height(10.dp))
@@ -1298,13 +1318,13 @@ private fun DonePage(
                 SummaryTile(
                     icon = Icons.Outlined.Palette,
                     label = stringResource(R.string.settings_theme),
-                    value = themeOptionLabel(theme),
+                    value = themeOptionLabel(look.theme),
                     modifier = Modifier.weight(1f),
                 )
                 SummaryTile(
-                    swatch = accentPreviewColor(accent),
+                    swatch = accentPreviewColor(look.accent),
                     label = stringResource(R.string.settings_accent),
-                    value = accentOptionLabel(accent),
+                    value = accentOptionLabel(look.accent),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -1315,13 +1335,13 @@ private fun DonePage(
                 SummaryTile(
                     iconPainter = painterResource(R.drawable.ic_symbol_serif),
                     label = stringResource(R.string.settings_font),
-                    value = fontOptionLabel(font),
+                    value = fontOptionLabel(look.font),
                     modifier = Modifier.weight(1f),
                 )
                 SummaryTile(
                     icon = Icons.Outlined.TextFields,
                     label = stringResource(R.string.settings_text_size),
-                    value = sizeOptionLabel(size),
+                    value = sizeOptionLabel(look.size),
                     modifier = Modifier.weight(1f),
                 )
             }
