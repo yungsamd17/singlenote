@@ -28,6 +28,7 @@ class PinNotificationChannelTest {
     fun setUp() {
         context = ApplicationProvider.getApplicationContext()
         manager = context.getSystemService(NotificationManager::class.java)
+        PinNotification.resetChannelCacheForTests()
     }
 
     @Test

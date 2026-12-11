@@ -46,6 +46,10 @@ object PinNotification {
     // Either privacy option can require a synchronous conceal on screen off.
     @Volatile private var cachedHideUntilUnlocked: Boolean = false
     @Volatile private var cachedHideOnLockscreen: Boolean = false
+    // Channel ids are immutable and its legacy cleanup is a one-time job:
+    // refresh runs on every resume and lock event, so don't redo the binder
+    // calls each time.
+    @Volatile private var channelEnsured: Boolean = false
 
     // Starts concealed: a notification posted before any unlock evidence must
     // never carry the note. Only USER_PRESENT or an unlocked resume flips it.
@@ -76,6 +80,7 @@ object PinNotification {
     }
 
     fun ensureChannel(context: Context) {
+        if (channelEnsured) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         // Channels are immutable once created: the old LOW-importance
         // channels never surfaced on the lock screen (and the first two
@@ -105,6 +110,15 @@ object PinNotification {
             }
             manager.createNotificationChannel(channel)
         }
+        channelEnsured = true
+    }
+
+    /**
+     * Test hook: the per-process channel flag outlives a Robolectric context,
+     * so each test starts with a fresh one.
+     */
+    internal fun resetChannelCacheForTests() {
+        channelEnsured = false
     }
 
     /**
@@ -145,36 +159,43 @@ object PinNotification {
         if (!manager.areNotificationsEnabled()) return
 
         // Both entry points carry a flag so the activity returns to the note
-        // screen instead of whatever page was left in the back stack.
-        val openIntent = PendingIntent.getActivity(
-            context,
-            0,
-            Intent(context, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_OPEN_FROM_NOTIFICATION, true),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val openAction = PendingIntent.getActivity(
-            context,
-            REQUEST_OPEN_APP,
-            Intent(context, MainActivity::class.java)
-                .putExtra(MainActivity.EXTRA_OPEN_FROM_NOTIFICATION, true),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        // New note from the shade: same inline input as Edit, but starts a
-        // fresh note (the current note is archived, never deleted; a pinned
-        // note keeps its pin). No setting; always shown.
-        val quickCaptureAction =
-            NotificationReplyReceiver.replyIntent(
+        // screen instead of whatever page was left in the back stack. The
+        // intents carry a per-install token, not per-refresh state: rebuild
+        // them only after the cache was cleared.
+        val intents = cachedIntents ?: NoteIntents(
+            open = PendingIntent.getActivity(
                 context,
-                NotePreferences.EDIT_ACTION_NEW_NOTE,
-                NotificationReplyReceiver.REQUEST_NEW_NOTE_REPLY,
-            )
-        // Inline reply: the text goes straight to a background receiver, which
-        // edits the note without bringing the app to the foreground. New note
-        // by default; gated by the same token as the other notification
-        // actions, and dropped entirely when the user picks Off.
-        val editAction =
-            NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_ADD_TO_NOTE)
+                0,
+                Intent(context, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_OPEN_FROM_NOTIFICATION, true),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ),
+            openAction = PendingIntent.getActivity(
+                context,
+                REQUEST_OPEN_APP,
+                Intent(context, MainActivity::class.java)
+                    .putExtra(MainActivity.EXTRA_OPEN_FROM_NOTIFICATION, true),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            ),
+            // New note from the shade: same inline input as Edit, but starts
+            // a fresh note (the current note is archived, never deleted; a
+            // pinned note keeps its pin). No setting; always shown.
+            quickCapture =
+                NotificationReplyReceiver.replyIntent(
+                    context,
+                    NotePreferences.EDIT_ACTION_NEW_NOTE,
+                    NotificationReplyReceiver.REQUEST_NEW_NOTE_REPLY,
+                ),
+            // Inline reply: the text goes straight to a background receiver,
+            // which edits the note without bringing the app to the foreground.
+            // New note by default; gated by the same token as the other
+            // notification actions, and dropped entirely when the user picks Off.
+            edit = NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_ADD_TO_NOTE),
+        ).also { cachedIntents = it }
+        val openIntent = intents.open
+        val openAction = intents.openAction
+        val quickCaptureAction = intents.quickCapture
+        val editAction = intents.edit
 
         // The title/body and lock-screen rules live in
         // PinnedNotificationContent.kt so they can be tested on the JVM. The
@@ -200,7 +221,6 @@ object PinNotification {
         ) ?: return
 
         cachedContent = content
-        cachedIntents = NoteIntents(openIntent, openAction, quickCaptureAction, editAction)
         cachedHideUntilUnlocked = !lockscreenVisible
         cachedHideOnLockscreen = hideOnLockscreen
 

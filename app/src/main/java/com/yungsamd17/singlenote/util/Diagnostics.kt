@@ -53,6 +53,9 @@ class StartupTrace(private val clock: () -> Long = { System.nanoTime() / 1_000_0
         val phases =
             listOf(
                 "app:create" to "db:key",
+                "app:attach" to "app:create",
+                "app:create" to "prefs:warm",
+                "prefs:warm" to "ui:content",
                 "db:key.start" to "db:key",
                 "db:key" to "db:open",
                 "app:create" to "db:open",
@@ -66,6 +69,8 @@ class StartupTrace(private val clock: () -> Long = { System.nanoTime() / 1_000_0
                 "editor:prefs" to "editor:ready",
                 "note:first" to "editor:ready",
                 "app:create" to "editor:ready",
+                "note:first" to "ui:drawn",
+                "app:create" to "ui:drawn",
             )
         return synchronized(marks) {
             phases
