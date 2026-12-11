@@ -3,22 +3,21 @@ package com.yungsamd17.singlenote.util
 import android.os.SystemClock
 
 /**
- * Timing and verdict for the first-launch logo.
+ * Timing and verdict for the splash logo.
  *
- * The system splash never carries the logo: it is a plain themed background
- * that dismisses at the first frame on every launch. The logo itself is
- * drawn in Compose (inside onboarding) only for a plain cold start that is
- * heading for the intro, and only until onboarding is finished. Later
- * launches and external starts (widget, tile, shortcut, share, notification)
- * never show it — they go straight to the editor. A reduced-motion soar is
- * decided by the activity and simply never asks for the logo.
+ * The platform splash carries the logo on every launch (visible from the
+ * first instant, no blank wait) and dismisses at the first frame on normal
+ * and external launches. Only a plain cold start heading for the intro
+ * holds it: [shouldKeepOnScreen] keeps the splash up until onboarding is
+ * ready (the startup appearance has arrived) and [MIN_HOLD_MS] has passed,
+ * then hands over to the same-sized Compose logo inside onboarding, which
+ * flies into the hero card. Later launches and external starts
+ * (widget, tile, shortcut, share, notification) never hold it, and a
+ * reduced-motion first launch never asks for the Compose reveal either.
  *
- * The logo then holds at the center until [MIN_HOLD_MS] has passed since
- * install (the reveal starts earlier than the old 1.5s hold so the whole
- * first launch lands around 1.5s including the reveal). On a slower device
- * the startup appearance arrives later and onboarding is composed later;
- * [remainingHoldMs] is already 0 by then, so the same reveal plays as soon
- * as onboarding exists.
+ * On a slower device the startup appearance arrives later and onboarding is
+ * composed later; [remainingHoldMs] is already 0 by then, so the same
+ * reveal plays as soon as onboarding exists.
  *
  * Process-wide on purpose: an activity recreation (e.g. toggling the system
  * dark mode during the intro) must not restart the hold clock, and a
@@ -57,6 +56,19 @@ class FirstLaunchSplash(
     /** True only for a decided plain first launch still heading to onboarding. */
     @Synchronized
     fun shouldShowLogo(): Boolean = decided && showLogo
+
+    /**
+     * Hold the system splash: undecided launches wait for readiness (the
+     * logo stays up over the startup gate instead of a blank window), an
+     * onboarding-bound launch holds for the minimum, and every decided
+     * non-onboarding launch releases at once.
+     */
+    @Synchronized
+    fun shouldKeepOnScreen(): Boolean {
+        if (installedAtMs == null) return false
+        if (!decided) return true
+        return showLogo && remainingHoldMs() > 0
+    }
 
     /** Milliseconds left of the minimum logo hold; 0 once it has elapsed. */
     @Synchronized
