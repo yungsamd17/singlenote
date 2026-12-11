@@ -12,10 +12,13 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Last backup status on Backup & restore.** The screen now opens with a card showing when the last backup ran, whether it was manual or automatic, and a warning when scheduled backups are overdue.
 - **Open link in the editor.** Selecting a link shows an **Open link** action in the system text-selection menu, next to Copy, Paste, Cut and Select all.
 - **Skip the intro.** The first onboarding page has a **Skip** button left of Next; it closes the intro without the Back button's border.
+- **Loading spinner for the changelog.** The changelog sheet shows a Material 3 spinner while the release notes fetch.
 
 ### Changed
 
 - **Much faster launch.** The database key is unwrapped off the main thread, the first note query is warmed before the editor asks for it, the settings file is read once, and the active-note and archive queries use a new index. Getting to a ready editor now takes a fraction of the previous time.
+- **Onboarding is a full screen.** The first-launch intro now opens as its own screen instead of a dialog over the editor, so the editor is never visible or tappable before it, and the intro appears with the first frame.
+- **Onboarding uses the full screen.** The intro fills the screen with even spacing between its sections and the buttons pinned at the bottom, instead of leaving empty bands or stretching the gaps.
 - **Backup and export filenames carry the date and time.** Manual backups are `singlenote-manual-…`, scheduled ones `singlenote-scheduled-…`, and notes exports `singlenote-notes-…`, so saving again no longer overwrites the previous file.
 - **Notes-only exports include the active note.** JSON and plain-text exports start with the note on the main screen, then the archive. Importing a JSON export puts it back in the main view when it is empty; it never overwrites the note already there.
 - **Clearer backup and restore messages.** Every action now reports what actually happened: a notes export no longer claims a backup was saved, and an import that only brings the active note back says so.
@@ -24,10 +27,12 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Line-spacing glyph.** The line-spacing row in Typography uses its own line-spacing icon instead of the text-size one.
 - **General, not Personalization.** The first settings hub section is now called **General**.
 - **Accent color on the row.** The Accent row in Appearance shows the selected accent as a color circle the size of a toggle, centered above the toggles below, with a ring in the off-toggle grey.
+- **The changelog's Full Changelog link is one short label.** The long compare URL no longer sprawls across the changelog sheet or the update prompt; the label opens the same page.
 - **Terms and Privacy screens.** Both now read as one card with accent-colored section headings and selectable, copyable text, and their links show just the domain and file name (`github.com/…/TERMS.md`) so each fits on one line.
 
 ### Fixed
 
+- **The note preview ends with … when it overflows.** On the customization page, the sample note now shows an ellipsis when Large text makes it longer than the preview fits, instead of cutting off mid-word.
 - **A note could be lost when editing before it loaded.** If you typed, archived or deleted in the window before the stored note appeared, the empty editor could overwrite it. The editor now waits for the stored note before it becomes editable.
 - **Plain-text notes export no longer gains a `.json` extension.** Text exports now use a plain-text save picker instead of the JSON one.
 - **The toolbar follows the theme instantly.** Switching the theme no longer leaves the top bar on the old colors for a moment: every top bar now repaints in the same frame as the rest of the screen.
