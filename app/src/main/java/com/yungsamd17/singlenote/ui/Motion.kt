@@ -26,7 +26,7 @@ internal object AppMotion {
     const val SLOW_MS = 280
 
     /** The first-launch splash logo flying into the onboarding hero card. */
-    const val REVEAL_MS = 500
+    const val REVEAL_MS = 700
 }
 
 /** Decelerating spec for float animations (alpha, scale, color). */

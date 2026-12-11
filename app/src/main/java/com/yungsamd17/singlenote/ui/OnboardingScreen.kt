@@ -163,10 +163,11 @@ private const val ONBOARDING_PAGE_COUNT = 4
  * keeps one even gap between its sections and centers the group in that
  * area, and a page that cannot fit scrolls vertically instead.
  *
- * On a plain first launch ([splashLogo]) the centered logo rests over the
- * plain background while this screen stays invisible and untappable
- * underneath, then flies up into the welcome hero card as the page
- * elements fade/rise in around it — one motion, background unchanged.
+ * On a plain first launch ([splashLogo]) this screen composes invisible
+ * and untappable underneath the held system splash; when the splash
+ * releases, its same-sized logo (240dp, window center) is already here and
+ * flies up into the welcome hero card as the page elements fade/rise in
+ * around it — one motion, background unchanged.
  */
 @Composable
 fun OnboardingScreen(
@@ -207,7 +208,6 @@ fun OnboardingScreen(
     // never reach this screen, but a recreation after the reveal can) the
     // progress starts finished and there is no overlay.
     val reveal = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
-    val logoEntrance = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
     var splashVisible by remember(splashLogo) { mutableStateOf(splashLogo) }
     var heroBounds by remember { mutableStateOf<Rect?>(null) }
     var overlayBounds by remember { mutableStateOf<Rect?>(null) }
@@ -216,13 +216,9 @@ fun OnboardingScreen(
             reveal.snapTo(1f)
             return@LaunchedEffect
         }
+        // The system splash is holding the same-sized logo over this hold;
+        // draws (and this animation) resume as it releases.
         val waitMs = firstLaunchSplash.remainingHoldMs()
-        launch {
-            logoEntrance.animateTo(
-                1f,
-                tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
-            )
-        }
         if (waitMs > 0) delay(waitMs)
         reveal.animateTo(
             1f,
@@ -405,23 +401,39 @@ fun OnboardingScreen(
                             } else {
                                 0f
                             }
+                            // Start exactly where the system splash put the
+                            // logo: full-window center (this overlay sits in
+                            // the inset-padded content box), at splash size,
+                            // so the handoff has no jump in size or place.
+                            val configuration = LocalConfiguration.current
+                            val density = LocalDensity.current
+                            val startDx = if (overlay != null) {
+                                with(density) { configuration.screenWidthDp.dp.toPx() } / 2f -
+                                    overlay.center.x
+                            } else {
+                                0f
+                            }
+                            val startDy = if (overlay != null) {
+                                with(density) { configuration.screenHeightDp.dp.toPx() } / 2f -
+                                    overlay.center.y
+                            } else {
+                                0f
+                            }
                             Icon(
                                 painter = painterResource(R.drawable.ic_splash_icon),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier
-                                    .size(128.dp)
+                                    .size(240.dp)
                                     .graphicsLayer {
                                         val p = reveal.value
-                                        translationX = dx * p
-                                        translationY = dy * p
-                                        val scale = (1f + (0.5f - 1f) * p) *
-                                            (0.94f + 0.06f * logoEntrance.value)
+                                        translationX = startDx * (1f - p) + dx * p
+                                        translationY = startDy * (1f - p) + dy * p
+                                        val scale = 1f + (0.27f - 1f) * p
                                         scaleX = scale
                                         scaleY = scale
                                         rotationZ = -2.5f * p
-                                        alpha = logoEntrance.value *
-                                            (1f - revealWindow(p, 0.6f, 0.9f))
+                                        alpha = 1f - revealWindow(p, 0.6f, 0.9f)
                                     },
                             )
                         }
