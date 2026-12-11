@@ -24,19 +24,22 @@ as its navigation start destination. Actions that start the app from outside
 (widget, tile, notification, share sheet or launcher shortcut) bypass it and
 open on the note screen instead.
 
-Every cold start first shows the platform splash
-(`Theme.Singlenote.Starting`, installed before `super.onCreate`) with the
-logo glyph on the themed launch background — visible from the first
-instant on every launch. Normal and external launches dismiss it at the
-first frame with no animation. Only a plain first launch heading for
-onboarding holds it (`FirstLaunchSplash`, process-wide so a recreation
-neither restarts the clock nor replays a finished reveal): held until
-onboarding is ready and at least 900ms have passed, then the same-sized
-(240dp, window-center) Compose logo inside `OnboardingScreen` takes over
-seamlessly and flies up into the welcome hero card over 700ms as the page
-elements fade/rise in with a stagger, the screen underneath staying
-invisible and untappable until it lands. A reduced-motion first launch
-skips the Compose reveal entirely.
+Every cold start first shows the platform starting window
+(`Theme.Singlenote.Starting`, installed before `super.onCreate`) as a plain
+themed background with no icon — it can appear before onboarding state is
+known, so the logo never lives there; it dismisses at the first frame with
+no animation on every launch. Only a plain first launch heading for
+onboarding draws the logo, in Compose inside `OnboardingScreen`: the
+screen composes underneath invisible and untappable while the logo rests
+at the window center for at least 900ms since install (`FirstLaunchSplash`,
+process-wide so a recreation neither restarts the clock nor replays a
+finished reveal), then shrinks and moves up into its permanent position —
+the brand mark at the top of the welcome page, an 80dp glyph in an
+accent-tinted rounded square under which the Singlenote wordmark,
+“One note. Nothing else.” tagline and welcome body sit — over 500ms as
+the page elements fade/rise in with a stagger. Later launches, external
+starts and reduced-motion first launches skip the logo entirely and keep
+the fastest path to the editor.
 
 ## Note data flow
 
