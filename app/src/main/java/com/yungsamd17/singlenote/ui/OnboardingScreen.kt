@@ -9,6 +9,7 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -18,6 +19,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -144,6 +146,8 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZES
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEMES
 import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.MarkdownText
+import com.yungsamd17.singlenote.util.firstLaunchSplash
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -158,11 +162,17 @@ private const val ONBOARDING_PAGE_COUNT = 4
  * pinned footer, so stepping or swiping never resizes the screen. A page
  * keeps one even gap between its sections and centers the group in that
  * area, and a page that cannot fit scrolls vertically instead.
+ *
+ * On a plain first launch ([splashLogo]) the centered logo rests over the
+ * plain background while this screen stays invisible and untappable
+ * underneath, then flies up into the welcome hero card as the page
+ * elements fade/rise in around it — one motion, background unchanged.
  */
 @Composable
 fun OnboardingScreen(
     viewModel: SettingsViewModel,
     onFinished: (String) -> Unit,
+    splashLogo: Boolean = false,
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
@@ -189,6 +199,38 @@ fun OnboardingScreen(
     // collectors (and the recomposition fan-out) by four: one snapshot here,
     // passed down, keeps the live previews without the duplicate work.
     val look = rememberOnboardingLook(viewModel)
+
+    // First-launch logo reveal: onboarding is composed underneath from the
+    // first frame, but every element sits at reveal progress 0 (invisible)
+    // and the overlay blocks touches until the logo has flown into the
+    // hero card. Without the logo (later/external/reduced-motion launches
+    // never reach this screen, but a recreation after the reveal can) the
+    // progress starts finished and there is no overlay.
+    val reveal = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
+    val logoEntrance = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
+    var splashVisible by remember(splashLogo) { mutableStateOf(splashLogo) }
+    var heroBounds by remember { mutableStateOf<Rect?>(null) }
+    var overlayBounds by remember { mutableStateOf<Rect?>(null) }
+    LaunchedEffect(splashLogo) {
+        if (!splashLogo) {
+            reveal.snapTo(1f)
+            return@LaunchedEffect
+        }
+        val waitMs = firstLaunchSplash.remainingHoldMs()
+        launch {
+            logoEntrance.animateTo(
+                1f,
+                tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
+            )
+        }
+        if (waitMs > 0) delay(waitMs)
+        reveal.animateTo(
+            1f,
+            tween(AppMotion.REVEAL_MS, easing = FastOutSlowInEasing),
+        )
+        splashVisible = false
+        firstLaunchSplash.markRevealFinished()
+    }
 
     /** Slides [target] in from the side, then settles the shared offset. */
     fun goToPage(target: Int) {
@@ -225,7 +267,10 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .widthIn(max = 560.dp)
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        // While the logo rests/reveals the intro underneath
+                        // is not actionable yet: no semantics either.
+                        .then(if (splashVisible) Modifier.clearAndSetSemantics { } else Modifier),
                 ) {
                         BoxWithConstraints(
                             modifier = Modifier
@@ -288,6 +333,8 @@ fun OnboardingScreen(
                                             onLanguageSelected = { languageTag = it },
                                             minHeight = pageMinHeight,
                                             style = look.style,
+                                            reveal = reveal,
+                                            onHeroBounds = { heroBounds = it },
                                         )
                                         1 -> CustomizePage(
                                             viewModel,
@@ -313,6 +360,7 @@ fun OnboardingScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         OnboardingFooter(
+                            reveal = reveal,
                             page = page,
                             onPageSelected = { goToPage(it) },
                             onBack = { goToPage(page - 1) },
@@ -329,13 +377,91 @@ fun OnboardingScreen(
                             },
                         )
                     }
+                    // The centered logo: rests through the hold, then flies
+                    // up into the hero card — scaling down, tilting with it,
+                    // and fading out near the end while the intro reveals
+                    // underneath. Blocks every touch until it lands, so the
+                    // half-revealed screen is never tappable.
+                    if (splashVisible) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .onGloballyPositioned { overlayBounds = it.boundsInWindow() }
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                ) { },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            val hero = heroBounds
+                            val overlay = overlayBounds
+                            val dx = if (hero != null && overlay != null) {
+                                hero.center.x - overlay.center.x
+                            } else {
+                                0f
+                            }
+                            val dy = if (hero != null && overlay != null) {
+                                hero.center.y - overlay.center.y
+                            } else {
+                                0f
+                            }
+                            Icon(
+                                painter = painterResource(R.drawable.ic_splash_icon),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier
+                                    .size(128.dp)
+                                    .graphicsLayer {
+                                        val p = reveal.value
+                                        translationX = dx * p
+                                        translationY = dy * p
+                                        val scale = (1f + (0.5f - 1f) * p) *
+                                            (0.94f + 0.06f * logoEntrance.value)
+                                        scaleX = scale
+                                        scaleY = scale
+                                        rotationZ = -2.5f * p
+                                        alpha = logoEntrance.value *
+                                            (1f - revealWindow(p, 0.6f, 0.9f))
+                                    },
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 
+/** One element's slice of the splash reveal: 0 before [start], 1 after [end]. */
+private fun revealWindow(progress: Float, start: Float, end: Float): Float =
+    if (end <= start) {
+        if (progress >= end) 1f else 0f
+    } else {
+        ((progress - start) / (end - start)).coerceIn(0f, 1f)
+    }
+
+/**
+ * Fade + slight rise for one intro element during the splash reveal.
+ * Transform/alpha only (draw phase, no layout), read from the shared
+ * [reveal] animation so a frame never recomposes the page.
+ */
+@Composable
+private fun Modifier.splashReveal(
+    reveal: Animatable<Float, AnimationVector1D>,
+    start: Float,
+    end: Float,
+    rise: Dp = 18.dp,
+): Modifier {
+    val risePx = with(LocalDensity.current) { rise.toPx() }
+    return graphicsLayer {
+        val local = revealWindow(reveal.value, start, end)
+        alpha = local
+        translationY = (1f - local) * risePx
+    }
+}
+
 @Composable
 private fun OnboardingFooter(
+    reveal: Animatable<Float, AnimationVector1D>,
     page: Int,
     onPageSelected: (Int) -> Unit,
     onBack: () -> Unit,
@@ -344,7 +470,10 @@ private fun OnboardingFooter(
 ) {
     val lastPage = page == ONBOARDING_PAGE_COUNT - 1
     Row(
-        modifier = Modifier.fillMaxWidth().height(36.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .splashReveal(reveal, 0.45f, 0.95f, rise = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(ONBOARDING_PAGE_COUNT) { index ->
@@ -507,9 +636,9 @@ private fun PageHeadline(text: String, active: Boolean) {
 }
 
 @Composable
-private fun FeatureRow(icon: ImageVector, text: String) {
+private fun FeatureRow(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -542,10 +671,22 @@ private fun WelcomePage(
     onLanguageSelected: (String) -> Unit,
     minHeight: Dp,
     style: OnboardingNoteStyle,
+    reveal: Animatable<Float, AnimationVector1D>,
+    onHeroBounds: (Rect) -> Unit,
 ) {
     OnboardingPage(minHeight) {
-        ShowcaseNoteCard(style, active, completed = false)
-        Column(Modifier.fillMaxWidth()) {
+        ShowcaseNoteCard(
+            style,
+            active,
+            completed = false,
+            reveal = reveal,
+            onBounds = onHeroBounds,
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .splashReveal(reveal, 0.22f, 0.78f),
+        ) {
             PageHeadline(stringResource(R.string.onboarding_page1_title), active)
             Spacer(Modifier.height(10.dp))
             Text(
@@ -555,13 +696,26 @@ private fun WelcomePage(
             )
         }
         Column(Modifier.fillMaxWidth()) {
-            FeatureRow(Icons.Outlined.PushPin, stringResource(R.string.onboarding_bullet_pin))
-            FeatureRow(Icons.Outlined.Bolt, stringResource(R.string.onboarding_bullet_quick))
-            FeatureRow(Icons.Outlined.WifiOff, stringResource(R.string.onboarding_bullet_offline))
+            FeatureRow(
+                Icons.Outlined.PushPin,
+                stringResource(R.string.onboarding_bullet_pin),
+                modifier = Modifier.splashReveal(reveal, 0.34f, 0.82f),
+            )
+            FeatureRow(
+                Icons.Outlined.Bolt,
+                stringResource(R.string.onboarding_bullet_quick),
+                modifier = Modifier.splashReveal(reveal, 0.43f, 0.88f),
+            )
+            FeatureRow(
+                Icons.Outlined.WifiOff,
+                stringResource(R.string.onboarding_bullet_offline),
+                modifier = Modifier.splashReveal(reveal, 0.52f, 0.94f),
+            )
         }
         LanguageCard(
             selectedTag = languageTag,
             onSelect = onLanguageSelected,
+            modifier = Modifier.splashReveal(reveal, 0.55f, 1f),
         )
     }
 }
@@ -572,11 +726,15 @@ private fun WelcomePage(
  * can switch language before the first note is written.
  */
 @Composable
-private fun LanguageCard(selectedTag: String, onSelect: (String) -> Unit) {
+private fun LanguageCard(
+    selectedTag: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     var anchor by remember { mutableStateOf<Rect?>(null) }
-    Box {
+    Box(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -816,6 +974,8 @@ private fun ShowcaseNoteCard(
     style: OnboardingNoteStyle,
     active: Boolean,
     completed: Boolean,
+    reveal: Animatable<Float, AnimationVector1D>? = null,
+    onBounds: (Rect) -> Unit = {},
 ) {
     val scale by animateFloatAsState(
         targetValue = if (active) 1f else 0.96f,
@@ -824,7 +984,10 @@ private fun ShowcaseNoteCard(
     )
     val shape = RoundedCornerShape(22.dp)
     Box(
-        modifier = Modifier.fillMaxWidth().height(200.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(200.dp)
+            .onGloballyPositioned { onBounds(it.boundsInWindow()) },
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -832,6 +995,8 @@ private fun ShowcaseNoteCard(
                 .fillMaxWidth(0.84f)
                 .height(158.dp)
                 .graphicsLayer {
+                    val local = reveal?.let { revealWindow(it.value, 0f, 0.65f) } ?: 1f
+                    alpha = local
                     rotationZ = 5f
                     translationX = 12.dp.toPx()
                     translationY = 10.dp.toPx()
@@ -843,9 +1008,12 @@ private fun ShowcaseNoteCard(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
                 .graphicsLayer {
+                    val local = reveal?.let { revealWindow(it.value, 0f, 0.65f) } ?: 1f
+                    alpha = local
                     rotationZ = -2.5f
-                    scaleX = scale
-                    scaleY = scale
+                    val revealScale = 0.92f + 0.08f * local
+                    scaleX = scale * revealScale
+                    scaleY = scale * revealScale
                 }
                 .shadow(12.dp, shape)
                 .clip(shape)

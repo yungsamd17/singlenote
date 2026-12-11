@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Deliberately empty splash icon: the system splash is a plain themed
+     background on every launch (no logo), because it can appear before the
+     app knows whether onboarding is still pending. The first-launch logo
+     is drawn in Compose instead. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <size android:width="288dp" android:height="288dp" />
+    <solid android:color="@android:color/transparent" />
+</shape>
