@@ -20,6 +20,9 @@ internal object AppShortcuts {
     /** Extra carrying the shortcut's destination. */
     const val EXTRA_TARGET = "shortcut_target"
 
+    /** Last published labels+locale, so unchanged shortcuts skip the binder call. */
+    private const val SIGNATURE_KEY = "shortcuts_signature"
+
     const val TARGET_NEW_NOTE = "new_note"
     const val TARGET_ARCHIVE = "archive"
     const val TARGET_SETTINGS = "settings"
@@ -44,6 +47,11 @@ internal object AppShortcuts {
      * snapshot the launcher keeps instead of a resource it re-resolves.
      */
     fun publish(context: Context) {
+        val signature = signature(context)
+        val maintenance = context.getSharedPreferences("maintenance", Context.MODE_PRIVATE)
+        // A shortcut label is a snapshot the launcher keeps: republish only
+        // when the labels (locale) actually changed, not on every launch.
+        if (maintenance.getString(SIGNATURE_KEY, null) == signature) return
         val shortcuts = entries.mapIndexed { index, entry ->
             ShortcutInfoCompat.Builder(context, entry.target)
                 .setShortLabel(context.getString(entry.label))
@@ -55,11 +63,16 @@ internal object AppShortcuts {
         }
         try {
             ShortcutManagerCompat.setDynamicShortcuts(context, shortcuts)
+            maintenance.edit().putString(SIGNATURE_KEY, signature).apply()
         } catch (e: Exception) {
             // A launcher without shortcut support must never break a launch.
             Diagnostics.failure("shortcuts", e)
         }
     }
+
+    private fun signature(context: Context): String =
+        context.resources.configuration.locales[0].toLanguageTag() +
+            entries.joinToString("|") { context.getString(it.label) }
 
     /** Intent for one shortcut, authenticated like the widget's actions. */
     fun intent(context: Context, target: String): Intent =

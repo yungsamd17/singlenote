@@ -150,6 +150,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.ShareNoteActivity
 import com.yungsamd17.singlenote.util.acceptEditorInput
+import com.yungsamd17.singlenote.util.startupTrace
 import com.yungsamd17.singlenote.util.wordRangeAt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -498,6 +499,10 @@ fun NoteScreen(
         Box(modifier = Modifier.fillMaxSize())
         return
     }
+
+    // The first frame the user can actually see and touch: marked once so the
+    // diagnostics measure tap-to-visible, not only tap-to-state.
+    LaunchedEffect(Unit) { startupTrace.mark("ui:drawn") }
 
     Scaffold(
         // The limit shake is a pure visual nudge: translating in the draw

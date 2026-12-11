@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import android.os.SystemClock
 import android.util.Log
 import com.yungsamd17.singlenote.util.Diagnostics
 import kotlinx.coroutines.CoroutineScope
@@ -31,6 +32,14 @@ class LockScreenReceiver : BroadcastReceiver() {
             Intent.ACTION_SCREEN_OFF,
             Intent.ACTION_USER_PRESENT -> Unit
             else -> return
+        }
+        // While the process lives, both the manifest receiver and the
+        // dynamically registered one get the same broadcast: do the work once.
+        val now = SystemClock.elapsedRealtime()
+        synchronized(lastEventLock) {
+            if (intent.action == lastAction && now - lastEventAt < DUPLICATE_WINDOW_MS) return
+            lastAction = intent.action
+            lastEventAt = now
         }
         // Screen on is not proof of unlock: on HyperOS the lock screen can
         // still be up (fingerprint not used yet) while the keyguard API says
@@ -65,6 +74,10 @@ class LockScreenReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "LockScreenReceiver"
+        private const val DUPLICATE_WINDOW_MS = 250L
+        private val lastEventLock = Any()
+        private var lastAction: String? = null
+        private var lastEventAt = 0L
 
         /**
          * Some OEM ROMs (HyperOS confirmed) never deliver these broadcasts to

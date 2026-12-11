@@ -75,14 +75,37 @@ class AutoBackupManager(
         reschedule()
     }
 
-    private suspend fun reschedule() =
-        configure(
-            preferences.autoBackupFrequency.first(),
-            preferences.autoBackupEnabled.first(),
-            preferences.autoBackupCustomValue.first(),
-            preferences.autoBackupCustomUnit.first(),
-            force = true,
-        )
+    private suspend fun reschedule() {
+        val frequency = preferences.autoBackupFrequency.first()
+        val enabled = preferences.autoBackupEnabled.first()
+        val customValue = preferences.autoBackupCustomValue.first()
+        val customUnit = preferences.autoBackupCustomUnit.first()
+        configure(frequency, enabled, customValue, customUnit, force = true)
+        preferences.setAutoBackupSchedule(scheduleKey(frequency, enabled, customValue, customUnit))
+    }
+
+    /**
+     * Startup path: re-assert the schedule only when it actually changed.
+     * WorkManager initializes on demand now, so an unconditional configure
+     * would open its database on every launch and undo that.
+     */
+    suspend fun ensureScheduled() {
+        val frequency = preferences.autoBackupFrequency.first()
+        val enabled = preferences.autoBackupEnabled.first()
+        val customValue = preferences.autoBackupCustomValue.first()
+        val customUnit = preferences.autoBackupCustomUnit.first()
+        val key = scheduleKey(frequency, enabled, customValue, customUnit)
+        if (preferences.autoBackupSchedule.first() == key) return
+        configure(frequency, enabled, customValue, customUnit)
+        preferences.setAutoBackupSchedule(key)
+    }
+
+    private fun scheduleKey(
+        frequency: String,
+        enabled: Boolean,
+        customValue: Int,
+        customUnit: String,
+    ): String = "$frequency|$enabled|$customValue|$customUnit"
 
     fun configure(
         frequency: String,

@@ -242,14 +242,24 @@ class MainActivity : ComponentActivity() {
         applyBarAppearance(startDark)
         val repository = (application as SinglenoteApplication).repository
 
-        // One on-demand GitHub read per launch, only while the user has the
-        // update prompt enabled. Failures are silent — the manual check in
-        // About still covers offline / rate-limited cases.
+        // One on-demand GitHub read at most once a day, only while the user
+        // has the update prompt enabled, and after the first screen has had a
+        // chance to settle. Failures are silent — the manual check in About
+        // still covers offline / rate-limited cases.
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 if (!NotePreferences.get(applicationContext).updateChecksEnabled.first()) {
                     return@launch
                 }
+                // The timestamp lives outside DataStore on purpose: it is
+                // device-local bookkeeping, never part of a backup.
+                val maintenance = getSharedPreferences("maintenance", Context.MODE_PRIVATE)
+                val now = System.currentTimeMillis()
+                if (now - maintenance.getLong("update_check_at", 0L) < 24 * 60 * 60 * 1000L) {
+                    return@launch
+                }
+                maintenance.edit().putLong("update_check_at", now).apply()
+                delay(2_000)
                 val latest = GithubReleases.fetch(limit = 5).firstOrNull() ?: return@launch
                 if (GithubReleases.isNewerTag(latest.tag, BuildConfig.VERSION_NAME)) {
                     withContext(Dispatchers.Main) { updateRelease = latest }
@@ -324,19 +334,30 @@ class MainActivity : ComponentActivity() {
                 lastDarkTheme = darkTheme
                 applyBarAppearance(darkTheme)
             }
-            val baseScheme = if (dynamic && Build.VERSION.SDK_INT >= 31) {
-                if (darkTheme) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
-            } else accentScheme(accentKey, darkTheme)
-            // Monochrome replaces every color role with a shade of gray, so
-            // it wins over both the accent and the wallpaper colors.
-            val colorScheme = if (monochrome) baseScheme.toMonochrome() else baseScheme
-            MaterialTheme(
-                typography = com.yungsamd17.singlenote.ui.appTypography(appFont),
-                colorScheme = if (amoled && darkTheme) colorScheme.copy(
-                    background = androidx.compose.ui.graphics.Color.Black,
-                    surface = androidx.compose.ui.graphics.Color.Black
-                ) else colorScheme
-            ) {
+            // Rebuilt only when an input actually changes: the root
+            // recomposes on every DataStore emission while the activity
+            // lives, and Typography/ColorScheme construction is not free.
+            val colorScheme = remember(accentKey, darkTheme, dynamic, monochrome, amoled) {
+                val baseScheme = if (dynamic && Build.VERSION.SDK_INT >= 31) {
+                    if (darkTheme) dynamicDarkColorScheme(this@MainActivity)
+                    else dynamicLightColorScheme(this@MainActivity)
+                } else {
+                    accentScheme(accentKey, darkTheme)
+                }
+                // Monochrome replaces every color role with a shade of gray,
+                // so it wins over both the accent and the wallpaper colors.
+                val scheme = if (monochrome) baseScheme.toMonochrome() else baseScheme
+                if (amoled && darkTheme) {
+                    scheme.copy(
+                        background = androidx.compose.ui.graphics.Color.Black,
+                        surface = androidx.compose.ui.graphics.Color.Black,
+                    )
+                } else {
+                    scheme
+                }
+            }
+            val typography = remember(appFont) { com.yungsamd17.singlenote.ui.appTypography(appFont) }
+            MaterialTheme(typography = typography, colorScheme = colorScheme) {
                 // Dialogs must be composed inside MaterialTheme so they pick
                 // up the stored theme, accent, monochrome/AMOLED mode and font.
                 val navController = rememberNavController()
@@ -404,26 +425,12 @@ class MainActivity : ComponentActivity() {
                         }
                     // WorkManager jobs survive reboots, but re-enqueue here so
                     // the schedule also follows a restored/changed preference.
+                    // ensureScheduled skips WorkManager entirely when nothing
+                    // changed, and it runs off-main: opening its database must
+                    // not compete with the first frame.
                     LaunchedEffect(Unit) {
-                        autoBackup.configure(
-                            autoBackup.frequency(),
-                            autoBackup.enabled.first(),
-                            autoBackup.customValue.first(),
-                            autoBackup.customUnit.first(),
-                        )
+                        withContext(Dispatchers.IO) { autoBackup.ensureScheduled() }
                     }
-                    val backupViewModel: BackupViewModel =
-                        viewModel(
-                            factory = BackupViewModel.factory(
-                                BackupRepository(
-                                    applicationContext,
-                                    repository,
-                                    NotePreferences.get(applicationContext),
-                                    flushNotes = { noteViewModel.flushSaveAndAwait() },
-                                ),
-                                autoBackup,
-                            )
-                        )
                     LaunchedEffect(openFromNotification) {
                         if (openFromNotification) {
                             // Pop rather than navigate: this plays the same
@@ -592,6 +599,22 @@ class MainActivity : ComponentActivity() {
                             WidgetCustomizationScreen(onBack = { navController.popBackStack() })
                         }
                         composable("settings/backup") {
+                            // Created when the screen opens: its initial load
+                            // reads the whole archive, which must not compete
+                            // with the editor's first frame. Entry-scoped is
+                            // safe here: no delayed undo write outlives it.
+                            val backupViewModel: BackupViewModel =
+                                viewModel(
+                                    factory = BackupViewModel.factory(
+                                        BackupRepository(
+                                            applicationContext,
+                                            repository,
+                                            NotePreferences.get(applicationContext),
+                                            flushNotes = { noteViewModel.flushSaveAndAwait() },
+                                        ),
+                                        autoBackup,
+                                    )
+                                )
                             BackupScreen(
                                 viewModel = backupViewModel,
                                 onBack = { navController.popBackStack() },

@@ -179,6 +179,19 @@ class NotePreferences private constructor(private val context: Context) : Prefer
                 ?: AUTO_BACKUP_DAILY
         }
 
+    /**
+     * The last schedule handed to WorkManager. Startup compares it before
+     * touching WorkManager, so an unchanged schedule never initializes it.
+     * Install-local like the other auto-backup settings and therefore not in
+     * the backup format.
+     */
+    val autoBackupSchedule: Flow<String?> =
+        context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_SCHEDULE] }
+
+    suspend fun setAutoBackupSchedule(value: String) {
+        context.settingsDataStore.edit { it[KEY_AUTO_BACKUP_SCHEDULE] = value }
+    }
+
     val autoBackupLastAt: Flow<Long> =
         context.settingsDataStore.data.map { it[KEY_AUTO_BACKUP_LAST_AT] ?: 0L }
 
@@ -472,6 +485,7 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val KEY_ACCENT = stringPreferencesKey("accent_color")
         val KEY_AUTO_BACKUP_FOLDER = stringPreferencesKey("auto_backup_folder")
         val KEY_AUTO_BACKUP_FREQUENCY = stringPreferencesKey("auto_backup_frequency")
+        val KEY_AUTO_BACKUP_SCHEDULE = stringPreferencesKey("auto_backup_schedule")
         val KEY_AUTO_BACKUP_ENABLED = booleanPreferencesKey("auto_backup_enabled")
         val KEY_AUTO_BACKUP_CUSTOM_VALUE = intPreferencesKey("auto_backup_custom_value")
         val KEY_AUTO_BACKUP_CUSTOM_UNIT = stringPreferencesKey("auto_backup_custom_unit")
