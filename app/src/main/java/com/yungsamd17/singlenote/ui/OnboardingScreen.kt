@@ -119,6 +119,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
@@ -127,6 +128,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -164,10 +166,10 @@ private const val ONBOARDING_PAGE_COUNT = 4
  * area, and a page that cannot fit scrolls vertically instead.
  *
  * On a plain first launch ([splashLogo]) this screen composes invisible
- * and untappable underneath the held system splash; when the splash
- * releases, its same-sized logo (240dp, window center) is already here and
- * flies up into the welcome hero card as the page elements fade/rise in
- * around it — one motion, background unchanged.
+ * and untappable underneath the centered Compose logo; the logo then
+ * shrinks and moves up into the welcome page's permanent brand hero as
+ * the wordmark, tagline, body, features and footer fade/rise in around
+ * it — one motion, background unchanged.
  */
 @Composable
 fun OnboardingScreen(
@@ -208,6 +210,7 @@ fun OnboardingScreen(
     // never reach this screen, but a recreation after the reveal can) the
     // progress starts finished and there is no overlay.
     val reveal = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
+    val logoEntrance = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
     var splashVisible by remember(splashLogo) { mutableStateOf(splashLogo) }
     var heroBounds by remember { mutableStateOf<Rect?>(null) }
     var overlayBounds by remember { mutableStateOf<Rect?>(null) }
@@ -216,9 +219,16 @@ fun OnboardingScreen(
             reveal.snapTo(1f)
             return@LaunchedEffect
         }
-        // The system splash is holding the same-sized logo over this hold;
-        // draws (and this animation) resume as it releases.
+        // The logo fades/scales in gently over the plain background, rests
+        // for the remainder of the minimum hold, then settles into the
+        // brand hero as the reveal runs.
         val waitMs = firstLaunchSplash.remainingHoldMs()
+        launch {
+            logoEntrance.animateTo(
+                1f,
+                tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
+            )
+        }
         if (waitMs > 0) delay(waitMs)
         reveal.animateTo(
             1f,
@@ -328,7 +338,6 @@ fun OnboardingScreen(
                                             languageTag = languageTag,
                                             onLanguageSelected = { languageTag = it },
                                             minHeight = pageMinHeight,
-                                            style = look.style,
                                             reveal = reveal,
                                             onHeroBounds = { heroBounds = it },
                                         )
@@ -373,11 +382,10 @@ fun OnboardingScreen(
                             },
                         )
                     }
-                    // The centered logo: rests through the hold, then flies
-                    // up into the hero card — scaling down, tilting with it,
-                    // and fading out near the end while the intro reveals
-                    // underneath. Blocks every touch until it lands, so the
-                    // half-revealed screen is never tappable.
+                    // The centered logo: rests through the hold, then
+                    // shrinks and moves up into the brand hero glyph it
+                    // becomes — never fading out. Blocks every touch until
+                    // it lands, so the half-revealed screen is untappable.
                     if (splashVisible) {
                         Box(
                             modifier = Modifier
@@ -401,10 +409,9 @@ fun OnboardingScreen(
                             } else {
                                 0f
                             }
-                            // Start exactly where the system splash put the
-                            // logo: full-window center (this overlay sits in
-                            // the inset-padded content box), at splash size,
-                            // so the handoff has no jump in size or place.
+                            // Start at full-window center (this overlay sits
+                            // in the inset-padded content box) at splash
+                            // size, and end exactly on the brand hero glyph.
                             val configuration = LocalConfiguration.current
                             val density = LocalDensity.current
                             val startDx = if (overlay != null) {
@@ -424,16 +431,16 @@ fun OnboardingScreen(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier
-                                    .size(240.dp)
+                                    .size(80.dp)
                                     .graphicsLayer {
                                         val p = reveal.value
                                         translationX = startDx * (1f - p) + dx * p
                                         translationY = startDy * (1f - p) + dy * p
-                                        val scale = 1f + (0.27f - 1f) * p
+                                        val scale = (1.75f - 0.75f * p) *
+                                            (0.94f + 0.06f * logoEntrance.value)
                                         scaleX = scale
                                         scaleY = scale
-                                        rotationZ = -2.5f * p
-                                        alpha = 1f - revealWindow(p, 0.6f, 0.9f)
+                                        alpha = logoEntrance.value
                                     },
                             )
                         }
@@ -676,58 +683,110 @@ private fun FeatureRow(icon: ImageVector, text: String, modifier: Modifier = Mod
     }
 }
 
+/**
+ * The permanent brand mark on the welcome page: the glyph in a subtle
+ * accent-tinted rounded square. The tint fades in while the splash logo
+ * settles into it; the glyph itself only appears at the very end, exactly
+ * where the flying overlay logo lands, so the handoff is invisible.
+ */
+@Composable
+private fun BrandHero(
+    reveal: Animatable<Float, AnimationVector1D>,
+    onBounds: (Rect) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(112.dp)
+            .onGloballyPositioned { onBounds(it.boundsInWindow()) }
+            .graphicsLayer {
+                alpha = revealWindow(reveal.value, 0f, 0.55f)
+            }
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_splash_icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .size(80.dp)
+                .graphicsLayer {
+                    alpha = revealWindow(reveal.value, 0.85f, 1f)
+                },
+        )
+    }
+}
+
 @Composable
 private fun WelcomePage(
     active: Boolean,
     languageTag: String,
     onLanguageSelected: (String) -> Unit,
     minHeight: Dp,
-    style: OnboardingNoteStyle,
     reveal: Animatable<Float, AnimationVector1D>,
     onHeroBounds: (Rect) -> Unit,
 ) {
     OnboardingPage(minHeight) {
-        ShowcaseNoteCard(
-            style,
-            active,
-            completed = false,
-            reveal = reveal,
-            onBounds = onHeroBounds,
-        )
-        Column(
-            Modifier
-                .fillMaxWidth()
-                .splashReveal(reveal, 0.22f, 0.78f),
+        // The brand mark the splash logo settles into: an accent-tinted
+        // rounded square holding the glyph, kept for the whole page.
+        Box(
+            Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
         ) {
-            PageHeadline(stringResource(R.string.onboarding_page1_title), active)
+            BrandHero(reveal = reveal, onBounds = onHeroBounds)
+        }
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BrandText(
+                modifier = Modifier.splashReveal(reveal, 0.38f, 0.78f),
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = 38.sp,
+                    letterSpacing = (-0.5).sp,
+                ),
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.onboarding_page1_title),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.splashReveal(reveal, 0.48f, 0.85f),
+            )
             Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.onboarding_welcome_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.splashReveal(reveal, 0.56f, 0.9f),
             )
         }
         Column(Modifier.fillMaxWidth()) {
             FeatureRow(
                 Icons.Outlined.PushPin,
                 stringResource(R.string.onboarding_bullet_pin),
-                modifier = Modifier.splashReveal(reveal, 0.34f, 0.82f),
+                modifier = Modifier.splashReveal(reveal, 0.62f, 0.92f),
             )
             FeatureRow(
                 Icons.Outlined.Bolt,
                 stringResource(R.string.onboarding_bullet_quick),
-                modifier = Modifier.splashReveal(reveal, 0.43f, 0.88f),
+                modifier = Modifier.splashReveal(reveal, 0.68f, 0.97f),
             )
             FeatureRow(
                 Icons.Outlined.WifiOff,
                 stringResource(R.string.onboarding_bullet_offline),
-                modifier = Modifier.splashReveal(reveal, 0.52f, 0.94f),
+                modifier = Modifier.splashReveal(reveal, 0.74f, 1f),
             )
         }
         LanguageCard(
             selectedTag = languageTag,
             onSelect = onLanguageSelected,
-            modifier = Modifier.splashReveal(reveal, 0.55f, 1f),
+            modifier = Modifier.splashReveal(reveal, 0.8f, 1f),
         )
     }
 }

@@ -399,7 +399,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="action_next">Suivant</string>
     <string name="onboarding_page">Page %1$d</string>
     <string name="onboarding_skip">Passer</string>
-    <string name="onboarding_welcome_body">Familiarisons-nous avec l\'app. Singlenote vous offre un espace calme pour une seule note active, enregistrée automatiquement au fil de la saisie et archivée en un geste.</string>
+    <string name="onboarding_welcome_body">Gardez une note active pour ce qui compte maintenant, épinglée et prête quand vous en avez besoin.</string>
     <string name="onboarding_bullet_pin">Épinglez votre note dans le panneau des notifications ou sur un widget</string>
     <string name="onboarding_bullet_quick">Créez une nouvelle note à tout moment depuis les Réglages rapides</string>
     <string name="onboarding_bullet_offline">Fonctionne entièrement hors ligne, sans compte ni suivi</string>

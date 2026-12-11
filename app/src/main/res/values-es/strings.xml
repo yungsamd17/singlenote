@@ -399,7 +399,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="action_next">Siguiente</string>
     <string name="onboarding_page">Página %1$d</string>
     <string name="onboarding_skip">Omitir</string>
-    <string name="onboarding_welcome_body">Vamos a familiarizarte con la app. Singlenote te da un espacio tranquilo para una sola nota activa, que se guarda automáticamente mientras escribes y se archiva con un toque.</string>
+    <string name="onboarding_welcome_body">Guarda una nota activa para lo que importa ahora, fijada y lista cuando la necesites.</string>
     <string name="onboarding_bullet_pin">Ancla tu nota a la barra de notificaciones o al widget</string>
     <string name="onboarding_bullet_quick">Empieza una nota nueva en cualquier momento desde Ajustes rápidos</string>
     <string name="onboarding_bullet_offline">Funciona totalmente sin conexión, sin cuentas ni rastreo</string>

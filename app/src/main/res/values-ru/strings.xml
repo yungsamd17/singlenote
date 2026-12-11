@@ -399,7 +399,7 @@
     <string name="action_next">Далее</string>
     <string name="onboarding_page">Страница %1$d</string>
     <string name="onboarding_skip">Пропустить</string>
-    <string name="onboarding_welcome_body">Познакомимся с приложением. Singlenote даёт вам спокойное место для одной активной заметки: она сохраняется автоматически по мере ввода и архивируется одним нажатием.</string>
+    <string name="onboarding_welcome_body">Храните одну активную заметку для того, что важно сейчас, закреплённую и готовую, когда она вам понадобится.</string>
     <string name="onboarding_bullet_pin">Закрепите заметку в панели уведомлений или в виджете</string>
     <string name="onboarding_bullet_quick">Создавайте новую заметку в любой момент из быстрых настроек</string>
     <string name="onboarding_bullet_offline">Работает полностью офлайн, без аккаунтов и отслеживания</string>
