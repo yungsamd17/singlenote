@@ -120,6 +120,10 @@ class NotePreferences private constructor(private val context: Context) : Prefer
         val monochrome: Boolean,
         val appFont: String,
         val appIcon: String,
+        // The first screen is decided from this same snapshot, so the
+        // onboarding choice resolves with the first composition instead
+        // of a second read after the editor is already showing.
+        val onboardingCompleted: Boolean,
     )
 
     val startupAppearance: Flow<StartupAppearance> =
@@ -146,6 +150,7 @@ class NotePreferences private constructor(private val context: Context) : Prefer
                 monochrome = monochrome,
                 appFont = prefs[KEY_APP_FONT] ?: "system",
                 appIcon = prefs[KEY_APP_ICON] ?: "default",
+                onboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
             )
         }
 
