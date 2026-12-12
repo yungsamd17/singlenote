@@ -3,17 +3,17 @@ package com.yungsamd17.singlenote.util
 import android.os.SystemClock
 
 /**
- * Timing and verdict for the first-launch logo.
+ * Timing and verdict for the splash logo.
  *
- * The system splash is only a plain themed background (no logo — it can
- * appear before onboarding state is known) and dismisses at the first
- * frame on every launch. The logo is drawn in Compose only for a plain
- * cold start heading for the intro, rests at the center until
- * [MIN_HOLD_MS] has passed since install, then settles into its final
- * brand position on the first onboarding page. Later launches and
- * external starts (widget, tile, shortcut, share, notification) never
- * show it — they go straight to the editor. A reduced-motion first
- * launch never asks for the reveal either.
+ * The platform splash carries the logo on every launch (visible from the
+ * first instant) and dismisses at the first frame on normal and external
+ * launches. Only a plain cold start heading for the intro holds it:
+ * [shouldKeepOnScreen] keeps the splash up until onboarding is ready (the
+ * startup appearance has arrived) and [MIN_HOLD_MS] has passed, then hands
+ * over to the Compose logo inside onboarding, which settles into its
+ * permanent brand position on the first page. Later launches and external
+ * starts (widget, tile, shortcut, share, notification) never hold it, and
+ * a reduced-motion first launch never asks for the Compose reveal either.
  *
  * On a slower device the startup appearance arrives later and onboarding
  * is composed later; [remainingHoldMs] is already 0 by then, so the same
@@ -56,6 +56,19 @@ class FirstLaunchSplash(
     /** True only for a decided plain first launch still heading to onboarding. */
     @Synchronized
     fun shouldShowLogo(): Boolean = decided && showLogo
+
+    /**
+     * Hold the system splash: undecided launches wait for readiness (the
+     * logo stays up over the startup gate instead of a blank window), an
+     * onboarding-bound launch holds for the minimum, and every decided
+     * non-onboarding launch releases at once.
+     */
+    @Synchronized
+    fun shouldKeepOnScreen(): Boolean {
+        if (installedAtMs == null) return false
+        if (!decided) return true
+        return showLogo && remainingHoldMs() > 0
+    }
 
     /** Milliseconds left of the minimum logo hold; 0 once it has elapsed. */
     @Synchronized

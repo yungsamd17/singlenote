@@ -12,8 +12,37 @@ class FirstLaunchSplashTest {
 
     @Test
     fun minimumHoldIsAboutNineHundredMillis() {
-        // 900ms logo hold + the 500ms settle into onboarding.
+        // 900ms splash hold + the 500ms settle into onboarding.
         assertEquals(900L, FirstLaunchSplash.MIN_HOLD_MS)
+    }
+
+    @Test
+    fun undecidedSplashIsHeldForReadiness() {
+        splash.install(externalStart = false)
+        now = FirstLaunchSplash.MIN_HOLD_MS * 4
+        assertTrue(splash.shouldKeepOnScreen())
+    }
+
+    @Test
+    fun onboardingSplashIsHeldUntilTheMinimumThenReleased() {
+        splash.install(externalStart = false)
+        splash.decide(showLogo = true)
+        now = FirstLaunchSplash.MIN_HOLD_MS - 1
+        assertTrue(splash.shouldKeepOnScreen())
+        now = FirstLaunchSplash.MIN_HOLD_MS
+        assertFalse(splash.shouldKeepOnScreen())
+    }
+
+    @Test
+    fun decidedNonOnboardingSplashReleasesImmediately() {
+        splash.install(externalStart = false)
+        splash.decide(showLogo = false)
+        assertFalse(splash.shouldKeepOnScreen())
+    }
+
+    @Test
+    fun neverInstalledNeverKeepsTheSplash() {
+        assertFalse(splash.shouldKeepOnScreen())
     }
 
     @Test
@@ -44,6 +73,7 @@ class FirstLaunchSplashTest {
     fun externalStartDecidesAgainstTheLogoImmediately() {
         splash.install(externalStart = true)
         assertFalse(splash.shouldShowLogo())
+        assertFalse(splash.shouldKeepOnScreen())
     }
 
     @Test
