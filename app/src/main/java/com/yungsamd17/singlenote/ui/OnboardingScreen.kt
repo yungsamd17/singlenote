@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -330,7 +331,11 @@ fun OnboardingScreen(
                                             else Modifier.clearAndSetSemantics { }
                                         )
                                 ) {
-                                    when (index) {
+                                    // Only the current page and its neighbours
+                                    // compose: the far pages cost real jank at
+                                    // launch and while the pager settles, and
+                                    // never show during a swipe anyway.
+                                    if (index in page - 1..page + 1) when (index) {
                                         0 -> WelcomePage(
                                             active = page == 0,
                                             languageTag = languageTag,
@@ -593,6 +598,7 @@ private fun OnboardingFooter(
 @Composable
 private fun OnboardingPage(
     minHeight: Dp,
+    topAligned: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     Column(
@@ -600,7 +606,14 @@ private fun OnboardingPage(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .defaultMinSize(minHeight = minHeight),
-        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+        // Pages 2-4 pin their header block to the top so the title sits at
+        // the same height on every page when flipping; the brand page
+        // keeps the centered group.
+        verticalArrangement = if (topAligned) {
+            Arrangement.spacedBy(20.dp)
+        } else {
+            Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
+        },
     ) {
         content()
     }
@@ -993,20 +1006,27 @@ private fun rememberOnboardingLook(viewModel: SettingsViewModel): OnboardingLook
     val amoled by viewModel.amoled.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val lockscreenVisible by viewModel.lockscreenVisible.collectAsStateWithLifecycle()
-    return OnboardingLook(
-        style = OnboardingNoteStyle(
-            family = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
-            size = noteFontSizeFor(size),
-            lineHeight = noteLineHeightFor(size, LINE_SPACING_DEFAULT),
-        ),
-        theme = theme,
-        accent = accent,
-        amoled = amoled,
-        font = font,
-        size = size,
-        notificationsEnabled = notificationsEnabled,
-        lockscreenVisible = lockscreenVisible,
-    )
+    // One snapshot instance until a value actually changes: pages receive
+    // this as a parameter, so a fresh instance per recomposition would
+    // defeat their skipping and recompose the whole pager for nothing.
+    return remember(
+        font, size, appFont, theme, accent, amoled, notificationsEnabled, lockscreenVisible,
+    ) {
+        OnboardingLook(
+            style = OnboardingNoteStyle(
+                family = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
+                size = noteFontSizeFor(size),
+                lineHeight = noteLineHeightFor(size, LINE_SPACING_DEFAULT),
+            ),
+            theme = theme,
+            accent = accent,
+            amoled = amoled,
+            font = font,
+            size = size,
+            notificationsEnabled = notificationsEnabled,
+            lockscreenVisible = lockscreenVisible,
+        )
+    }
 }
 
 @Composable
@@ -1025,8 +1045,8 @@ private fun CustomizePage(
     minHeight: Dp,
     look: OnboardingLook,
 ) {
-    OnboardingPage(minHeight) {
-        Column(Modifier.fillMaxWidth()) {
+    OnboardingPage(minHeight, topAligned = true) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 132.dp)) {
             PageHeadline(stringResource(R.string.onboarding_customize_title))
             Spacer(Modifier.height(6.dp))
             Text(
@@ -1292,8 +1312,8 @@ private fun PinnedPage(
     }
     val allowed = permissionGranted && look.notificationsEnabled
 
-    OnboardingPage(minHeight) {
-        Column(Modifier.fillMaxWidth()) {
+    OnboardingPage(minHeight, topAligned = true) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 132.dp)) {
             PageHeadline(stringResource(R.string.onboarding_pin_title))
             Spacer(Modifier.height(10.dp))
             MarkdownText(
@@ -1383,7 +1403,9 @@ private fun NotificationPreviewCard(active: Boolean) {
                     painter = painterResource(R.drawable.ic_logo_glyph),
                     contentDescription = null,
                     tint = Color(0xFFF5F2EA),
-                    modifier = Modifier.size(26.dp),
+                    // 70% of the tile, the adaptive icon's own scale (see
+                    // ic_launcher_foreground's safe-zone comment).
+                    modifier = Modifier.size(30.dp),
                 )
             }
             Spacer(Modifier.width(12.dp))
@@ -1439,8 +1461,8 @@ private fun DonePage(
 ) {
     val context = LocalContext.current
 
-    OnboardingPage(minHeight) {
-        Column(Modifier.fillMaxWidth()) {
+    OnboardingPage(minHeight, topAligned = true) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 132.dp)) {
             PageHeadline(stringResource(R.string.onboarding_done_title))
             Spacer(Modifier.height(10.dp))
             Text(
