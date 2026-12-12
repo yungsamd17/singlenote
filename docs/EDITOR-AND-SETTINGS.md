@@ -58,12 +58,14 @@ and lock-screen switches; page 4 shows the same widget-look card and summarizes
 the chosen theme, accent, font, size and language. Every page opens with the same title block — large semibold, no
 decoration, left-aligned on pages 2–4 and centered with the wordmark on
 page 1 — followed by its preview, so the header order matches throughout.
-Multi-sentence titles break at the sentence boundaries once they wrap. Only
+Pages 2–4 pin that header block (title plus description, fixed height) to
+the top of the page area, so titles and previews sit at the same height on
+every page when flipping (page 1 keeps its centered brand group);
+multi-sentence titles break at the sentence boundaries once they wrap. Only
 the bottom dots indicate the step, with no top badge. Back, Next and Done sit
 in a fixed footer (with Skip on the first page); the screen takes the tallest
-page's height, shorter pages are centred and a page scrolls vertically when it
-cannot fit. Every control writes the same preferences as Settings, so the
-preview updates live.
+page's height and a page scrolls vertically when it cannot fit. Every control
+writes the same preferences as Settings, so the preview updates live.
 
 The `onboarding_completed` flag lives in DataStore. The intro shows once on the
 first plain launch after a fresh install, is skipped when the app was started from
