@@ -49,12 +49,13 @@ then the three highlights and a language card that opens a rounded, scrollable
 language panel with the same choices as Settings; the choice is previewed
 immediately and applied when the intro closes, so the first switch does not
 restart it. Page 2 mirrors the appearance controls (theme, accent swatches,
-AMOLED, note font and text size) with a live preview on the real editor card
-surface; page 3 lays its preview out like the real pinned notification
-(small icon, title and time, note text, Open/New note/Edit actions) and wires
-the notification and lock-screen switches; page 4 shows the same editor card
-with a check pill and summarizes the chosen theme, accent, font, size and
-language. Every page opens with the same title block — large semibold, no
+AMOLED, note font and text size) with a live preview in the widget's own look
+(accent brand title over the note text) at a fixed height, so changing font or
+size reflows only the sample text inside the card; page 3 remakes the real
+pinned notification (launcher icon, title, note text, Open/New note/Edit pill
+actions, fixed type that ignores note font settings) and wires the notification
+and lock-screen switches; page 4 shows the same widget-look card and summarizes
+the chosen theme, accent, font, size and language. Every page opens with the same title block — large semibold, no
 decoration, left-aligned on pages 2–4 and centered with the wordmark on
 page 1 — followed by its preview, so the header order matches throughout.
 Multi-sentence titles break at the sentence boundaries once they wrap. Only

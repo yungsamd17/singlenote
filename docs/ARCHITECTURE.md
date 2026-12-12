@@ -36,9 +36,10 @@ inside `OnboardingScreen` — starting at splash size at the window
 center — shrinks and moves up into its permanent position, the brand
 mark at the top of the welcome page (an ~84dp glyph in a 128dp
 accent-tinted rounded square, above the Singlenote wordmark,
-“One note. Nothing else.” tagline and welcome body), over 500ms as the
-page elements fade/rise in with a stagger, the screen underneath staying
-invisible and untappable until it lands. A reduced-motion first launch
+“One note. Nothing else.” tagline and welcome body), over a temporary
+splash-background panel behind the icon that fades out as it lands, over
+500ms as the page elements fade/rise in with a stagger, the screen
+underneath staying invisible and untappable until it lands. A reduced-motion first launch
 skips the Compose reveal entirely.
 
 ## Note data flow
