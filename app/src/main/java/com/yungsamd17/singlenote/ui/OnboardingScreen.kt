@@ -688,8 +688,9 @@ private fun FeatureRow(icon: ImageVector, text: String, modifier: Modifier = Mod
 /**
  * The permanent brand mark on the welcome page: the glyph in a subtle
  * accent-tinted rounded square. The tint fades in while the splash logo
- * settles into it; the glyph itself only appears at the very end, exactly
- * where the flying overlay logo lands, so the handoff is invisible.
+ * settles toward it, but the square stays EMPTY during the flight — the
+ * glyph appears only at the swap: the moment the reveal completes (and
+ * the identical overlay logo is removed), never before it lands.
  */
 @Composable
 private fun BrandHero(
@@ -714,7 +715,7 @@ private fun BrandHero(
             modifier = Modifier
                 .size(115.dp)
                 .graphicsLayer {
-                    alpha = revealWindow(reveal.value, 0.85f, 1f)
+                    alpha = if (reveal.value >= 1f) 1f else 0f
                 },
         )
     }
