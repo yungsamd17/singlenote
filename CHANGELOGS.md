@@ -16,7 +16,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- **The intro opens with the brand.** The first-launch splash logo now settles onto the first onboarding page as the app mark above the Singlenote wordmark, the “One note. Nothing else.” tagline and a short welcome line, replacing the preview note card; the feature rows and language card stay below. Later launches keep the plain fast path with no logo at all.
+- **The intro opens with the brand.** The splash logo now settles onto the first onboarding page as a large app mark above the Singlenote wordmark, the “One note. Nothing else.” tagline and a short welcome line, replacing the preview note card; the feature rows and language card stay below. Later launches keep the fast path, with the logo only on the brief splash.
 - **Much faster launch.** The database key is unwrapped off the main thread, the first note query is warmed before the editor asks for it, the settings file is read once, and the active-note and archive queries use a new index. Getting to a ready editor now takes a fraction of the previous time.
 - **Less work on every launch.** WorkManager starts only when the widget or backup schedule actually needs it, the launch update check runs at most once a day, and launcher shortcuts are republished only when their labels change.
 - **Onboarding is a full screen.** The first-launch intro now opens as its own screen instead of a dialog over the editor, so the editor is never visible or tappable before it, and the intro appears with the first frame.
