@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -588,6 +587,8 @@ private fun OnboardingFooter(
 }
 
 // A page fills the pager area with one even rhythm between its sections.
+// An optional bottom slot stays pinned under the scrolling content (just
+// above the footer) instead of scrolling with it.
 // The scrolling column is given the pager height as its minimum — a
 // scrolling region measures its content with an unbounded height, so without
 // that floor the column would wrap its content and the group would sit at
@@ -599,26 +600,33 @@ private fun OnboardingFooter(
 private fun OnboardingPage(
     minHeight: Dp,
     topAligned: Boolean = false,
+    bottom: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .defaultMinSize(minHeight = minHeight),
-        // Pages 2-4 pin their header block to the top so the title sits at
-        // the same height on every page when flipping; the brand page
-        // keeps the centered group.
-        verticalArrangement = if (topAligned) {
-            Arrangement.spacedBy(20.dp)
-        } else {
-            Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
-        },
-    ) {
-        content()
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .defaultMinSize(minHeight = if (bottom == null) minHeight else 0.dp),
+            // Pages 2-4 pin their header block to the top so the title sits at
+            // the same height on every page when flipping; the brand page
+            // keeps the centered group.
+            verticalArrangement = if (topAligned) {
+                Arrangement.spacedBy(20.dp)
+            } else {
+                Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
+            },
+        ) {
+            content()
+        }
+        if (bottom != null) {
+            Spacer(Modifier.height(20.dp))
+            bottom()
+        }
     }
 }
-
 private val SENTENCE_BREAK = Regex("(?<=[.!?])\\s+")
 
 /**
@@ -722,7 +730,16 @@ private fun WelcomePage(
     reveal: Animatable<Float, AnimationVector1D>,
     onHeroBounds: (Rect) -> Unit,
 ) {
-    OnboardingPage(minHeight) {
+    OnboardingPage(
+        minHeight,
+        bottom = {
+            LanguageCard(
+                selectedTag = languageTag,
+                onSelect = onLanguageSelected,
+                modifier = Modifier.splashReveal(reveal, 0.8f, 1f),
+            )
+        },
+    ) {
         // The brand mark the splash logo settles into: an accent-tinted
         // rounded square holding the glyph, kept for the whole page.
         Box(
@@ -778,11 +795,6 @@ private fun WelcomePage(
                 modifier = Modifier.splashReveal(reveal, 0.74f, 1f),
             )
         }
-        LanguageCard(
-            selectedTag = languageTag,
-            onSelect = onLanguageSelected,
-            modifier = Modifier.splashReveal(reveal, 0.8f, 1f),
-        )
     }
 }
 
@@ -1046,7 +1058,7 @@ private fun CustomizePage(
     look: OnboardingLook,
 ) {
     OnboardingPage(minHeight, topAligned = true) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 132.dp)) {
+        Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_customize_title))
             Spacer(Modifier.height(6.dp))
             Text(
@@ -1055,7 +1067,7 @@ private fun CustomizePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        WidgetPreviewCard(look.style, R.string.typography_preview, active = active)
+        WidgetPreviewCard(look.style, R.string.typography_preview)
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(6.dp))
@@ -1129,22 +1141,12 @@ private fun CustomizePage(
 private fun WidgetPreviewCard(
     style: OnboardingNoteStyle,
     @androidx.annotation.StringRes textRes: Int,
-    active: Boolean,
     fixedHeight: Boolean = true,
 ) {
-    val scale by animateFloatAsState(
-        targetValue = if (active) 1f else 0.96f,
-        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "widgetPreviewScale",
-    )
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .then(if (fixedHeight) Modifier.height(120.dp) else Modifier)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(14.dp),
@@ -1243,7 +1245,7 @@ private fun ControlLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -1312,17 +1314,13 @@ private fun PinnedPage(
     }
     val allowed = permissionGranted && look.notificationsEnabled
 
-    OnboardingPage(minHeight, topAligned = true) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 132.dp)) {
-            PageHeadline(stringResource(R.string.onboarding_pin_title))
-            Spacer(Modifier.height(10.dp))
-            MarkdownText(
-                markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
-                bodyStyle = MaterialTheme.typography.bodyMedium,
-                bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        NotificationPreviewCard(active = active)
+    OnboardingPage(
+        minHeight,
+        topAligned = true,
+        bottom = {
+            Column {
+                ControlLabel(stringResource(R.string.settings_section_notifications))
+                Spacer(Modifier.height(6.dp))
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_pin_permission_title),
             subtitle = stringResource(
@@ -1343,6 +1341,7 @@ private fun PinnedPage(
                 }
             },
         )
+                Spacer(Modifier.height(20.dp))
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_lockscreen_title),
             subtitle = stringResource(R.string.onboarding_lockscreen_summary),
@@ -1350,6 +1349,19 @@ private fun PinnedPage(
             enabled = allowed,
             onCheckedChange = viewModel::setLockscreenVisible,
         )
+            }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_pin_title))
+            Spacer(Modifier.height(10.dp))
+            MarkdownText(
+                markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
+                bodyStyle = MaterialTheme.typography.bodyMedium,
+                bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        NotificationPreviewCard()
     }
 }
 
@@ -1365,19 +1377,10 @@ private fun PinnedPage(
  * note settings.
  */
 @Composable
-private fun NotificationPreviewCard(active: Boolean) {
-    val scale by animateFloatAsState(
-        targetValue = if (active) 1f else 0.96f,
-        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "notificationScale",
-    )
+private fun NotificationPreviewCard() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
             .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -1461,22 +1464,10 @@ private fun DonePage(
 ) {
     val context = LocalContext.current
 
-    OnboardingPage(minHeight, topAligned = true) {
-        Column(Modifier.fillMaxWidth().heightIn(min = 132.dp)) {
-            PageHeadline(stringResource(R.string.onboarding_done_title))
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.onboarding_done_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        WidgetPreviewCard(
-            look.style,
-            R.string.hint_write_one_thing,
-            active = active,
-            fixedHeight = false,
-        )
+    OnboardingPage(
+        minHeight,
+        topAligned = true,
+        bottom = {
         // The five overview tiles form one grid with a single gap in both
         // directions, so the spacing between tiles is the same horizontally
         // and vertically instead of 8dp across and 20dp down.
@@ -1525,6 +1516,22 @@ private fun DonePage(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_done_title))
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.onboarding_done_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WidgetPreviewCard(
+            look.style,
+            R.string.hint_write_one_thing,
+            fixedHeight = false,
+        )
     }
 }
 
