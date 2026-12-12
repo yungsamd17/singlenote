@@ -61,6 +61,7 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -96,10 +97,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
@@ -600,60 +597,31 @@ private fun OnboardingPage(
 
 private val SENTENCE_BREAK = Regex("(?<=[.!?])\\s+")
 
+/**
+ * The one title style every onboarding page shares: large semibold on the
+ * surface colour, left-aligned, no decoration (the brand page's centered
+ * wordmark + tagline are the same semibold family, centered instead).
+ * A title with more than one sentence breaks at the sentence boundaries
+ * once it would wrap, instead of leaving a fragment such as "else." on
+ * its own line; single-sentence titles keep their normal wrapping.
+ */
 @Composable
-private fun PageHeadline(text: String, active: Boolean) {
-    val progress = remember { Animatable(0f) }
-    val underlineColor = MaterialTheme.colorScheme.primary
+private fun PageHeadline(text: String) {
     val sentences = remember(text) { text.split(SENTENCE_BREAK).filter { it.isNotBlank() } }
-    // A title with more than one sentence breaks at the sentence boundaries
-    // once it would wrap, instead of leaving a fragment such as "else." on its
-    // own line. Single-sentence titles keep their normal wrapping.
     var breakAtSentences by remember(text) { mutableStateOf(false) }
-    var underlineWidth by remember(text) { mutableFloatStateOf(0f) }
     val display =
         if (breakAtSentences && sentences.size > 1) sentences.joinToString("\n") else text
-    LaunchedEffect(active) {
-        if (active) {
-            progress.snapTo(0f)
-            progress.animateTo(1f, tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing))
-        } else {
-            progress.snapTo(0f)
-        }
-    }
-    Column(Modifier.fillMaxWidth()) {
-        Text(
-            text = display,
-            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurface,
-            onTextLayout = { result ->
-                if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
-                    breakAtSentences = true
-                }
-                var widest = 0f
-                for (line in 0 until result.lineCount) {
-                    widest = maxOf(widest, result.getLineRight(line) - result.getLineLeft(line))
-                }
-                underlineWidth = widest
-            },
-        )
-        Canvas(Modifier.fillMaxWidth().height(7.dp)) {
-            val width = underlineWidth.coerceAtMost(size.width)
-            if (width <= 0f) return@Canvas
-            val path = Path().apply {
-                moveTo(0f, size.height * 0.55f)
-                quadraticTo(width * 0.2f, size.height * 0.1f, width * 0.4f, size.height * 0.5f)
-                quadraticTo(width * 0.62f, size.height * 0.9f, width * 0.82f, size.height * 0.38f)
-                quadraticTo(width * 0.93f, size.height * 0.15f, width, size.height * 0.5f)
+    Text(
+        text = display,
+        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth(),
+        onTextLayout = { result ->
+            if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
+                breakAtSentences = true
             }
-            clipRect(right = width * progress.value) {
-                drawPath(
-                    path = path,
-                    color = underlineColor,
-                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
-                )
-            }
-        }
-    }
+        },
+    )
 }
 
 @Composable
@@ -753,7 +721,7 @@ private fun WelcomePage(
             Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.onboarding_page1_title),
-                style = MaterialTheme.typography.titleLarge.copy(
+                style = MaterialTheme.typography.headlineSmall.copy(
                     fontWeight = FontWeight.SemiBold,
                 ),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -1038,103 +1006,6 @@ private fun noteTextStyle(style: OnboardingNoteStyle): TextStyle =
         lineHeight = style.lineHeight,
     )
 
-/**
- * A tilted note card: the product itself as the visual anchor of the welcome
- * and done pages. The back sheet and the header pill give it the feel of a
- * note that is already on the home screen.
- */
-@Composable
-private fun ShowcaseNoteCard(
-    style: OnboardingNoteStyle,
-    active: Boolean,
-    completed: Boolean,
-    reveal: Animatable<Float, AnimationVector1D>? = null,
-    onBounds: (Rect) -> Unit = {},
-) {
-    val scale by animateFloatAsState(
-        targetValue = if (active) 1f else 0.96f,
-        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "showcaseCardScale",
-    )
-    val shape = RoundedCornerShape(22.dp)
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(200.dp)
-            .onGloballyPositioned { onBounds(it.boundsInWindow()) },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.84f)
-                .height(158.dp)
-                .graphicsLayer {
-                    val local = reveal?.let { revealWindow(it.value, 0f, 0.65f) } ?: 1f
-                    alpha = local
-                    rotationZ = 5f
-                    translationX = 12.dp.toPx()
-                    translationY = 10.dp.toPx()
-                }
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .graphicsLayer {
-                    val local = reveal?.let { revealWindow(it.value, 0f, 0.65f) } ?: 1f
-                    alpha = local
-                    rotationZ = -2.5f
-                    val revealScale = 0.92f + 0.08f * local
-                    scaleX = scale * revealScale
-                    scaleY = scale * revealScale
-                }
-                .shadow(12.dp, shape)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-                .padding(18.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (completed) Icons.Filled.Check else Icons.Outlined.PushPin,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(if (completed) R.string.action_done else R.string.pinned),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = stringResource(R.string.hint_write_one_thing),
-                style = noteTextStyle(style),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomizePage(
@@ -1145,7 +1016,7 @@ private fun CustomizePage(
 ) {
     OnboardingPage(minHeight) {
         Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_customize_title), active)
+            PageHeadline(stringResource(R.string.onboarding_customize_title))
             Spacer(Modifier.height(6.dp))
             Text(
                 text = stringResource(R.string.onboarding_customize_subtitle),
@@ -1153,7 +1024,7 @@ private fun CustomizePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        NotePreviewCard(look.style)
+        EditorPreviewCard(look.style, active = active)
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(6.dp))
@@ -1203,53 +1074,73 @@ private fun CustomizePage(
     }
 }
 
+/**
+ * The customize/done previews, drawn with the real editor's own surface:
+ * the app's [AppCardShape] card at the editor's padding, sample text in
+ * the note font/size being previewed. No invented header, no tilt — what
+ * you see is the card the editor actually shows. The done page adds only
+ * its small check pill above the text.
+ */
 @Composable
-private fun NotePreviewCard(style: OnboardingNoteStyle) {
-    val shape = RoundedCornerShape(20.dp)
-    Column(
+private fun EditorPreviewCard(
+    style: OnboardingNoteStyle,
+    completed: Boolean = false,
+    active: Boolean = true,
+) {
+    val scale by animateFloatAsState(
+        targetValue = if (active) 1f else 0.96f,
+        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
+        label = "editorPreviewScale",
+    )
+    Card(
+        shape = AppCardShape,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .padding(16.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            },
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Outlined.EditNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp),
-                )
+        Column(Modifier.padding(20.dp)) {
+            if (completed) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(24.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(14.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.action_done),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
             }
-            Spacer(Modifier.width(8.dp))
             Text(
-                text = stringResource(R.string.settings_note_preview),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                text = stringResource(
+                    if (completed) {
+                        R.string.hint_write_one_thing
+                    } else {
+                        R.string.typography_preview
+                    },
+                ),
+                style = noteTextStyle(style),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.typography_preview),
-            style = noteTextStyle(style),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
     }
 }
 
@@ -1403,9 +1294,8 @@ private fun PinnedPage(
     val allowed = permissionGranted && look.notificationsEnabled
 
     OnboardingPage(minHeight) {
-        NotificationPreviewCard(style = look.style, allowed = allowed, active = active)
         Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_pin_title), active)
+            PageHeadline(stringResource(R.string.onboarding_pin_title))
             Spacer(Modifier.height(10.dp))
             MarkdownText(
                 markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
@@ -1413,6 +1303,7 @@ private fun PinnedPage(
                 bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        NotificationPreviewCard(style = look.style, allowed = allowed, active = active)
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_pin_permission_title),
             subtitle = stringResource(
@@ -1443,13 +1334,20 @@ private fun PinnedPage(
     }
 }
 
+/**
+ * The pinned page's preview, laid out like the real pinned notification
+ * (see `notify/PinNotification`): small-icon + title + time row, the note
+ * as expanded big text, then the Open / New note / Edit actions. The
+ * border takes the accent once permission is granted, mirroring the
+ * toggle below it.
+ */
 @Composable
 private fun NotificationPreviewCard(
     style: OnboardingNoteStyle,
     allowed: Boolean,
     active: Boolean,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(28.dp)
     val border by animateColorAsState(
         targetValue = if (allowed) {
             MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
@@ -1458,11 +1356,6 @@ private fun NotificationPreviewCard(
         },
         animationSpec = motionColorSpec(AppMotion.SLOW_MS),
         label = "notificationBorder",
-    )
-    val pinColor by animateColorAsState(
-        targetValue = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = motionColorSpec(AppMotion.SLOW_MS),
-        label = "notificationPin",
     )
     val scale by animateFloatAsState(
         targetValue = if (active) 1f else 0.96f,
@@ -1479,49 +1372,85 @@ private fun NotificationPreviewCard(
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .border(1.dp, border, shape)
-            .padding(16.dp)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Outlined.EditNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.notification_pinned_title),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    text = stringResource(R.string.archive_just_now),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
             Icon(
-                Icons.Outlined.PushPin,
+                painter = painterResource(R.drawable.ic_notification),
                 contentDescription = null,
-                tint = pinColor,
+                tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(20.dp),
             )
+            Spacer(Modifier.width(8.dp))
+            Text(
+                text = stringResource(R.string.notification_pinned_title),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = stringResource(R.string.archive_just_now),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.hint_write_one_thing),
             style = noteTextStyle(style),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            NotificationAction(
+                label = stringResource(R.string.notification_action_open),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_notification),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            NotificationAction(
+                label = stringResource(R.string.notification_action_new_note),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_new_note),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+            NotificationAction(
+                label = stringResource(R.string.notification_action_edit),
+            ) {
+                Icon(
+                    Icons.Outlined.EditNote,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NotificationAction(label: String, icon: @Composable () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        icon()
+        Spacer(Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1,
         )
     }
 }
@@ -1536,9 +1465,8 @@ private fun DonePage(
     val context = LocalContext.current
 
     OnboardingPage(minHeight) {
-        ShowcaseNoteCard(look.style, active, completed = true)
         Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_done_title), active)
+            PageHeadline(stringResource(R.string.onboarding_done_title))
             Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.onboarding_done_body),
@@ -1546,6 +1474,7 @@ private fun DonePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        EditorPreviewCard(look.style, completed = true, active = active)
         // The five overview tiles form one grid with a single gap in both
         // directions, so the spacing between tiles is the same horizontally
         // and vertically instead of 8dp across and 20dp down.
