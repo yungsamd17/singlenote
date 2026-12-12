@@ -427,16 +427,18 @@ fun OnboardingScreen(
                                 0f
                             }
                             Icon(
-                                painter = painterResource(R.drawable.ic_splash_icon),
+                                painter = painterResource(R.drawable.ic_logo_glyph),
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier
-                                    .size(80.dp)
+                                    .size(115.dp)
                                     .graphicsLayer {
                                         val p = reveal.value
                                         translationX = startDx * (1f - p) + dx * p
                                         translationY = startDy * (1f - p) + dy * p
-                                        val scale = (1.75f - 0.75f * p) *
+                                        // Starts at splash-glyph size (~120dp
+                                        // of ink), settles to the hero's glyph.
+                                        val scale = (1.43f - 0.43f * p) *
                                             (0.94f + 0.06f * logoEntrance.value)
                                         scaleX = scale
                                         scaleY = scale
@@ -696,21 +698,21 @@ private fun BrandHero(
 ) {
     Box(
         modifier = Modifier
-            .size(112.dp)
+            .size(128.dp)
             .onGloballyPositioned { onBounds(it.boundsInWindow()) }
             .graphicsLayer {
                 alpha = revealWindow(reveal.value, 0f, 0.55f)
             }
-            .clip(RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(32.dp))
             .background(MaterialTheme.colorScheme.primaryContainer),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painter = painterResource(R.drawable.ic_splash_icon),
+            painter = painterResource(R.drawable.ic_logo_glyph),
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onBackground,
             modifier = Modifier
-                .size(80.dp)
+                .size(115.dp)
                 .graphicsLayer {
                     alpha = revealWindow(reveal.value, 0.85f, 1f)
                 },
