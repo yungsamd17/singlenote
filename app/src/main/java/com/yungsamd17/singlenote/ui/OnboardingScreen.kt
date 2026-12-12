@@ -15,6 +15,7 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,7 +62,6 @@ import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.WifiOff
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -107,6 +107,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -379,10 +380,12 @@ fun OnboardingScreen(
                             },
                         )
                     }
-                    // The centered logo: rests through the hold, then
-                    // shrinks and moves up into the brand hero glyph it
-                    // becomes — never fading out. Blocks every touch until
-                    // it lands, so the half-revealed screen is untappable.
+                    // The centered logo over a temporary splash backdrop:
+                    // the panel continues the system splash's background
+                    // behind the icon through the hold, then fades out as
+                    // the logo lands and the page reveals through it. The
+                    // logo itself never fades — it becomes the brand mark.
+                    // Blocks every touch until it lands.
                     if (splashVisible) {
                         Box(
                             modifier = Modifier
@@ -394,6 +397,14 @@ fun OnboardingScreen(
                                 ) { },
                             contentAlignment = Alignment.Center,
                         ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = 1f - revealWindow(reveal.value, 0.55f, 1f)
+                                    }
+                                    .background(colorResource(R.color.launch_background)),
+                            )
                             val hero = heroBounds
                             val overlay = overlayBounds
                             val dx = if (hero != null && overlay != null) {
@@ -1024,7 +1035,7 @@ private fun CustomizePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        EditorPreviewCard(look.style, active = active)
+        WidgetPreviewCard(look.style, R.string.typography_preview, active = active)
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(6.dp))
@@ -1081,69 +1092,54 @@ private fun CustomizePage(
  * you see is the card the editor actually shows. The done page adds only
  * its small check pill above the text.
  */
+/**
+ * The customize/done previews in the widget's own look (see
+ * `widget/SinglenoteWidget` and the widget-customization preview): a
+ * 16dp-radius card in the theme surface, the brand title in the accent
+ * colour ("Single" bold, the rest medium), then the note text in the
+ * font/size being previewed.
+ *
+ * Fixed height on purpose: on the customize page the sample text grows
+ * and truncates inside the card when the font or size changes, instead
+ * of pushing every control below it down the page.
+ */
 @Composable
-private fun EditorPreviewCard(
+private fun WidgetPreviewCard(
     style: OnboardingNoteStyle,
-    completed: Boolean = false,
-    active: Boolean = true,
+    @androidx.annotation.StringRes textRes: Int,
+    active: Boolean,
 ) {
     val scale by animateFloatAsState(
         targetValue = if (active) 1f else 0.96f,
         animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "editorPreviewScale",
+        label = "widgetPreviewScale",
     )
-    Card(
-        shape = AppCardShape,
+    Column(
         modifier = Modifier
             .fillMaxWidth()
+            .height(120.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-            },
-    ) {
-        Column(Modifier.padding(20.dp)) {
-            if (completed) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.primaryContainer),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            Icons.Filled.Check,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(14.dp),
-                        )
-                    }
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        text = stringResource(R.string.action_done),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-                Spacer(Modifier.height(12.dp))
             }
-            Text(
-                text = stringResource(
-                    if (completed) {
-                        R.string.hint_write_one_thing
-                    } else {
-                        R.string.typography_preview
-                    },
-                ),
-                style = noteTextStyle(style),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(14.dp),
+    ) {
+        BrandText(
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(textRes),
+            style = noteTextStyle(style),
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
-
 @Composable
 private fun AccentSwatches(selected: String, onSelect: (String) -> Unit) {
     Row(
@@ -1303,7 +1299,7 @@ private fun PinnedPage(
                 bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        NotificationPreviewCard(style = look.style, allowed = allowed, active = active)
+        NotificationPreviewCard(active = active)
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_pin_permission_title),
             subtitle = stringResource(
@@ -1341,22 +1337,17 @@ private fun PinnedPage(
  * border takes the accent once permission is granted, mirroring the
  * toggle below it.
  */
+/**
+ * The pinned page's preview, remade to match the real pinned
+ * notification in the shade (see `notify/PinNotification`): the launcher
+ * icon, title, note as the body text, then Open / New note / Edit as
+ * plain pill actions — no timestamp (the real builder hides it), no
+ * invented pin or border. Typography is deliberately fixed theme type,
+ * never the note font/size being previewed elsewhere: a system
+ * notification does not restyle with note settings.
+ */
 @Composable
-private fun NotificationPreviewCard(
-    style: OnboardingNoteStyle,
-    allowed: Boolean,
-    active: Boolean,
-) {
-    val shape = RoundedCornerShape(28.dp)
-    val border by animateColorAsState(
-        targetValue = if (allowed) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        },
-        animationSpec = motionColorSpec(AppMotion.SLOW_MS),
-        label = "notificationBorder",
-    )
+private fun NotificationPreviewCard(active: Boolean) {
     val scale by animateFloatAsState(
         targetValue = if (active) 1f else 0.96f,
         animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
@@ -1369,92 +1360,61 @@ private fun NotificationPreviewCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, border, shape)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .clip(RoundedCornerShape(36.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                painter = painterResource(R.drawable.ic_notification),
+            Image(
+                painter = painterResource(R.mipmap.ic_launcher),
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp),
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp)),
             )
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(12.dp))
             Text(
                 text = stringResource(R.string.notification_pinned_title),
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Text(
-                text = stringResource(R.string.archive_just_now),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-            )
         }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(10.dp))
         Text(
             text = stringResource(R.string.hint_write_one_thing),
-            style = noteTextStyle(style),
-            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            NotificationAction(
-                label = stringResource(R.string.notification_action_open),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_notification),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-            NotificationAction(
-                label = stringResource(R.string.notification_action_new_note),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_new_note),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
-            NotificationAction(
-                label = stringResource(R.string.notification_action_edit),
-            ) {
-                Icon(
-                    Icons.Outlined.EditNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp),
-                )
-            }
+        Spacer(Modifier.height(14.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            NotificationPill(stringResource(R.string.notification_action_open))
+            NotificationPill(stringResource(R.string.notification_action_new_note))
+            NotificationPill(stringResource(R.string.notification_action_edit))
         }
     }
 }
 
 @Composable
-private fun NotificationAction(label: String, icon: @Composable () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        icon()
-        Spacer(Modifier.width(6.dp))
+private fun NotificationPill(label: String) {
+    Box(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(horizontal = 18.dp, vertical = 10.dp),
+    ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
     }
 }
-
 @Composable
 private fun DonePage(
     active: Boolean,
@@ -1474,7 +1434,7 @@ private fun DonePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        EditorPreviewCard(look.style, completed = true, active = active)
+        WidgetPreviewCard(look.style, R.string.hint_write_one_thing, active = active)
         // The five overview tiles form one grid with a single gap in both
         // directions, so the spacing between tiles is the same horizontally
         // and vertically instead of 8dp across and 20dp down.
