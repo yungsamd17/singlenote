@@ -42,20 +42,27 @@ note instead, so the newest text is what they see when they come back to it.
 ## First launch
 
 The first-launch intro is a four-page full screen, the navigation start
-destination on a fresh install, not a dialog over the editor. Page 1 leads with a tilted pinned-note hero, the
-three highlights and a language card that opens a rounded, scrollable language
-panel with the same choices as Settings; the choice is previewed immediately and
-applied when the intro closes, so the first switch does not restart it. Page 2
-mirrors the appearance controls (theme, accent swatches, AMOLED, note font and
-text size) with a live note preview; page 3 previews the pinned notification and
-wires the notification and lock-screen switches; page 4 repeats the note hero
-with a check and summarizes the chosen theme, accent, font, size and language.
-Titles with more than one sentence break at the sentence once they wrap, and the
-underline follows the rendered title width. Only the bottom dots indicate the
-step, with no top badge or Skip button. Back, Next and Done sit in a fixed
-footer; the screen takes the tallest page's height, shorter pages are centred and
-a page scrolls vertically when it cannot fit. Every control writes the same
-preferences as Settings, so the preview updates live.
+destination on a fresh install, not a dialog over the editor. Page 1 is the
+brand intro: the splash logo settles into the accent-tinted brand mark, the
+Singlenote wordmark, the “One note. Nothing else.” tagline and welcome body,
+then the three highlights and a language card that opens a rounded, scrollable
+language panel with the same choices as Settings; the choice is previewed
+immediately and applied when the intro closes, so the first switch does not
+restart it. Page 2 mirrors the appearance controls (theme, accent swatches,
+AMOLED, note font and text size) with a live preview on the real editor card
+surface; page 3 lays its preview out like the real pinned notification
+(small icon, title and time, note text, Open/New note/Edit actions) and wires
+the notification and lock-screen switches; page 4 shows the same editor card
+with a check pill and summarizes the chosen theme, accent, font, size and
+language. Every page opens with the same title block — large semibold, no
+decoration, left-aligned on pages 2–4 and centered with the wordmark on
+page 1 — followed by its preview, so the header order matches throughout.
+Multi-sentence titles break at the sentence boundaries once they wrap. Only
+the bottom dots indicate the step, with no top badge. Back, Next and Done sit
+in a fixed footer (with Skip on the first page); the screen takes the tallest
+page's height, shorter pages are centred and a page scrolls vertically when it
+cannot fit. Every control writes the same preferences as Settings, so the
+preview updates live.
 
 The `onboarding_completed` flag lives in DataStore. The intro shows once on the
 first plain launch after a fresh install, is skipped when the app was started from
