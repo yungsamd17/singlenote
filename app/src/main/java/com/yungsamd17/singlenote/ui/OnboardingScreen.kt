@@ -1099,15 +1099,18 @@ private fun CustomizePage(
  * colour ("Single" bold, the rest medium), then the note text in the
  * font/size being previewed.
  *
- * Fixed height on purpose: on the customize page the sample text grows
- * and truncates inside the card when the font or size changes, instead
- * of pushing every control below it down the page.
+ * The customize page pins a fixed height on purpose: the sample text
+ * grows and truncates inside the card when the font or size changes,
+ * instead of pushing every control below it down the page. The done
+ * page passes [fixedHeight] = false so the card hugs its one-line
+ * sample and the spacing below it stays the same as every other card.
  */
 @Composable
 private fun WidgetPreviewCard(
     style: OnboardingNoteStyle,
     @androidx.annotation.StringRes textRes: Int,
     active: Boolean,
+    fixedHeight: Boolean = true,
 ) {
     val scale by animateFloatAsState(
         targetValue = if (active) 1f else 0.96f,
@@ -1117,7 +1120,7 @@ private fun WidgetPreviewCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp)
+            .then(if (fixedHeight) Modifier.height(120.dp) else Modifier)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -1331,20 +1334,15 @@ private fun PinnedPage(
 }
 
 /**
- * The pinned page's preview, laid out like the real pinned notification
- * (see `notify/PinNotification`): small-icon + title + time row, the note
- * as expanded big text, then the Open / New note / Edit actions. The
- * border takes the accent once permission is granted, mirroring the
- * toggle below it.
- */
-/**
  * The pinned page's preview, remade to match the real pinned
- * notification in the shade (see `notify/PinNotification`): the launcher
- * icon, title, note as the body text, then Open / New note / Edit as
- * plain pill actions — no timestamp (the real builder hides it), no
- * invented pin or border. Typography is deliberately fixed theme type,
- * never the note font/size being previewed elsewhere: a system
- * notification does not restyle with note settings.
+ * notification in the shade (see `notify/PinNotification`): launcher
+ * icon at the left, title and note stacked in two single lines to its
+ * right, then Open / New note / Edit as small pill actions at the
+ * platform notification's 28dp corner radius — no timestamp (the real
+ * builder hides it), no invented pin or border. Typography is
+ * deliberately fixed theme type, never the note font/size being
+ * previewed elsewhere: a system notification does not restyle with
+ * note settings.
  */
 @Composable
 private fun NotificationPreviewCard(active: Boolean) {
@@ -1360,9 +1358,9 @@ private fun NotificationPreviewCard(active: Boolean) {
                 scaleX = scale
                 scaleY = scale
             }
-            .clip(RoundedCornerShape(36.dp))
+            .clip(RoundedCornerShape(28.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             // The launcher icon from its own layers (dark gradient tile +
@@ -1389,25 +1387,26 @@ private fun NotificationPreviewCard(active: Boolean) {
                 )
             }
             Spacer(Modifier.width(12.dp))
-            Text(
-                text = stringResource(R.string.notification_pinned_title),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.notification_pinned_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.hint_write_one_thing),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            text = stringResource(R.string.hint_write_one_thing),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NotificationPill(stringResource(R.string.notification_action_open))
             NotificationPill(stringResource(R.string.notification_action_new_note))
             NotificationPill(stringResource(R.string.notification_action_edit))
@@ -1421,11 +1420,11 @@ private fun NotificationPill(label: String) {
         modifier = Modifier
             .clip(CircleShape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
+            .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.titleSmall,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 1,
         )
@@ -1450,7 +1449,12 @@ private fun DonePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        WidgetPreviewCard(look.style, R.string.hint_write_one_thing, active = active)
+        WidgetPreviewCard(
+            look.style,
+            R.string.hint_write_one_thing,
+            active = active,
+            fixedHeight = false,
+        )
         // The five overview tiles form one grid with a single gap in both
         // directions, so the spacing between tiles is the same horizontally
         // and vertically instead of 8dp across and 20dp down.
