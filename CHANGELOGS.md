@@ -9,6 +9,7 @@ project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Encrypted note storage.** The note database is now encrypted at rest with SQLCipher, and its random key is wrapped by a key held in Android Keystore, so a copied database file cannot be read. Existing notes migrate in place on the first launch after updating. Exported backups stay unencrypted files in the location you choose.
+- **Status bar icons in system theme.** Following the system theme could leave the status-bar icons white on a light background; they now follow the background the app actually paints, so they stay dark on light (and light on dark) in every theme mode.
 - **Last backup status on Backup & restore.** The screen now opens with a card showing when the last backup ran, whether it was manual or automatic, and a warning when scheduled backups are overdue.
 - **Open link in the editor.** Selecting a link shows an **Open link** action in the system text-selection menu, next to Copy, Paste, Cut and Select all.
 - **Skip the intro.** The first onboarding page has a **Skip** button left of Next; it closes the intro without the Back button's border.

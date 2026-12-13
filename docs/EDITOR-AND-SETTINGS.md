@@ -60,10 +60,11 @@ decoration, left-aligned on pages 2–4 and centered with the wordmark on
 page 1 — followed by its preview, so the header order matches throughout.
 Pages 2–4 pin that header block (title plus description) to the top of the
 page area with each preview directly under it, and pin their option sections
-(language card, notification toggles under a Notifications section label,
-done summary grid) to the bottom just above the footer, so flipping between
-pages keeps header, preview and options in the same places (page 1 keeps its
-centered brand group);
+(language card, customize controls, notification toggles under a
+Notifications section label, done summary grid) to the bottom just above the
+footer, so flipping between pages keeps header, preview and options in the
+same places and adjacent pages keep a 24dp gap while swiping (page 1 keeps
+its centered brand group, with the language card pinned at the bottom);
 multi-sentence titles break at the sentence boundaries once they wrap. Only
 the bottom dots indicate the step, with no top badge. Back, Next and Done sit
 in a fixed footer (with Skip on the first page); the screen takes the tallest
