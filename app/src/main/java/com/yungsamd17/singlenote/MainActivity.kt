@@ -31,6 +31,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -369,13 +370,6 @@ class MainActivity : ComponentActivity() {
                 NotePreferences.THEME_LIGHT -> false
                 else -> isSystemInDarkTheme()
             }
-            // Re-apply on every in-app theme change (e.g. the Settings
-            // switch): the style set in onCreate/onResume would go stale.
-            // Cached so onResume can re-apply synchronously without disk I/O.
-            SideEffect {
-                lastDarkTheme = darkTheme
-                applyBarAppearance(darkTheme)
-            }
             // Rebuilt only when an input actually changes: the root
             // recomposes on every DataStore emission while the activity
             // lives, and Typography/ColorScheme construction is not free.
@@ -397,6 +391,18 @@ class MainActivity : ComponentActivity() {
                 } else {
                     scheme
                 }
+            }
+            // Bar icons follow the background actually painted, not the
+            // theme-mode/system-night detection: following the system theme
+            // could disagree with the composed scheme (white icons on a
+            // light background), while manual Light/Dark never hit that
+            // path. Luminance of the scheme background is ground truth for
+            // every combination (accent, dynamic, monochrome, AMOLED).
+            // Cached so onResume can re-apply synchronously without disk I/O.
+            SideEffect {
+                val darkBackground = colorScheme.background.luminance() <= 0.5f
+                lastDarkTheme = darkBackground
+                applyBarAppearance(darkBackground)
             }
             val typography = remember(appFont) { com.yungsamd17.singlenote.ui.appTypography(appFont) }
             MaterialTheme(typography = typography, colorScheme = colorScheme) {
@@ -773,22 +779,11 @@ class MainActivity : ComponentActivity() {
         // the app theme, may have driven the bars while away. Synchronous
         // from the cache — never a blocking store read on the main thread.
         lastDarkTheme?.let { applyBarAppearance(it) }
-        // Then converge on stored truth off the main thread, in case prefs
-        // changed while away.
-        lifecycleScope.launch {
-            val themeMode = try {
-                NotePreferences.get(applicationContext).themeMode.first()
-            } catch (_: Exception) {
-                NotePreferences.THEME_SYSTEM
-            }
-            val dark = when (themeMode) {
-                NotePreferences.THEME_DARK -> true
-                NotePreferences.THEME_LIGHT -> false
-                else -> isSystemDark()
-            }
-            lastDarkTheme = dark
-            applyBarAppearance(dark)
-        }
+        // No async convergence here: the composed scheme's SideEffect owns
+        // bar appearance from the painted background, and a preference
+        // changed while away arrives through that same flow on the next
+        // composition. Re-deriving darkness from the stored mode here is
+        // what made system-following launches flip the icons back.
     }
 
     /**
