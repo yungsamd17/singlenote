@@ -6,9 +6,11 @@
     <!-- MainActivity's starting theme: the platform splash with the logo
          glyph (day/night variants) on the launch background, visible from
          the first instant on every launch. installSplashScreen() swaps in
-         Theme.Singlenote as postSplashScreenTheme; normal launches dismiss
-         it at the first frame, a first launch holds it briefly and hands
-         over to the matching Compose logo in onboarding. -->
+         Theme.Singlenote as postSplashScreenTheme; a normal launch fades
+         the splash out over the editor at the first frame, a first launch
+         holds it briefly and hands over (instantly, no fade) to the
+         matching Compose logo in onboarding. External and reduced-motion
+         launches also dismiss it instantly. -->
     <style name="Theme.Singlenote.Starting" parent="Theme.SplashScreen">
         <item name="windowSplashScreenBackground">@color/launch_background</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>

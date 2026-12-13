@@ -105,4 +105,68 @@ class FirstLaunchSplashTest {
         splash.markRevealFinished()
         assertTrue(splash.isRevealFinished())
     }
+
+    @Test
+    fun exitFadeIsBriefWithASlightLogoSwell() {
+        // ~180-200ms fade, logo scaling very slightly as it goes.
+        assertTrue(FirstLaunchSplash.EXIT_FADE_MS in 180..200)
+        assertEquals(1.03f, FirstLaunchSplash.EXIT_LOGO_SCALE, 0.001f)
+    }
+
+    @Test
+    fun decidedNormalLaunchFadesOnExit() {
+        splash.install(externalStart = false)
+        // Undecided: the splash is still being held for readiness.
+        assertFalse(splash.shouldFadeOnExit())
+        splash.decide(showLogo = false)
+        assertTrue(splash.shouldFadeOnExit())
+    }
+
+    @Test
+    fun onboardingHandoverExitsInstantly() {
+        // The Compose logo takes over at the same size/place, so the
+        // platform splash must not fade (double-fade/ghosting).
+        splash.install(externalStart = false)
+        splash.decide(showLogo = true)
+        assertFalse(splash.shouldFadeOnExit())
+    }
+
+    @Test
+    fun externalStartExitsInstantly() {
+        splash.install(externalStart = true)
+        assertFalse(splash.shouldFadeOnExit())
+        splash.decide(showLogo = false)
+        assertFalse(splash.shouldFadeOnExit())
+    }
+
+    @Test
+    fun reducedMotionExitsInstantly() {
+        splash.install(externalStart = false, reducedMotion = true)
+        splash.decide(showLogo = false)
+        assertFalse(splash.shouldFadeOnExit())
+    }
+
+    @Test
+    fun reducedMotionIsStickyAcrossReinstall() {
+        splash.install(externalStart = false, reducedMotion = true)
+        splash.install(externalStart = false, reducedMotion = false)
+        splash.decide(showLogo = false)
+        assertFalse(splash.shouldFadeOnExit())
+    }
+
+    @Test
+    fun neverInstalledNeverFadesOnExit() {
+        assertFalse(splash.shouldFadeOnExit())
+    }
+
+    @Test
+    fun finishedRevealNeverFadesOnRecreation() {
+        // A recreation of the settled intro must not fade a second logo
+        // over the fully composed one underneath.
+        splash.install(externalStart = false)
+        splash.decide(showLogo = true)
+        splash.markRevealFinished()
+        splash.decide(showLogo = false)
+        assertFalse(splash.shouldFadeOnExit())
+    }
 }

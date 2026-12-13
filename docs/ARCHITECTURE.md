@@ -27,8 +27,14 @@ open on the note screen instead.
 Every cold start first shows the platform splash
 (`Theme.Singlenote.Starting`, installed before `super.onCreate`) with the
 logo glyph on the themed launch background — visible from the first
-instant on every launch. Normal and external launches dismiss it at the
-first frame with no animation. Only a plain first launch heading for
+instant on every launch. Once loading is done and the editor's first
+frame is drawn, a plain non-onboarding launch fades the splash view out
+over the editor (~190ms with a decelerate interpolator, the logo swelling
+very slightly to ~1.03×; no Compose overlay and no extra hold — the
+provider is removed when the fade ends or is cancelled). The onboarding
+handover, external launches and reduced-motion launches remove it
+instantly instead, so the Compose logo takes over without double-fading.
+Only a plain first launch heading for
 onboarding holds it (`FirstLaunchSplash`, process-wide so a recreation
 neither restarts the clock nor replays a finished reveal): held until
 onboarding is ready and at least 900ms have passed, then the Compose logo
