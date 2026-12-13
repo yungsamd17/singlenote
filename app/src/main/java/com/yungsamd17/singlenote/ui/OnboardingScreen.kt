@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -179,6 +180,9 @@ fun OnboardingScreen(
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     var pageWidthPx by remember { mutableFloatStateOf(0f) }
+    // Breathing room between pages while swiping: pages step by width+gap,
+    // so their edges never touch mid-transition.
+    val pagerGapPx = with(LocalDensity.current) { 24.dp.toPx() }
     val activityContext = LocalContext.current
     // The localized preview context is not an Activity, so pass the activity's
     // result registry owner down explicitly for the notification permission
@@ -242,7 +246,7 @@ fun OnboardingScreen(
         scope.launch {
             val direction = if (target > page) 1f else -1f
             page = target
-            offset.snapTo(direction * pageWidthPx)
+            offset.snapTo(direction * (pageWidthPx + pagerGapPx))
             offset.animateTo(0f, motionSpec(AppMotion.MEDIUM_MS))
         }
     }
@@ -290,12 +294,12 @@ fun OnboardingScreen(
                                     state = rememberDraggableState { delta ->
                                         scope.launch {
                                             offset.snapTo(
-                                                (offset.value + delta).coerceIn(-pageWidthPx, pageWidthPx)
+                                                (offset.value + delta).coerceIn(-(pageWidthPx + pagerGapPx), pageWidthPx + pagerGapPx)
                                             )
                                         }
                                     },
                                     onDragStopped = { velocity ->
-                                        val width = pageWidthPx
+                                        val width = pageWidthPx + pagerGapPx
                                         val threshold = width * 0.2f
                                         val target = when {
                                             velocity < -800f || offset.value < -threshold -> page + 1
@@ -323,7 +327,7 @@ fun OnboardingScreen(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {
-                                            translationX = (index - page) * widthPx + offset.value
+                                            translationX = (index - page) * (widthPx + pagerGapPx) + offset.value
                                         }
                                         .then(
                                             if (index == page) Modifier
@@ -1057,17 +1061,11 @@ private fun CustomizePage(
     minHeight: Dp,
     look: OnboardingLook,
 ) {
-    OnboardingPage(minHeight, topAligned = true) {
-        Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_customize_title))
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.onboarding_customize_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        WidgetPreviewCard(look.style, R.string.typography_preview)
+    OnboardingPage(
+        minHeight,
+        topAligned = true,
+        bottom = {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(6.dp))
@@ -1114,6 +1112,19 @@ private fun CustomizePage(
                 onSelect = viewModel::setTextSize,
             )
         }
+            }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_customize_title))
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.onboarding_customize_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WidgetPreviewCard(look.style, R.string.typography_preview)
     }
 }
 
@@ -1354,7 +1365,7 @@ private fun PinnedPage(
     ) {
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_pin_title))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             MarkdownText(
                 markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
                 bodyStyle = MaterialTheme.typography.bodyMedium,
@@ -1455,6 +1466,42 @@ private fun NotificationPill(label: String) {
         )
     }
 }
+
+/**
+ * The done page's full-stop: a check badge stamped over the preview
+ * card's top edge, popping in when the page becomes active so the last
+ * page reads as finished at a glance, like other apps' final screens.
+ */
+@Composable
+private fun DoneBadge(active: Boolean, modifier: Modifier = Modifier) {
+    val progress by animateFloatAsState(
+        targetValue = if (active) 1f else 0f,
+        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
+        label = "doneBadge",
+    )
+    Box(
+        modifier = modifier
+            .size(56.dp)
+            .graphicsLayer {
+                val scale = 0.6f + 0.4f * progress
+                scaleX = scale
+                scaleY = scale
+                alpha = progress
+            }
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primaryContainer)
+            .border(4.dp, MaterialTheme.colorScheme.background, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            Icons.Filled.Check,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(28.dp),
+        )
+    }
+}
+
 @Composable
 private fun DonePage(
     active: Boolean,
@@ -1520,18 +1567,26 @@ private fun DonePage(
     ) {
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_done_title))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.onboarding_done_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        WidgetPreviewCard(
-            look.style,
-            R.string.hint_write_one_thing,
-            fixedHeight = false,
-        )
+        Box(Modifier.fillMaxWidth()) {
+            WidgetPreviewCard(
+                look.style,
+                R.string.hint_write_one_thing,
+                fixedHeight = false,
+            )
+            DoneBadge(
+                active = active,
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .offset(y = (-24).dp),
+            )
+        }
     }
 }
 
