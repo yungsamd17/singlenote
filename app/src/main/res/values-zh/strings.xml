@@ -399,7 +399,7 @@
     <string name="action_next">下一步</string>
     <string name="onboarding_page">第 %1$d 页</string>
     <string name="onboarding_skip">跳过</string>
-    <string name="onboarding_welcome_body">来快速了解一下这个应用。Singlenote 为单篇当前笔记提供一个安静的空间，输入时自动保存，一键即可归档。</string>
+    <string name="onboarding_welcome_body">保留一条活动便笺，记录当下最重要的事，置顶待用，随时取阅。</string>
     <string name="onboarding_bullet_pin">将笔记固定到通知栏或小组件</string>
     <string name="onboarding_bullet_quick">随时从快捷设置开始一篇新笔记</string>
     <string name="onboarding_bullet_offline">完全离线运行，无需账户，也不跟踪</string>

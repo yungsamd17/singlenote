@@ -92,6 +92,16 @@ val licenseSections: List<LicenseSection> =
                     copyrightHolder = AOSP_HOLDER,
                 ),
                 LicenseEntry(
+                    id = "androidx-splashscreen",
+                    name = "AndroidX Core SplashScreen",
+                    version = "1.0.1",
+                    kind = LicenseKind.Apache2,
+                    asset = APACHE,
+                    sourceUrl = ANDROIDX_SOURCE,
+                    copyrightYears = "2021-2026",
+                    copyrightHolder = AOSP_HOLDER,
+                ),
+                LicenseEntry(
                     id = "androidx-lifecycle",
                     name = "AndroidX Lifecycle",
                     version = "2.8.7",

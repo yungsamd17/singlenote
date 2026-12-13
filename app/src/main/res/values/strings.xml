@@ -403,7 +403,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="onboarding_font_default">Default</string>
     <string name="onboarding_font_mono">Mono</string>
     <string name="onboarding_font_serif">Serif</string>
-    <string name="onboarding_welcome_body">Let\'s get you familiar with the app. Singlenote gives you one calm space for a single active note, saved automatically as you type and archived in one tap.</string>
+    <string name="onboarding_welcome_body">Keep one active note for what matters now, pinned and ready whenever you need it.</string>
     <string name="onboarding_bullet_pin">Pin your note to the notification shade or widget</string>
     <string name="onboarding_bullet_quick">Start a fresh note anytime from Quick Settings</string>
     <string name="onboarding_bullet_offline">Works completely offline with no accounts or tracking</string>

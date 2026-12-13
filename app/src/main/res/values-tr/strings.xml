@@ -428,7 +428,7 @@ Tam gizlilik politikası: [github.com/…/PRIVACY.md](https://github.com/yungsam
     <string name="action_next">İleri</string>
     <string name="onboarding_page">Sayfa %1$d</string>
     <string name="onboarding_skip">Atla</string>
-    <string name="onboarding_welcome_body">Uygulamayı birlikte tanıyalım. Singlenote size tek bir etkin not için sakin bir alan sunar; not yazarken otomatik kaydedilir ve tek dokunuşla arşivlenir.</string>
+    <string name="onboarding_welcome_body">Şu anda önemli olan şey için tek bir aktif not tutun, ihtiyacınız olduğunda sabitlenmiş ve hazır.</string>
     <string name="onboarding_bullet_pin">Notunuzu bildirim panelinde veya widget\'ta sabitleyin</string>
     <string name="onboarding_bullet_quick">Hızlı Ayarlar\'dan istediğiniz zaman yeni bir not başlatın</string>
     <string name="onboarding_bullet_offline">Hesaplar ve takip olmadan tamamen çevrimdışı çalışır</string>

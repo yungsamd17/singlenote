@@ -24,6 +24,9 @@ internal object AppMotion {
 
     /** Full-screen transitions. */
     const val SLOW_MS = 280
+
+    /** The first-launch splash logo settling into the onboarding brand intro. */
+    const val REVEAL_MS = 500
 }
 
 /** Decelerating spec for float animations (alpha, scale, color). */

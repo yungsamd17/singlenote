@@ -108,6 +108,9 @@ ksp {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    // Platform splash screen on API 29–30 too; MainActivity holds it only
+    // for the plain first-launch onboarding path (see FirstLaunchSplash).
+    implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)

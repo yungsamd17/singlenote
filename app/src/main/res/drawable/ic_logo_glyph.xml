@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Compose brand glyph: the launcher foreground note cropped tight
+     (glyph fills ~73% of the box, unlike the splash icon's safe-zone
+     padding), so dp sizes in Compose are honest glyph sizes. Tint comes
+     from the theme's onBackground at every use site. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="60dp"
+    android:height="60dp"
+    android:viewportWidth="60"
+    android:viewportHeight="60">
+    <group
+        android:translateX="4.9000"
+        android:translateY="4.9000"
+        android:scaleX="3.150000"
+        android:scaleY="3.150000">
+    <path
+        android:fillColor="#11131A"
+        android:pathData="M2.5 1A1.5 1.5 0 0 0 1 2.5v11A1.5 1.5 0 0 0 2.5 15h6.086a1.5 1.5 0 0 0 1.06-.44l4.915-4.914A1.5 1.5 0 0 0 15 8.586V2.5A1.5 1.5 0 0 0 13.5 1zm6 8.5a1 1 0 0 1 1-1h4.396a.25.25 0 0 1 .177.427l-5.146 5.146a.25.25 0 0 1-.427-.177z"/>
+    </group>
+</vector>

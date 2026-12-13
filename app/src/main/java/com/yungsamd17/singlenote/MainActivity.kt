@@ -8,6 +8,7 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -30,8 +31,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.ContextCompat
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -74,6 +77,7 @@ import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.AppShortcuts
 import com.yungsamd17.singlenote.util.Diagnostics
 import com.yungsamd17.singlenote.util.ActionSecurity
+import com.yungsamd17.singlenote.util.firstLaunchSplash
 import com.yungsamd17.singlenote.util.startupTrace
 import com.yungsamd17.singlenote.util.GithubReleases
 import com.yungsamd17.singlenote.widget.refreshSinglenoteWidgets
@@ -212,9 +216,40 @@ class MainActivity : ComponentActivity() {
         super.attachBaseContext(AppLanguage.wrap(newBase))
     }
 
+    /** True when an outside action started (or relaunched) the app. */
+    private fun isExternalStart(): Boolean =
+        widgetAction != null || quickCapture || sharedText != null ||
+            openFromNotification || pendingRoute != null
+
+    /**
+     * The system's remove-animations accessibility/developer setting (zero
+     * animator or transition duration scale): the first launch then skips
+     * the logo reveal entirely and lands straight on onboarding.
+     */
+    private fun isReducedMotion(): Boolean = try {
+        val resolver = contentResolver
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+            Settings.Global.getFloat(resolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) == 0f
+    } catch (_: Exception) {
+        false
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
+        // The external-action fields depend only on the intent and the
+        // token prefs, not on lifecycle state, so read them before
+        // super.onCreate: installSplashScreen() must run before it, and the
+        // splash decision needs to know whether this cold start is external
+        // (widget, tile, shortcut, share, notification) or plain.
         receiveExternalAction(intent)
+        val splashScreen = installSplashScreen()
+        firstLaunchSplash.install(externalStart = isExternalStart())
+        // The splash logo shows from the first instant on every launch.
+        // Normal and external launches release it at the first frame; a
+        // plain first launch holds it for the minimum, then the Compose
+        // logo in onboarding (same size/place) takes over the motion.
+        splashScreen.setKeepOnScreenCondition { firstLaunchSplash.shouldKeepOnScreen() }
+        splashScreen.setOnExitAnimationListener { provider -> provider.remove() }
+        super.onCreate(savedInstanceState)
         // Launcher shortcuts are published at runtime so their intents can
         // carry the per-install action token; republishing also refreshes the
         // labels after an app update. Off the main thread because the token
@@ -308,10 +343,18 @@ class MainActivity : ComponentActivity() {
             // keep their destination instead of being covered by the intro.
             // The intro waits for a plain launch.
             var onboardingFinished by rememberSaveable { mutableStateOf(false) }
-            val external = widgetAction != null || quickCapture ||
-                sharedText != null || openFromNotification || pendingRoute != null
-            val startOnboarding = !onboardingFinished && !external && !appearance.onboardingCompleted
+            val startOnboarding = !onboardingFinished && !isExternalStart() &&
+                !appearance.onboardingCompleted
             val startDestination = if (startOnboarding) "onboarding" else "note"
+            // The Compose logo belongs to this same verdict: a plain
+            // onboarding-bound launch only, never a later or external launch,
+            // and never under reduced motion. Recording it in the
+            // process-wide splash state also keeps the hold clock honest
+            // across recreations.
+            val reducedMotion = remember { isReducedMotion() }
+            val showSplashLogo = startOnboarding && !reducedMotion &&
+                !firstLaunchSplash.isRevealFinished()
+            SideEffect { firstLaunchSplash.decide(showSplashLogo) }
             var iconInitialized by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             LaunchedEffect(appIcon, accentKey) {
                 // Component toggles are PackageManager IPC: keep them off the
@@ -326,13 +369,6 @@ class MainActivity : ComponentActivity() {
                 NotePreferences.THEME_DARK -> true
                 NotePreferences.THEME_LIGHT -> false
                 else -> isSystemInDarkTheme()
-            }
-            // Re-apply on every in-app theme change (e.g. the Settings
-            // switch): the style set in onCreate/onResume would go stale.
-            // Cached so onResume can re-apply synchronously without disk I/O.
-            SideEffect {
-                lastDarkTheme = darkTheme
-                applyBarAppearance(darkTheme)
             }
             // Rebuilt only when an input actually changes: the root
             // recomposes on every DataStore emission while the activity
@@ -355,6 +391,18 @@ class MainActivity : ComponentActivity() {
                 } else {
                     scheme
                 }
+            }
+            // Bar icons follow the background actually painted, not the
+            // theme-mode/system-night detection: following the system theme
+            // could disagree with the composed scheme (white icons on a
+            // light background), while manual Light/Dark never hit that
+            // path. Luminance of the scheme background is ground truth for
+            // every combination (accent, dynamic, monochrome, AMOLED).
+            // Cached so onResume can re-apply synchronously without disk I/O.
+            SideEffect {
+                val darkBackground = colorScheme.background.luminance() <= 0.5f
+                lastDarkTheme = darkBackground
+                applyBarAppearance(darkBackground)
             }
             val typography = remember(appFont) { com.yungsamd17.singlenote.ui.appTypography(appFont) }
             MaterialTheme(typography = typography, colorScheme = colorScheme) {
@@ -473,10 +521,24 @@ class MainActivity : ComponentActivity() {
                     ) {
                         // The first screen on a fresh install. Leaving it
                         // pops it off the stack, so Back from the editor
-                        // never returns to it.
-                        composable("onboarding") {
+                        // never returns to it. No NavHost entrance: the
+                        // Compose splash reveal inside the screen owns the
+                        // entrance motion, and a container fade/slide on top
+                        // of it would double-animate (and ghost the logo).
+                        composable(
+                            "onboarding",
+                            enterTransition = { androidx.compose.animation.EnterTransition.None },
+                            exitTransition = {
+                                fadeOut(animationSpec = motionSpec(AppMotion.MEDIUM_MS))
+                            },
+                            popEnterTransition = { androidx.compose.animation.EnterTransition.None },
+                            popExitTransition = {
+                                fadeOut(animationSpec = motionSpec(AppMotion.MEDIUM_MS))
+                            },
+                        ) {
                             OnboardingScreen(
                                 viewModel = settingsViewModel,
+                                splashLogo = showSplashLogo,
                                 onFinished = { languageTag ->
                                     // Leave the intro before applying the
                                     // previewed language, so the configuration
@@ -717,22 +779,11 @@ class MainActivity : ComponentActivity() {
         // the app theme, may have driven the bars while away. Synchronous
         // from the cache — never a blocking store read on the main thread.
         lastDarkTheme?.let { applyBarAppearance(it) }
-        // Then converge on stored truth off the main thread, in case prefs
-        // changed while away.
-        lifecycleScope.launch {
-            val themeMode = try {
-                NotePreferences.get(applicationContext).themeMode.first()
-            } catch (_: Exception) {
-                NotePreferences.THEME_SYSTEM
-            }
-            val dark = when (themeMode) {
-                NotePreferences.THEME_DARK -> true
-                NotePreferences.THEME_LIGHT -> false
-                else -> isSystemDark()
-            }
-            lastDarkTheme = dark
-            applyBarAppearance(dark)
-        }
+        // No async convergence here: the composed scheme's SideEffect owns
+        // bar appearance from the painted background, and a preference
+        // changed while away arrives through that same flow on the next
+        // composition. Re-deriving darkness from the stored mode here is
+        // what made system-following launches flip the icons back.
     }
 
     /**

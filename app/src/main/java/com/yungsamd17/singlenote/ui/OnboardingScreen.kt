@@ -9,6 +9,7 @@ import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -18,6 +19,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -93,11 +95,8 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.Painter
@@ -108,6 +107,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -117,6 +117,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.Dp
@@ -125,6 +126,7 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -144,6 +146,8 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZES
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEMES
 import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.MarkdownText
+import com.yungsamd17.singlenote.util.firstLaunchSplash
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
@@ -158,16 +162,26 @@ private const val ONBOARDING_PAGE_COUNT = 4
  * pinned footer, so stepping or swiping never resizes the screen. A page
  * keeps one even gap between its sections and centers the group in that
  * area, and a page that cannot fit scrolls vertically instead.
+ *
+ * On a plain first launch ([splashLogo]) this screen composes invisible
+ * and untappable underneath the centered Compose logo; the logo then
+ * shrinks and moves up into the welcome page's permanent brand hero as
+ * the wordmark, tagline, body, features and footer fade/rise in around
+ * it — one motion, background unchanged.
  */
 @Composable
 fun OnboardingScreen(
     viewModel: SettingsViewModel,
     onFinished: (String) -> Unit,
+    splashLogo: Boolean = false,
 ) {
     var page by rememberSaveable { mutableIntStateOf(0) }
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
     var pageWidthPx by remember { mutableFloatStateOf(0f) }
+    // Breathing room between pages while swiping: pages step by width+gap,
+    // so their edges never touch mid-transition.
+    val pagerGapPx = with(LocalDensity.current) { 24.dp.toPx() }
     val activityContext = LocalContext.current
     // The localized preview context is not an Activity, so pass the activity's
     // result registry owner down explicitly for the notification permission
@@ -190,13 +204,48 @@ fun OnboardingScreen(
     // passed down, keeps the live previews without the duplicate work.
     val look = rememberOnboardingLook(viewModel)
 
+    // First-launch logo reveal: onboarding is composed underneath from the
+    // first frame, but every element sits at reveal progress 0 (invisible)
+    // and the overlay blocks touches until the logo has flown into the
+    // hero card. Without the logo (later/external/reduced-motion launches
+    // never reach this screen, but a recreation after the reveal can) the
+    // progress starts finished and there is no overlay.
+    val reveal = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
+    val logoEntrance = remember(splashLogo) { Animatable(if (splashLogo) 0f else 1f) }
+    var splashVisible by remember(splashLogo) { mutableStateOf(splashLogo) }
+    var heroBounds by remember { mutableStateOf<Rect?>(null) }
+    var overlayBounds by remember { mutableStateOf<Rect?>(null) }
+    LaunchedEffect(splashLogo) {
+        if (!splashLogo) {
+            reveal.snapTo(1f)
+            return@LaunchedEffect
+        }
+        // The logo fades/scales in gently over the plain background, rests
+        // for the remainder of the minimum hold, then settles into the
+        // brand hero as the reveal runs.
+        val waitMs = firstLaunchSplash.remainingHoldMs()
+        launch {
+            logoEntrance.animateTo(
+                1f,
+                tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
+            )
+        }
+        if (waitMs > 0) delay(waitMs)
+        reveal.animateTo(
+            1f,
+            tween(AppMotion.REVEAL_MS, easing = FastOutSlowInEasing),
+        )
+        splashVisible = false
+        firstLaunchSplash.markRevealFinished()
+    }
+
     /** Slides [target] in from the side, then settles the shared offset. */
     fun goToPage(target: Int) {
         if (target == page || target !in 0 until ONBOARDING_PAGE_COUNT) return
         scope.launch {
             val direction = if (target > page) 1f else -1f
             page = target
-            offset.snapTo(direction * pageWidthPx)
+            offset.snapTo(direction * (pageWidthPx + pagerGapPx))
             offset.animateTo(0f, motionSpec(AppMotion.MEDIUM_MS))
         }
     }
@@ -225,7 +274,10 @@ fun OnboardingScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .widthIn(max = 560.dp)
-                        .padding(horizontal = 24.dp, vertical = 16.dp),
+                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        // While the logo rests/reveals the intro underneath
+                        // is not actionable yet: no semantics either.
+                        .then(if (splashVisible) Modifier.clearAndSetSemantics { } else Modifier),
                 ) {
                         BoxWithConstraints(
                             modifier = Modifier
@@ -241,12 +293,12 @@ fun OnboardingScreen(
                                     state = rememberDraggableState { delta ->
                                         scope.launch {
                                             offset.snapTo(
-                                                (offset.value + delta).coerceIn(-pageWidthPx, pageWidthPx)
+                                                (offset.value + delta).coerceIn(-(pageWidthPx + pagerGapPx), pageWidthPx + pagerGapPx)
                                             )
                                         }
                                     },
                                     onDragStopped = { velocity ->
-                                        val width = pageWidthPx
+                                        val width = pageWidthPx + pagerGapPx
                                         val threshold = width * 0.2f
                                         val target = when {
                                             velocity < -800f || offset.value < -threshold -> page + 1
@@ -274,20 +326,25 @@ fun OnboardingScreen(
                                     modifier = Modifier
                                         .fillMaxSize()
                                         .graphicsLayer {
-                                            translationX = (index - page) * widthPx + offset.value
+                                            translationX = (index - page) * (widthPx + pagerGapPx) + offset.value
                                         }
                                         .then(
                                             if (index == page) Modifier
                                             else Modifier.clearAndSetSemantics { }
                                         )
                                 ) {
-                                    when (index) {
+                                    // Only the current page and its neighbours
+                                    // compose: the far pages cost real jank at
+                                    // launch and while the pager settles, and
+                                    // never show during a swipe anyway.
+                                    if (index in page - 1..page + 1) when (index) {
                                         0 -> WelcomePage(
                                             active = page == 0,
                                             languageTag = languageTag,
                                             onLanguageSelected = { languageTag = it },
                                             minHeight = pageMinHeight,
-                                            style = look.style,
+                                            reveal = reveal,
+                                            onHeroBounds = { heroBounds = it },
                                         )
                                         1 -> CustomizePage(
                                             viewModel,
@@ -311,8 +368,9 @@ fun OnboardingScreen(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(20.dp))
                         OnboardingFooter(
+                            reveal = reveal,
                             page = page,
                             onPageSelected = { goToPage(it) },
                             onBack = { goToPage(page - 1) },
@@ -329,13 +387,117 @@ fun OnboardingScreen(
                             },
                         )
                     }
+                    // The centered logo over a temporary splash backdrop:
+                    // the panel continues the system splash's background
+                    // behind the icon through the hold, then fades out as
+                    // the logo lands and the page reveals through it. The
+                    // logo itself never fades — it becomes the brand mark.
+                    // Blocks every touch until it lands.
+                    if (splashVisible) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .onGloballyPositioned { overlayBounds = it.boundsInWindow() }
+                                .clickable(
+                                    interactionSource = remember { MutableInteractionSource() },
+                                    indication = null,
+                                ) { },
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        alpha = 1f - revealWindow(reveal.value, 0.55f, 1f)
+                                    }
+                                    .background(colorResource(R.color.launch_background)),
+                            )
+                            val hero = heroBounds
+                            val overlay = overlayBounds
+                            val dx = if (hero != null && overlay != null) {
+                                hero.center.x - overlay.center.x
+                            } else {
+                                0f
+                            }
+                            val dy = if (hero != null && overlay != null) {
+                                hero.center.y - overlay.center.y
+                            } else {
+                                0f
+                            }
+                            // Start at full-window center (this overlay sits
+                            // in the inset-padded content box) at splash
+                            // size, and end exactly on the brand hero glyph.
+                            val configuration = LocalConfiguration.current
+                            val density = LocalDensity.current
+                            val startDx = if (overlay != null) {
+                                with(density) { configuration.screenWidthDp.dp.toPx() } / 2f -
+                                    overlay.center.x
+                            } else {
+                                0f
+                            }
+                            val startDy = if (overlay != null) {
+                                with(density) { configuration.screenHeightDp.dp.toPx() } / 2f -
+                                    overlay.center.y
+                            } else {
+                                0f
+                            }
+                            Icon(
+                                painter = painterResource(R.drawable.ic_logo_glyph),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier
+                                    .size(115.dp)
+                                    .graphicsLayer {
+                                        val p = reveal.value
+                                        translationX = startDx * (1f - p) + dx * p
+                                        translationY = startDy * (1f - p) + dy * p
+                                        // Starts at splash-glyph size (~120dp
+                                        // of ink), settles to the hero's glyph.
+                                        val scale = (1.43f - 0.43f * p) *
+                                            (0.94f + 0.06f * logoEntrance.value)
+                                        scaleX = scale
+                                        scaleY = scale
+                                        alpha = logoEntrance.value
+                                    },
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 
+/** One element's slice of the splash reveal: 0 before [start], 1 after [end]. */
+private fun revealWindow(progress: Float, start: Float, end: Float): Float =
+    if (end <= start) {
+        if (progress >= end) 1f else 0f
+    } else {
+        ((progress - start) / (end - start)).coerceIn(0f, 1f)
+    }
+
+/**
+ * Fade + slight rise for one intro element during the splash reveal.
+ * Transform/alpha only (draw phase, no layout), read from the shared
+ * [reveal] animation so a frame never recomposes the page.
+ */
+@Composable
+private fun Modifier.splashReveal(
+    reveal: Animatable<Float, AnimationVector1D>,
+    start: Float,
+    end: Float,
+    rise: Dp = 18.dp,
+): Modifier {
+    val risePx = with(LocalDensity.current) { rise.toPx() }
+    return graphicsLayer {
+        val local = revealWindow(reveal.value, start, end)
+        alpha = local
+        translationY = (1f - local) * risePx
+    }
+}
+
 @Composable
 private fun OnboardingFooter(
+    reveal: Animatable<Float, AnimationVector1D>,
     page: Int,
     onPageSelected: (Int) -> Unit,
     onBack: () -> Unit,
@@ -344,7 +506,10 @@ private fun OnboardingFooter(
 ) {
     val lastPage = page == ONBOARDING_PAGE_COUNT - 1
     Row(
-        modifier = Modifier.fillMaxWidth().height(36.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(36.dp)
+            .splashReveal(reveal, 0.45f, 0.95f, rise = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         repeat(ONBOARDING_PAGE_COUNT) { index ->
@@ -425,6 +590,8 @@ private fun OnboardingFooter(
 }
 
 // A page fills the pager area with one even rhythm between its sections.
+// An optional bottom slot stays pinned under the scrolling content (just
+// above the footer) instead of scrolling with it.
 // The scrolling column is given the pager height as its minimum — a
 // scrolling region measures its content with an unbounded height, so without
 // that floor the column would wrap its content and the group would sit at
@@ -435,81 +602,90 @@ private fun OnboardingFooter(
 @Composable
 private fun OnboardingPage(
     minHeight: Dp,
+    topAligned: Boolean = false,
+    bottom: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .defaultMinSize(minHeight = minHeight),
-        verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
-    ) {
-        content()
-    }
-}
-
-private val SENTENCE_BREAK = Regex("(?<=[.!?])\\s+")
-
-@Composable
-private fun PageHeadline(text: String, active: Boolean) {
-    val progress = remember { Animatable(0f) }
-    val underlineColor = MaterialTheme.colorScheme.primary
-    val sentences = remember(text) { text.split(SENTENCE_BREAK).filter { it.isNotBlank() } }
-    // A title with more than one sentence breaks at the sentence boundaries
-    // once it would wrap, instead of leaving a fragment such as "else." on its
-    // own line. Single-sentence titles keep their normal wrapping.
-    var breakAtSentences by remember(text) { mutableStateOf(false) }
-    var underlineWidth by remember(text) { mutableFloatStateOf(0f) }
-    val display =
-        if (breakAtSentences && sentences.size > 1) sentences.joinToString("\n") else text
-    LaunchedEffect(active) {
-        if (active) {
-            progress.snapTo(0f)
-            progress.animateTo(1f, tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing))
-        } else {
-            progress.snapTo(0f)
+    Column(Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .defaultMinSize(minHeight = if (bottom == null) minHeight else 0.dp),
+            // Pages 2-4 pin their header block to the top so the title sits at
+            // the same height on every page when flipping; the brand page
+            // keeps the centered group.
+            verticalArrangement = if (topAligned) {
+                Arrangement.spacedBy(20.dp)
+            } else {
+                Arrangement.spacedBy(20.dp, Alignment.CenterVertically)
+            },
+        ) {
+            content()
+        }
+        if (bottom != null) {
+            Spacer(Modifier.height(20.dp))
+            bottom()
         }
     }
-    Column(Modifier.fillMaxWidth()) {
+}
+private val SENTENCE_BREAK = Regex("(?<=[.!?])\\s+")
+
+/**
+ * The one title style every onboarding page shares: large semibold on the
+ * surface colour, left-aligned, no decoration (the brand page's centered
+ * wordmark + tagline are the same semibold family, centered instead).
+ * A title with more than one sentence breaks at the sentence boundaries
+ * once it would wrap, instead of leaving a fragment such as "else." on
+ * its own line; single-sentence titles keep their normal wrapping.
+ */
+@Composable
+private fun PageHeadline(text: String, trailingCheck: Boolean = false) {
+    val sentences = remember(text) { text.split(SENTENCE_BREAK).filter { it.isNotBlank() } }
+    var breakAtSentences by remember(text) { mutableStateOf(false) }
+    val display =
+        if (breakAtSentences && sentences.size > 1) sentences.joinToString("\n") else text
+    val onLayout: (androidx.compose.ui.text.TextLayoutResult) -> Unit = { result ->
+        if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
+            breakAtSentences = true
+        }
+    }
+    if (trailingCheck) {
+        // The done page ends its title with the check itself, sized to the
+        // title type, instead of a separate badge over the preview card.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = display,
+                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                // Wrap the text itself so the check sits right after the
+                // last word, not pushed to the page's right edge.
+                modifier = Modifier.weight(1f, fill = false),
+                onTextLayout = onLayout,
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+    } else {
         Text(
             text = display,
             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurface,
-            onTextLayout = { result ->
-                if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
-                    breakAtSentences = true
-                }
-                var widest = 0f
-                for (line in 0 until result.lineCount) {
-                    widest = maxOf(widest, result.getLineRight(line) - result.getLineLeft(line))
-                }
-                underlineWidth = widest
-            },
+            modifier = Modifier.fillMaxWidth(),
+            onTextLayout = onLayout,
         )
-        Canvas(Modifier.fillMaxWidth().height(7.dp)) {
-            val width = underlineWidth.coerceAtMost(size.width)
-            if (width <= 0f) return@Canvas
-            val path = Path().apply {
-                moveTo(0f, size.height * 0.55f)
-                quadraticTo(width * 0.2f, size.height * 0.1f, width * 0.4f, size.height * 0.5f)
-                quadraticTo(width * 0.62f, size.height * 0.9f, width * 0.82f, size.height * 0.38f)
-                quadraticTo(width * 0.93f, size.height * 0.15f, width, size.height * 0.5f)
-            }
-            clipRect(right = width * progress.value) {
-                drawPath(
-                    path = path,
-                    color = underlineColor,
-                    style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round),
-                )
-            }
-        }
     }
 }
-
 @Composable
-private fun FeatureRow(icon: ImageVector, text: String) {
+private fun FeatureRow(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = modifier.fillMaxWidth().padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -535,34 +711,116 @@ private fun FeatureRow(icon: ImageVector, text: String) {
     }
 }
 
+/**
+ * The permanent brand mark on the welcome page: the glyph in a subtle
+ * accent-tinted rounded square. The tint fades in while the splash logo
+ * settles toward it, but the square stays EMPTY during the flight — the
+ * glyph appears only at the swap: the moment the reveal completes (and
+ * the identical overlay logo is removed), never before it lands.
+ */
+@Composable
+private fun BrandHero(
+    reveal: Animatable<Float, AnimationVector1D>,
+    onBounds: (Rect) -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(128.dp)
+            .onGloballyPositioned { onBounds(it.boundsInWindow()) }
+            .graphicsLayer {
+                alpha = revealWindow(reveal.value, 0f, 0.55f)
+            }
+            .clip(RoundedCornerShape(32.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_logo_glyph),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .size(115.dp)
+                .graphicsLayer {
+                    alpha = if (reveal.value >= 1f) 1f else 0f
+                },
+        )
+    }
+}
+
 @Composable
 private fun WelcomePage(
     active: Boolean,
     languageTag: String,
     onLanguageSelected: (String) -> Unit,
     minHeight: Dp,
-    style: OnboardingNoteStyle,
+    reveal: Animatable<Float, AnimationVector1D>,
+    onHeroBounds: (Rect) -> Unit,
 ) {
-    OnboardingPage(minHeight) {
-        ShowcaseNoteCard(style, active, completed = false)
-        Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_page1_title), active)
+    OnboardingPage(
+        minHeight,
+        bottom = {
+            LanguageCard(
+                selectedTag = languageTag,
+                onSelect = onLanguageSelected,
+                modifier = Modifier.splashReveal(reveal, 0.8f, 1f),
+            )
+        },
+    ) {
+        // The brand mark the splash logo settles into: an accent-tinted
+        // rounded square holding the glyph, kept for the whole page.
+        Box(
+            Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
+            BrandHero(reveal = reveal, onBounds = onHeroBounds)
+        }
+        Column(
+            Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            BrandText(
+                modifier = Modifier.splashReveal(reveal, 0.38f, 0.78f),
+                style = MaterialTheme.typography.displaySmall.copy(
+                    fontSize = 38.sp,
+                    letterSpacing = (-0.5).sp,
+                ),
+            )
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = stringResource(R.string.onboarding_page1_title),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
+                ),
+                color = MaterialTheme.colorScheme.onSurface,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.splashReveal(reveal, 0.48f, 0.85f),
+            )
             Spacer(Modifier.height(10.dp))
             Text(
                 text = stringResource(R.string.onboarding_welcome_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.splashReveal(reveal, 0.56f, 0.9f),
             )
         }
         Column(Modifier.fillMaxWidth()) {
-            FeatureRow(Icons.Outlined.PushPin, stringResource(R.string.onboarding_bullet_pin))
-            FeatureRow(Icons.Outlined.Bolt, stringResource(R.string.onboarding_bullet_quick))
-            FeatureRow(Icons.Outlined.WifiOff, stringResource(R.string.onboarding_bullet_offline))
+            FeatureRow(
+                Icons.Outlined.PushPin,
+                stringResource(R.string.onboarding_bullet_pin),
+                modifier = Modifier.splashReveal(reveal, 0.62f, 0.92f),
+            )
+            FeatureRow(
+                Icons.Outlined.Bolt,
+                stringResource(R.string.onboarding_bullet_quick),
+                modifier = Modifier.splashReveal(reveal, 0.68f, 0.97f),
+            )
+            FeatureRow(
+                Icons.Outlined.WifiOff,
+                stringResource(R.string.onboarding_bullet_offline),
+                modifier = Modifier.splashReveal(reveal, 0.74f, 1f),
+            )
         }
-        LanguageCard(
-            selectedTag = languageTag,
-            onSelect = onLanguageSelected,
-        )
     }
 }
 
@@ -572,11 +830,15 @@ private fun WelcomePage(
  * can switch language before the first note is written.
  */
 @Composable
-private fun LanguageCard(selectedTag: String, onSelect: (String) -> Unit) {
+private fun LanguageCard(
+    selectedTag: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
     var anchor by remember { mutableStateOf<Rect?>(null) }
-    Box {
+    Box(modifier = modifier) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -782,20 +1044,27 @@ private fun rememberOnboardingLook(viewModel: SettingsViewModel): OnboardingLook
     val amoled by viewModel.amoled.collectAsStateWithLifecycle()
     val notificationsEnabled by viewModel.notificationsEnabled.collectAsStateWithLifecycle()
     val lockscreenVisible by viewModel.lockscreenVisible.collectAsStateWithLifecycle()
-    return OnboardingLook(
-        style = OnboardingNoteStyle(
-            family = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
-            size = noteFontSizeFor(size),
-            lineHeight = noteLineHeightFor(size, LINE_SPACING_DEFAULT),
-        ),
-        theme = theme,
-        accent = accent,
-        amoled = amoled,
-        font = font,
-        size = size,
-        notificationsEnabled = notificationsEnabled,
-        lockscreenVisible = lockscreenVisible,
-    )
+    // One snapshot instance until a value actually changes: pages receive
+    // this as a parameter, so a fresh instance per recomposition would
+    // defeat their skipping and recompose the whole pager for nothing.
+    return remember(
+        font, size, appFont, theme, accent, amoled, notificationsEnabled, lockscreenVisible,
+    ) {
+        OnboardingLook(
+            style = OnboardingNoteStyle(
+                family = noteFontFamilyFor(font, appFontFamilyFor(appFont)),
+                size = noteFontSizeFor(size),
+                lineHeight = noteLineHeightFor(size, LINE_SPACING_DEFAULT),
+            ),
+            theme = theme,
+            accent = accent,
+            amoled = amoled,
+            font = font,
+            size = size,
+            notificationsEnabled = notificationsEnabled,
+            lockscreenVisible = lockscreenVisible,
+        )
+    }
 }
 
 @Composable
@@ -806,93 +1075,6 @@ private fun noteTextStyle(style: OnboardingNoteStyle): TextStyle =
         lineHeight = style.lineHeight,
     )
 
-/**
- * A tilted note card: the product itself as the visual anchor of the welcome
- * and done pages. The back sheet and the header pill give it the feel of a
- * note that is already on the home screen.
- */
-@Composable
-private fun ShowcaseNoteCard(
-    style: OnboardingNoteStyle,
-    active: Boolean,
-    completed: Boolean,
-) {
-    val scale by animateFloatAsState(
-        targetValue = if (active) 1f else 0.96f,
-        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "showcaseCardScale",
-    )
-    val shape = RoundedCornerShape(22.dp)
-    Box(
-        modifier = Modifier.fillMaxWidth().height(200.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.84f)
-                .height(158.dp)
-                .graphicsLayer {
-                    rotationZ = 5f
-                    translationX = 12.dp.toPx()
-                    translationY = 10.dp.toPx()
-                }
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.primaryContainer)
-        )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth(0.9f)
-                .graphicsLayer {
-                    rotationZ = -2.5f
-                    scaleX = scale
-                    scaleY = scale
-                }
-                .shadow(12.dp, shape)
-                .clip(shape)
-                .background(MaterialTheme.colorScheme.surface)
-                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-                .padding(18.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = if (completed) Icons.Filled.Check else Icons.Outlined.PushPin,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(15.dp),
-                    )
-                }
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = stringResource(if (completed) R.string.action_done else R.string.pinned),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = stringResource(R.string.hint_write_one_thing),
-                style = noteTextStyle(style),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CustomizePage(
@@ -901,17 +1083,11 @@ private fun CustomizePage(
     minHeight: Dp,
     look: OnboardingLook,
 ) {
-    OnboardingPage(minHeight) {
-        Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_customize_title), active)
-            Spacer(Modifier.height(6.dp))
-            Text(
-                text = stringResource(R.string.onboarding_customize_subtitle),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        NotePreviewCard(look.style)
+    OnboardingPage(
+        minHeight,
+        topAligned = true,
+        bottom = {
+            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
         Column(Modifier.fillMaxWidth()) {
             ControlLabel(stringResource(R.string.settings_theme))
             Spacer(Modifier.height(6.dp))
@@ -958,51 +1134,53 @@ private fun CustomizePage(
                 onSelect = viewModel::setTextSize,
             )
         }
-    }
-}
-
-@Composable
-private fun NotePreviewCard(style: OnboardingNoteStyle) {
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .padding(16.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Outlined.EditNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp),
-                )
             }
-            Spacer(Modifier.width(8.dp))
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_customize_title))
+            Spacer(Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.settings_note_preview),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.weight(1f))
-            Text(
-                text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.labelSmall,
+                text = stringResource(R.string.onboarding_customize_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Spacer(Modifier.height(10.dp))
+        WidgetPreviewCard(look.style, R.string.typography_preview)
+    }
+}
+
+/**
+ * The customize/done previews in the widget's own look (see
+ * `widget/SinglenoteWidget` and the widget-customization preview): a
+ * 16dp-radius card in the theme surface, the brand title in the accent
+ * colour ("Single" bold, the rest medium), then the note text in the
+ * font/size being previewed.
+ *
+ * Fixed height on both pages on purpose: the sample text grows and
+ * truncates inside the card when the font or size changes, instead of
+ * pushing everything below it down the page.
+ */
+@Composable
+private fun WidgetPreviewCard(
+    style: OnboardingNoteStyle,
+    @androidx.annotation.StringRes textRes: Int,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(14.dp),
+    ) {
+        BrandText(
+            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(4.dp))
         Text(
-            text = stringResource(R.string.typography_preview),
+            text = stringResource(textRes),
             style = noteTextStyle(style),
             color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
@@ -1010,7 +1188,6 @@ private fun NotePreviewCard(style: OnboardingNoteStyle) {
         )
     }
 }
-
 @Composable
 private fun AccentSwatches(selected: String, onSelect: (String) -> Unit) {
     Row(
@@ -1091,7 +1268,7 @@ private fun ControlLabel(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = MaterialTheme.colorScheme.primary,
     )
 }
 
@@ -1160,17 +1337,13 @@ private fun PinnedPage(
     }
     val allowed = permissionGranted && look.notificationsEnabled
 
-    OnboardingPage(minHeight) {
-        NotificationPreviewCard(style = look.style, allowed = allowed, active = active)
-        Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_pin_title), active)
-            Spacer(Modifier.height(10.dp))
-            MarkdownText(
-                markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
-                bodyStyle = MaterialTheme.typography.bodyMedium,
-                bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    OnboardingPage(
+        minHeight,
+        topAligned = true,
+        bottom = {
+            Column {
+                ControlLabel(stringResource(R.string.settings_section_notifications))
+                Spacer(Modifier.height(6.dp))
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_pin_permission_title),
             subtitle = stringResource(
@@ -1191,6 +1364,7 @@ private fun PinnedPage(
                 }
             },
         )
+                Spacer(Modifier.height(20.dp))
         OnboardingToggleCard(
             title = stringResource(R.string.onboarding_lockscreen_title),
             subtitle = stringResource(R.string.onboarding_lockscreen_summary),
@@ -1198,88 +1372,109 @@ private fun PinnedPage(
             enabled = allowed,
             onCheckedChange = viewModel::setLockscreenVisible,
         )
+            }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_pin_title))
+            Spacer(Modifier.height(8.dp))
+            MarkdownText(
+                markdown = stringResource(R.string.onboarding_pin_body, stringResource(R.string.pin_note)),
+                bodyStyle = MaterialTheme.typography.bodyMedium,
+                bodyColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        NotificationPreviewCard()
+    }
+}
+
+/**
+ * The pinned page's preview, remade to match the real pinned
+ * notification in the shade (see `notify/PinNotification`): launcher
+ * icon at the left, title and note stacked in two single lines to its
+ * right, then Open / New note / Edit as small pill actions at the
+ * platform notification's 28dp corner radius — no timestamp (the real
+ * builder hides it), no invented pin or border. Typography is
+ * deliberately fixed theme type, never the note font/size being
+ * previewed elsewhere: a system notification does not restyle with
+ * note settings.
+ */
+@Composable
+private fun NotificationPreviewCard() {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            // The launcher icon from its own layers (dark gradient tile +
+            // cream glyph): painterResource cannot load the adaptive-icon
+            // mipmap itself — it only supports vectors and bitmaps.
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                        brush = Brush.linearGradient(
+                            colors = listOf(Color(0xFF11131A), Color(0xFF080A0F)),
+                            start = Offset(0f, 0f),
+                            end = Offset(Float.POSITIVE_INFINITY, Float.POSITIVE_INFINITY),
+                        ),
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_logo_glyph),
+                    contentDescription = null,
+                    tint = Color(0xFFF5F2EA),
+                    // 70% of the tile, the adaptive icon's own scale (see
+                    // ic_launcher_foreground's safe-zone comment).
+                    modifier = Modifier.size(30.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.notification_pinned_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.hint_write_one_thing),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NotificationPill(stringResource(R.string.notification_action_open))
+            NotificationPill(stringResource(R.string.notification_action_new_note))
+            NotificationPill(stringResource(R.string.notification_action_edit))
+        }
     }
 }
 
 @Composable
-private fun NotificationPreviewCard(
-    style: OnboardingNoteStyle,
-    allowed: Boolean,
-    active: Boolean,
-) {
-    val shape = RoundedCornerShape(20.dp)
-    val border by animateColorAsState(
-        targetValue = if (allowed) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        },
-        animationSpec = motionColorSpec(AppMotion.SLOW_MS),
-        label = "notificationBorder",
-    )
-    val pinColor by animateColorAsState(
-        targetValue = if (allowed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = motionColorSpec(AppMotion.SLOW_MS),
-        label = "notificationPin",
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (active) 1f else 0.96f,
-        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "notificationScale",
-    )
-    Column(
+private fun NotificationPill(label: String) {
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-            }
-            .clip(shape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .border(1.dp, border, shape)
-            .padding(16.dp)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+            .padding(horizontal = 14.dp, vertical = 7.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(32.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(MaterialTheme.colorScheme.primaryContainer),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    Icons.Outlined.EditNote,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.notification_pinned_title),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-                Text(
-                    text = stringResource(R.string.archive_just_now),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Icon(
-                Icons.Outlined.PushPin,
-                contentDescription = null,
-                tint = pinColor,
-                modifier = Modifier.size(20.dp),
-            )
-        }
-        Spacer(Modifier.height(10.dp))
         Text(
-            text = stringResource(R.string.hint_write_one_thing),
-            style = noteTextStyle(style),
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
+            maxLines = 1,
         )
     }
 }
@@ -1293,17 +1488,10 @@ private fun DonePage(
 ) {
     val context = LocalContext.current
 
-    OnboardingPage(minHeight) {
-        ShowcaseNoteCard(look.style, active, completed = true)
-        Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_done_title), active)
-            Spacer(Modifier.height(10.dp))
-            Text(
-                text = stringResource(R.string.onboarding_done_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+    OnboardingPage(
+        minHeight,
+        topAligned = true,
+        bottom = {
         // The five overview tiles form one grid with a single gap in both
         // directions, so the spacing between tiles is the same horizontally
         // and vertically instead of 8dp across and 20dp down.
@@ -1352,6 +1540,18 @@ private fun DonePage(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_done_title), trailingCheck = true)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.onboarding_done_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WidgetPreviewCard(look.style, R.string.typography_preview)
     }
 }
 

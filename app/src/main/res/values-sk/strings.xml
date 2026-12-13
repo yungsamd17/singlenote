@@ -399,7 +399,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="action_next">Ďalej</string>
     <string name="onboarding_page">Strana %1$d</string>
     <string name="onboarding_skip">Preskočiť</string>
-    <string name="onboarding_welcome_body">Zoznámme sa s aplikáciou. Singlenote vám ponúka pokojné miesto pre jednu aktívnu poznámku, ktorá sa automaticky ukladá počas písania a archivuje sa jedným klepnutím.</string>
+    <string name="onboarding_welcome_body">Uchovajte si jednu aktívnu poznámku na to, čo teraz záleží, pripnutú a pripravenú, keď ju budete potrebovať.</string>
     <string name="onboarding_bullet_pin">Pripnite poznámku do panela upozornení alebo do widgetu</string>
     <string name="onboarding_bullet_quick">Kedykoľvek začnite novú poznámku z rýchlych nastavení</string>
     <string name="onboarding_bullet_offline">Funguje úplne offline, bez účtov a sledovania</string>

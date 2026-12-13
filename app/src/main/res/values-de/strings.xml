@@ -399,7 +399,7 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="action_next">Weiter</string>
     <string name="onboarding_page">Seite %1$d</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_welcome_body">Lerne die App kennen. Singlenote gibt dir einen ruhigen Ort für eine aktive Notiz, die beim Tippen automatisch gespeichert und mit einem Fingertipp archiviert wird.</string>
+    <string name="onboarding_welcome_body">Behalte eine aktive Notiz für das, was jetzt zählt, angepinnt und bereit, wenn du sie brauchst.</string>
     <string name="onboarding_bullet_pin">Hefte deine Notiz an die Benachrichtigungsleiste oder als Widget an</string>
     <string name="onboarding_bullet_quick">Starte jederzeit eine neue Notiz über die Schnelleinstellungen</string>
     <string name="onboarding_bullet_offline">Funktioniert vollständig offline, ohne Konten oder Tracking</string>

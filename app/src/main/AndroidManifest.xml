@@ -52,9 +52,12 @@
             adjustResize supplies animated keyboard insets to the editor's
             imePadding. http:// links still render: LinkedText only
             displays them, never fetches. -->
+        <!-- Starting theme: MainActivity installs the splash screen and
+             swaps to Theme.Singlenote as its postSplashScreenTheme. -->
         <activity
             android:configChanges="locale|layoutDirection"
             android:name=".MainActivity"
+            android:theme="@style/Theme.Singlenote.Starting"
             android:exported="true"
             android:launchMode="singleTask"
             android:screenOrientation="portrait"

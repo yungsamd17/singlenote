@@ -428,7 +428,7 @@ Política completa: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/si
     <string name="action_next">Próximo</string>
     <string name="onboarding_page">Página %1$d</string>
     <string name="onboarding_skip">Ignorar</string>
-    <string name="onboarding_welcome_body">Vamos conhecer o app. O Singlenote oferece um espaço tranquilo para uma única nota ativa, salva automaticamente enquanto você digita e arquivada com um toque.</string>
+    <string name="onboarding_welcome_body">Mantenha uma nota ativa para o que importa agora, fixada e pronta sempre que você precisar.</string>
     <string name="onboarding_bullet_pin">Fixe sua nota na barra de notificações ou em um widget</string>
     <string name="onboarding_bullet_quick">Comece uma nota nova a qualquer momento nas Configurações rápidas</string>
     <string name="onboarding_bullet_offline">Funciona totalmente offline, sem contas ou rastreamento</string>
