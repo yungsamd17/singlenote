@@ -659,14 +659,16 @@ private fun PageHeadline(text: String, trailingCheck: Boolean = false) {
                 text = display,
                 style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
+                // Wrap the text itself so the check sits right after the
+                // last word, not pushed to the page's right edge.
+                modifier = Modifier.weight(1f, fill = false),
                 onTextLayout = onLayout,
             )
             Spacer(Modifier.width(8.dp))
             Icon(
                 Icons.Filled.Check,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.size(32.dp),
             )
         }
