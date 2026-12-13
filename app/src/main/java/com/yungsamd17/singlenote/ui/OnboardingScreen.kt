@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -369,7 +368,7 @@ fun OnboardingScreen(
                                 }
                             }
                         }
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(20.dp))
                         OnboardingFooter(
                             reveal = reveal,
                             page = page,
@@ -642,24 +641,45 @@ private val SENTENCE_BREAK = Regex("(?<=[.!?])\\s+")
  * its own line; single-sentence titles keep their normal wrapping.
  */
 @Composable
-private fun PageHeadline(text: String) {
+private fun PageHeadline(text: String, trailingCheck: Boolean = false) {
     val sentences = remember(text) { text.split(SENTENCE_BREAK).filter { it.isNotBlank() } }
     var breakAtSentences by remember(text) { mutableStateOf(false) }
     val display =
         if (breakAtSentences && sentences.size > 1) sentences.joinToString("\n") else text
-    Text(
-        text = display,
-        style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
-        color = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.fillMaxWidth(),
-        onTextLayout = { result ->
-            if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
-                breakAtSentences = true
-            }
-        },
-    )
+    val onLayout: (androidx.compose.ui.text.TextLayoutResult) -> Unit = { result ->
+        if (!breakAtSentences && sentences.size > 1 && result.lineCount > 1) {
+            breakAtSentences = true
+        }
+    }
+    if (trailingCheck) {
+        // The done page ends its title with the check itself, sized to the
+        // title type, instead of a separate badge over the preview card.
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = display,
+                style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f),
+                onTextLayout = onLayout,
+            )
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(32.dp),
+            )
+        }
+    } else {
+        Text(
+            text = display,
+            style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.fillMaxWidth(),
+            onTextLayout = onLayout,
+        )
+    }
 }
-
 @Composable
 private fun FeatureRow(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
     Row(
@@ -1129,35 +1149,25 @@ private fun CustomizePage(
 }
 
 /**
- * The customize/done previews, drawn with the real editor's own surface:
- * the app's [AppCardShape] card at the editor's padding, sample text in
- * the note font/size being previewed. No invented header, no tilt — what
- * you see is the card the editor actually shows. The done page adds only
- * its small check pill above the text.
- */
-/**
  * The customize/done previews in the widget's own look (see
  * `widget/SinglenoteWidget` and the widget-customization preview): a
  * 16dp-radius card in the theme surface, the brand title in the accent
  * colour ("Single" bold, the rest medium), then the note text in the
  * font/size being previewed.
  *
- * The customize page pins a fixed height on purpose: the sample text
- * grows and truncates inside the card when the font or size changes,
- * instead of pushing every control below it down the page. The done
- * page passes [fixedHeight] = false so the card hugs its one-line
- * sample and the spacing below it stays the same as every other card.
+ * Fixed height on both pages on purpose: the sample text grows and
+ * truncates inside the card when the font or size changes, instead of
+ * pushing everything below it down the page.
  */
 @Composable
 private fun WidgetPreviewCard(
     style: OnboardingNoteStyle,
     @androidx.annotation.StringRes textRes: Int,
-    fixedHeight: Boolean = true,
 ) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .then(if (fixedHeight) Modifier.height(120.dp) else Modifier)
+            .height(120.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(14.dp),
@@ -1467,41 +1477,6 @@ private fun NotificationPill(label: String) {
     }
 }
 
-/**
- * The done page's full-stop: a check badge stamped over the preview
- * card's top edge, popping in when the page becomes active so the last
- * page reads as finished at a glance, like other apps' final screens.
- */
-@Composable
-private fun DoneBadge(active: Boolean, modifier: Modifier = Modifier) {
-    val progress by animateFloatAsState(
-        targetValue = if (active) 1f else 0f,
-        animationSpec = tween(AppMotion.SLOW_MS, easing = FastOutSlowInEasing),
-        label = "doneBadge",
-    )
-    Box(
-        modifier = modifier
-            .size(56.dp)
-            .graphicsLayer {
-                val scale = 0.6f + 0.4f * progress
-                scaleX = scale
-                scaleY = scale
-                alpha = progress
-            }
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer)
-            .border(4.dp, MaterialTheme.colorScheme.background, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            Icons.Filled.Check,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.size(28.dp),
-        )
-    }
-}
-
 @Composable
 private fun DonePage(
     active: Boolean,
@@ -1566,7 +1541,7 @@ private fun DonePage(
         },
     ) {
         Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_done_title))
+            PageHeadline(stringResource(R.string.onboarding_done_title), trailingCheck = true)
             Spacer(Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.onboarding_done_body),
@@ -1574,19 +1549,7 @@ private fun DonePage(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Box(Modifier.fillMaxWidth()) {
-            WidgetPreviewCard(
-                look.style,
-                R.string.hint_write_one_thing,
-                fixedHeight = false,
-            )
-            DoneBadge(
-                active = active,
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .offset(y = (-24).dp),
-            )
-        }
+        WidgetPreviewCard(look.style, R.string.typography_preview)
     }
 }
 
