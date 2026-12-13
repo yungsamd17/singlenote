@@ -1,5 +1,7 @@
 package com.yungsamd17.singlenote
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
@@ -9,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.PowerManager
 import android.provider.Settings
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -77,11 +80,13 @@ import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.AppShortcuts
 import com.yungsamd17.singlenote.util.Diagnostics
 import com.yungsamd17.singlenote.util.ActionSecurity
+import com.yungsamd17.singlenote.util.FirstLaunchSplash
 import com.yungsamd17.singlenote.util.firstLaunchSplash
 import com.yungsamd17.singlenote.util.startupTrace
 import com.yungsamd17.singlenote.util.GithubReleases
 import com.yungsamd17.singlenote.widget.refreshSinglenoteWidgets
 import androidx.lifecycle.lifecycleScope
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -224,7 +229,8 @@ class MainActivity : ComponentActivity() {
     /**
      * The system's remove-animations accessibility/developer setting (zero
      * animator or transition duration scale): the first launch then skips
-     * the logo reveal entirely and lands straight on onboarding.
+     * the logo reveal entirely and lands straight on onboarding, and every
+     * launch removes the platform splash instantly instead of fading it.
      */
     private fun isReducedMotion(): Boolean = try {
         val resolver = contentResolver
@@ -242,13 +248,48 @@ class MainActivity : ComponentActivity() {
         // (widget, tile, shortcut, share, notification) or plain.
         receiveExternalAction(intent)
         val splashScreen = installSplashScreen()
-        firstLaunchSplash.install(externalStart = isExternalStart())
+        firstLaunchSplash.install(
+            externalStart = isExternalStart(),
+            reducedMotion = isReducedMotion(),
+        )
         // The splash logo shows from the first instant on every launch.
-        // Normal and external launches release it at the first frame; a
-        // plain first launch holds it for the minimum, then the Compose
-        // logo in onboarding (same size/place) takes over the motion.
+        // The exit listener runs once loading is done and the first frame
+        // is drawn: a plain non-onboarding launch fades the splash view
+        // out over the editor (the logo swelling very slightly), with no
+        // extra hold. The onboarding handover, external starts and
+        // reduced-motion launches remove it instantly instead — see
+        // FirstLaunchSplash.shouldFadeOnExit. A plain first launch holds
+        // it for the minimum, then the Compose logo in onboarding (same
+        // size/place) takes over the motion.
         splashScreen.setKeepOnScreenCondition { firstLaunchSplash.shouldKeepOnScreen() }
-        splashScreen.setOnExitAnimationListener { provider -> provider.remove() }
+        splashScreen.setOnExitAnimationListener { provider ->
+            if (!firstLaunchSplash.shouldFadeOnExit()) {
+                provider.remove()
+                return@setOnExitAnimationListener
+            }
+            val removed = AtomicBoolean(false)
+            fun removeOnce() {
+                if (removed.compareAndSet(false, true)) provider.remove()
+            }
+            provider.iconView.animate()
+                .scaleX(FirstLaunchSplash.EXIT_LOGO_SCALE)
+                .scaleY(FirstLaunchSplash.EXIT_LOGO_SCALE)
+                .setDuration(FirstLaunchSplash.EXIT_FADE_MS)
+                .setInterpolator(DecelerateInterpolator())
+                .start()
+            provider.view.animate()
+                .alpha(0f)
+                .setDuration(FirstLaunchSplash.EXIT_FADE_MS)
+                .setInterpolator(DecelerateInterpolator())
+                .setListener(
+                    object : AnimatorListenerAdapter() {
+                        override fun onAnimationEnd(animation: Animator) = removeOnce()
+
+                        override fun onAnimationCancel(animation: Animator) = removeOnce()
+                    },
+                )
+                .start()
+        }
         super.onCreate(savedInstanceState)
         // Launcher shortcuts are published at runtime so their intents can
         // carry the per-install action token; republishing also refreshes the
