@@ -23,6 +23,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.text.Normalizer
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.util.Locale
 
 sealed interface ArchiveEvent {
     data object Restored : ArchiveEvent
@@ -73,6 +78,10 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
     var restoreConflict by mutableStateOf<Note?>(null)
         private set
 
+    /** The active note behind [restoreConflict], loaded so the dialog can snippet it. */
+    var restoreConflictActiveNote by mutableStateOf<Note?>(null)
+        private set
+
     private var restoredUndo: ArchiveRestoreUndo? = null
 
     fun takeRestoreUndo(): ArchiveRestoreUndo? = restoredUndo.also { restoredUndo = null }
@@ -83,6 +92,9 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
                 restoredUndo = null
                 _events.send(ArchiveEvent.Restored)
             } else if (archiveStore.hasActiveNote()) {
+                // Load the active note first so the dialog never paints a
+                // snippet placeholder for a frame before replacing it.
+                restoreConflictActiveNote = archiveStore.getActiveNote()
                 restoreConflict = note
             }
         }
@@ -92,6 +104,7 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
         viewModelScope.launch {
             restoredUndo = archiveStore.restoreWithUndo(note.id, replace = false) ?: return@launch
             restoreConflict = null
+            restoreConflictActiveNote = null
             _events.send(ArchiveEvent.Restored)
         }
     }
@@ -100,12 +113,14 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
         viewModelScope.launch {
             restoredUndo = archiveStore.restoreWithUndo(note.id, replace = true) ?: return@launch
             restoreConflict = null
+            restoreConflictActiveNote = null
             _events.send(ArchiveEvent.Restored)
         }
     }
 
     fun dismissRestoreConflict() {
         restoreConflict = null
+        restoreConflictActiveNote = null
     }
 
     fun delete(note: Note) {
@@ -206,14 +221,144 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
 }
 
 /**
- * Case-insensitive substring match over the note text.
+ * Case-insensitive, diacritic-insensitive substring match over the note text.
  *
  * Search runs over the archive the screen already holds instead of querying
  * Room: the list is small, it is already loaded for sorting, and this keeps
  * the schema and the DAO untouched. A blank query returns the list unchanged.
  */
 internal fun filterArchivedNotes(notes: List<Note>, query: String): List<Note> {
-    val needle = query.trim()
-    if (needle.isEmpty()) return notes
-    return notes.filter { it.content.contains(needle, ignoreCase = true) }
+    if (query.trim().isEmpty()) return notes
+    return notes.filter { searchMatchRanges(it.content, query).isNotEmpty() }
+}
+
+/**
+ * Folds [text] for search: lower-cased with accents removed, so "cafe"
+ * matches "Café" and "RESUME" matches "résumé". Letters that do not decompose
+ * (ß, æ, ø…) fold to their usual ASCII spelling.
+ */
+internal fun normalizeForSearch(text: String): String {
+    val out = StringBuilder(text.length)
+    text.forEachIndexed { _, ch -> appendNormalized(out, null, 0, ch) }
+    return out.toString()
+}
+
+private fun appendNormalized(out: StringBuilder, indexMap: MutableList<Int>?, originalIndex: Int, ch: Char) {
+    val lowered = ch.toString().lowercase(Locale.ROOT)
+    val expanded = when (lowered) {
+        "ß" -> "ss"
+        "æ" -> "ae"
+        "œ" -> "oe"
+        "ø" -> "o"
+        "đ" -> "d"
+        "ł" -> "l"
+        "þ" -> "th"
+        else -> lowered
+    }
+    for (folded in Normalizer.normalize(expanded, Normalizer.Form.NFD)) {
+        // Combining marks are the accents NFD split off: dropping them is
+        // what makes the comparison diacritic-insensitive.
+        if (folded.category == CharCategory.NON_SPACING_MARK) continue
+        out.append(folded)
+        indexMap?.add(originalIndex)
+    }
+}
+
+/**
+ * Inclusive ranges in the ORIGINAL [text] where [query] matches under the
+ * same folding as [filterArchivedNotes], for highlighting. A range can be
+ * wider than the query ("ss" matching "ß") or narrower ("cafe" matching
+ * "Café" keeps all four original characters). Empty for a blank query or
+ * when nothing matches.
+ */
+internal fun searchMatchRanges(text: String, query: String): List<IntRange> {
+    val needle = normalizeForSearch(query.trim())
+    if (needle.isEmpty() || text.isEmpty()) return emptyList()
+    val haystack = StringBuilder(text.length)
+    val indexMap = mutableListOf<Int>()
+    text.forEachIndexed { index, ch -> appendNormalized(haystack, indexMap, index, ch) }
+    val folded = haystack.toString()
+
+    val ranges = mutableListOf<IntRange>()
+    var from = 0
+    while (true) {
+        val at = folded.indexOf(needle, from)
+        if (at < 0) break
+        val start = indexMap[at]
+        val end = indexMap[at + needle.length - 1]
+        val range = start..end
+        // Expansions such as ß -> ss can map two matches onto the same
+        // original character; merge anything touching the previous range.
+        val last = ranges.lastOrNull()
+        if (last != null && range.first <= last.last + 1) {
+            ranges[ranges.lastIndex] = last.first..maxOf(last.last, range.last)
+        } else {
+            ranges.add(range)
+        }
+        from = at + needle.length
+    }
+    return ranges
+}
+
+/** The timestamp a note sorts and groups by under [sortKey]. */
+internal fun archiveSortTimestamp(note: Note, sortKey: String): Long =
+    if (sortKey == "archived") {
+        note.archivedAt ?: note.updatedAt
+    } else {
+        note.editedAt ?: note.archivedAt ?: note.updatedAt
+    }
+
+enum class ArchiveGroup { TODAY, YESTERDAY, THIS_WEEK, EARLIER }
+
+/**
+ * Which date section [timestamp] falls in relative to [now], by calendar
+ * day: today, yesterday, the rest of the last seven calendar days, or
+ * anything older. Future timestamps count as today.
+ */
+internal fun archiveGroupFor(timestamp: Long, now: Long): ArchiveGroup {
+    val zone = ZoneId.systemDefault()
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val date = Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate()
+    val daysAgo = ChronoUnit.DAYS.between(date, today)
+    return when {
+        daysAgo <= 0L -> ArchiveGroup.TODAY
+        daysAgo == 1L -> ArchiveGroup.YESTERDAY
+        daysAgo <= 6L -> ArchiveGroup.THIS_WEEK
+        else -> ArchiveGroup.EARLIER
+    }
+}
+
+/**
+ * Buckets [notes] into date sections in the order the sections first appear
+ * in the (already sorted) list, so grouping never reorders the notes: with
+ * "Newest first" Today leads, with "Oldest first" Earlier leads.
+ */
+internal fun groupedArchivedNotes(
+    notes: List<Note>,
+    timestampOf: (Note) -> Long,
+    now: Long,
+): List<Pair<ArchiveGroup, List<Note>>> {
+    val buckets = linkedMapOf<ArchiveGroup, MutableList<Note>>()
+    for (note in notes) {
+        buckets.getOrPut(archiveGroupFor(timestampOf(note), now)) { mutableListOf() }.add(note)
+    }
+    return buckets.entries.map { (group, groupNotes) -> group to groupNotes.toList() }
+}
+
+/** A compact card's two text parts: the stronger first line and the rest. */
+internal data class ArchivedCardPreview(val firstLine: String, val body: String)
+
+/**
+ * Splits [content] into its first non-blank line and everything after it
+ * (trimmed). The card shows the first line as its title and up to three
+ * lines of the body; the preview sheet shows the full text.
+ */
+internal fun archivedCardPreview(content: String): ArchivedCardPreview {
+    val lines = content.lines()
+    val first = lines.indexOfFirst { it.isNotBlank() }
+    if (first < 0) return ArchivedCardPreview(firstLine = "", body = "")
+    return ArchivedCardPreview(
+        firstLine = lines[first].trim(),
+        body = lines.drop(first + 1).joinToString("\n").trim(),
+    )
 }

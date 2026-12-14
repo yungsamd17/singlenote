@@ -16,6 +16,15 @@
     <string name="archive_empty">Nog niets gearchiveerd.</string>
     <string name="archive_search">Archief doorzoeken</string>
     <string name="archive_search_empty">Geen notities die bij je zoekopdracht passen.</string>
+    <string name="archive_empty_body">Gearchiveerde notities verschijnen hier.</string>
+    <string name="archive_search_empty_body">Probeer andere woorden of wis de zoekopdracht om alles te zien.</string>
+    <string name="archive_clear_search">Zoekopdracht wissen</string>
+    <string name="archive_group_today">Vandaag</string>
+    <string name="archive_group_yesterday">Gisteren</string>
+    <string name="archive_group_this_week">Deze week</string>
+    <string name="archive_group_earlier">Eerder</string>
+    <string name="archive_current_note">Huidige notitie</string>
+    <string name="archive_archived_note">Gearchiveerde notitie</string>
     <string name="cd_search_archive">Archief doorzoeken</string>
     <string name="cd_clear_search">Zoekopdracht wissen</string>
     <string name="cd_close_search">Zoekopdracht sluiten</string>

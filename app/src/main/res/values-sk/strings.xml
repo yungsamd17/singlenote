@@ -16,6 +16,15 @@
     <string name="archive_empty">Zatiaľ tu nie sú žiadne archivované poznámky.</string>
     <string name="archive_search">Hľadať v archíve</string>
     <string name="archive_search_empty">Žiadna poznámka nezodpovedá hľadaniu.</string>
+    <string name="archive_empty_body">Archivované poznámky sa zobrazia tu.</string>
+    <string name="archive_search_empty_body">Skúste iné slová alebo vymažte hľadanie, aby ste videli všetko.</string>
+    <string name="archive_clear_search">Vymazať hľadanie</string>
+    <string name="archive_group_today">Dnes</string>
+    <string name="archive_group_yesterday">Včera</string>
+    <string name="archive_group_this_week">Tento týždeň</string>
+    <string name="archive_group_earlier">Skôr</string>
+    <string name="archive_current_note">Aktuálna poznámka</string>
+    <string name="archive_archived_note">Archivovaná poznámka</string>
     <string name="cd_search_archive">Hľadať v archíve</string>
     <string name="cd_clear_search">Vymazať hľadanie</string>
     <string name="cd_close_search">Zavrieť hľadanie</string>

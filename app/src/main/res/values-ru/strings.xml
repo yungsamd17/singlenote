@@ -16,6 +16,15 @@
     <string name="archive_empty">Пока ничего не архивировано.</string>
     <string name="archive_search">Поиск в архиве</string>
     <string name="archive_search_empty">Нет заметок, соответствующих запросу.</string>
+    <string name="archive_empty_body">Архивированные заметки будут появляться здесь.</string>
+    <string name="archive_search_empty_body">Попробуйте другие слова или очистите поиск, чтобы увидеть всё.</string>
+    <string name="archive_clear_search">Очистить поиск</string>
+    <string name="archive_group_today">Сегодня</string>
+    <string name="archive_group_yesterday">Вчера</string>
+    <string name="archive_group_this_week">На этой неделе</string>
+    <string name="archive_group_earlier">Ранее</string>
+    <string name="archive_current_note">Текущая заметка</string>
+    <string name="archive_archived_note">Архивная заметка</string>
     <string name="cd_search_archive">Поиск в архиве</string>
     <string name="cd_clear_search">Очистить поиск</string>
     <string name="cd_close_search">Закрыть поиск</string>

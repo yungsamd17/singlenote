@@ -16,6 +16,15 @@
     <string name="archive_empty">Nada arquivado ainda.</string>
     <string name="archive_search">Pesquisar no arquivo</string>
     <string name="archive_search_empty">Nenhuma nota corresponde à sua pesquisa.</string>
+    <string name="archive_empty_body">As notas arquivadas aparecerão aqui.</string>
+    <string name="archive_search_empty_body">Experimente outras palavras ou limpe a pesquisa para ver tudo.</string>
+    <string name="archive_clear_search">Limpar pesquisa</string>
+    <string name="archive_group_today">Hoje</string>
+    <string name="archive_group_yesterday">Ontem</string>
+    <string name="archive_group_this_week">Esta semana</string>
+    <string name="archive_group_earlier">Antes</string>
+    <string name="archive_current_note">Nota atual</string>
+    <string name="archive_archived_note">Nota arquivada</string>
     <string name="cd_search_archive">Pesquisar no arquivo</string>
     <string name="cd_clear_search">Limpar pesquisa</string>
     <string name="cd_close_search">Fechar pesquisa</string>

@@ -16,6 +16,15 @@
     <string name="archive_empty">Henüz arşivlenmiş not yok.</string>
     <string name="archive_search">Arşivde ara</string>
     <string name="archive_search_empty">Aramanızla eşleşen not yok.</string>
+    <string name="archive_empty_body">Arşivlenmiş notlar burada görünür.</string>
+    <string name="archive_search_empty_body">Farklı sözcükler deneyin veya her şeyi görmek için aramayı temizleyin.</string>
+    <string name="archive_clear_search">Aramayı temizle</string>
+    <string name="archive_group_today">Bugün</string>
+    <string name="archive_group_yesterday">Dün</string>
+    <string name="archive_group_this_week">Bu hafta</string>
+    <string name="archive_group_earlier">Daha önce</string>
+    <string name="archive_current_note">Geçerli not</string>
+    <string name="archive_archived_note">Arşivlenmiş not</string>
     <string name="cd_search_archive">Arşivde ara</string>
     <string name="cd_clear_search">Aramayı temizle</string>
     <string name="cd_close_search">Aramayı kapat</string>

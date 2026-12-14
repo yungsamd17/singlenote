@@ -16,6 +16,15 @@
     <string name="archive_empty">Nothing archived yet.</string>
     <string name="archive_search">Search archive</string>
     <string name="archive_search_empty">No notes match your search.</string>
+    <string name="archive_empty_body">Notes you archive will appear here.</string>
+    <string name="archive_search_empty_body">Try different words, or clear the search to see everything.</string>
+    <string name="archive_clear_search">Clear search</string>
+    <string name="archive_group_today">Today</string>
+    <string name="archive_group_yesterday">Yesterday</string>
+    <string name="archive_group_this_week">This week</string>
+    <string name="archive_group_earlier">Earlier</string>
+    <string name="archive_current_note">Current note</string>
+    <string name="archive_archived_note">Archived note</string>
     <string name="cd_search_archive">Search archive</string>
     <string name="cd_clear_search">Clear search</string>
     <string name="cd_close_search">Close search</string>
