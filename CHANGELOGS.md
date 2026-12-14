@@ -13,6 +13,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Open link in the editor.** Selecting a link shows an **Open link** action in the system text-selection menu, next to Copy, Paste, Cut and Select all.
 - **Skip the intro.** The first onboarding page has a **Skip** button left of Next; it closes the intro without the Back button's border.
 - **Loading spinner for the changelog.** The changelog sheet shows a Material 3 spinner while the release notes fetch.
+- **Archive search and preview.** With at least two archived notes, a pill search bar under the Archive title filters notes live as you type — case- and diacritic-insensitive, with matches highlighted — and date sorts group notes under **Today**, **Yesterday**, **This week** and **Earlier**. Cards are now compact previews with no buttons; tapping one opens a read-only sheet with the full note, its date at the end of the text, and Restore/Delete actions.
+- **Swipe archived notes.** Swiping a card right restores it and left deletes it (with the usual Undo snackbar, no confirmation dialog). Travel is capped with a rubber-band resistance and a springy settle: light haptic ticks while sliding, and a heavier buzz the moment the card crosses the point where releasing acts. TalkBack users get the same two actions on the card itself.
 
 ### Changed
 
@@ -43,6 +45,7 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Plain-text notes export no longer gains a `.json` extension.** Text exports now use a plain-text save picker instead of the JSON one.
 - **The toolbar follows the theme instantly.** Switching the theme no longer leaves the top bar on the old colors for a moment: every top bar now repaints in the same frame as the rest of the screen.
 - **Widget customization opens in your theme.** The system widget configuration screen waits for the stored theme before it draws, so it no longer flashes the system theme (for example a dark toolbar over a light app) and then switches.
+- **Crash when reopening the app from Recents after an update.** A task restored from Recents can hand over a splash view with no logo view, which crashed the splash fade-out. The exit is now best-effort: the fade runs without the logo swell, and a missing fade removes the splash straight away instead of stranding it.
 
 ## [1.2.0] - 2026-12-06
 

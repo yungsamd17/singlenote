@@ -58,7 +58,7 @@ Grab the latest APK from [Releases](https://github.com/yungsamd17/singlenote/rel
 
 ## Roadmap
 
-The current stable release is recorded in [`CHANGELOGS.md`](CHANGELOGS.md). All open work — outside-scrutiny follow-ups, device QA, tablet/foldable layouts and archive swipe actions — lives in one place: [`docs/TODO.md`](docs/TODO.md). Portrait stays locked on phones; Android 16 ignores the lock on screens 600 dp and wider, so large-screen layouts are tracked there. Full backup/restore, including scheduled copies to a folder you choose, is in Settings → Backup & restore.
+The current stable release is recorded in [`CHANGELOGS.md`](CHANGELOGS.md). All open work — outside-scrutiny follow-ups, device QA and tablet/foldable layouts — lives in one place: [`docs/TODO.md`](docs/TODO.md). Portrait stays locked on phones; Android 16 ignores the lock on screens 600 dp and wider, so large-screen layouts are tracked there. Full backup/restore, including scheduled copies to a folder you choose, is in Settings → Backup & restore.
 
 ## Build
 

@@ -45,8 +45,6 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
 - [ ] **Landscape / tablets / foldables** — full layouts for 600 dp and wider;
   Android 16 already ignores the portrait lock there. Revisit the lock after the
   layouts pass the QA matrix.
-- [ ] **Swipe actions** — archive swipe with haptics and Undo; the current
-  buttons stay until then.
 
 ## Decisions to keep
 
@@ -90,6 +88,11 @@ trade-off:
   semantics, Undo for archive/delete/clear, inset-aware snackbar, changelog
   Retry, labelled loading states, widget preview/localized fallback, tile
   TalkBack description, shared motion tokens and tooltips everywhere.
+- **Archive swipe actions** — capped, springy card swipes (right restores,
+  left deletes) with step haptics, a heavier buzz at the commit point and
+  the Undo snackbar, alongside the live diacritic-insensitive archive
+  search, date grouping and the read-only preview sheet. The card buttons
+  they replaced are gone; TalkBack keeps both actions on the card.
 - **Features shipped** — archive search with debounced filtering, full
   backup/restore with selectable categories and deduplication, notes-only
   import/export, and scheduled full backups to a user-picked folder with a
