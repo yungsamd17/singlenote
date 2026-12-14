@@ -60,6 +60,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Inventory2
@@ -77,6 +78,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -571,16 +573,15 @@ fun NoteScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
-                                trailingIcon = {
+                                leadingIcon = {
                                     Icon(
                                         Icons.Outlined.Share,
                                         contentDescription = null,
-                                        // Disabled items dim their text
-                                        // automatically, but an explicit tint
-                                        // would stay bright — match it so the
-                                        // icon dims with the option.
+                                        // Accent while the note has content;
+                                        // match the disabled label dimming
+                                        // when it does not.
                                         tint = if (hasContent) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                            MaterialTheme.colorScheme.primary
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant.copy(
                                                 alpha = 0.38f
@@ -602,13 +603,13 @@ fun NoteScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
-                                trailingIcon = {
+                                leadingIcon = {
                                     Icon(
                                         Icons.Outlined.ContentCopy,
                                         contentDescription = null,
-                                        // Same disabled-dim match as Share above.
+                                        // Same accent / disabled-dim match as Share above.
                                         tint = if (hasContent) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                            MaterialTheme.colorScheme.primary
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant.copy(
                                                 alpha = 0.38f
@@ -623,6 +624,10 @@ fun NoteScreen(
                                     copyNoteWithFeedback()
                                 }
                             )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
                             DropdownMenuItem(
                                 text = {
                                     Text(
@@ -630,9 +635,16 @@ fun NoteScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
-                                trailingIcon = {
+                                leadingIcon = {
                                     Icon(
                                         Icons.Outlined.Settings,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                },
+                                trailingIcon = {
+                                    Icon(
+                                        Icons.Outlined.ChevronRight,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

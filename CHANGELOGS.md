@@ -37,6 +37,7 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Accent color on the row.** The Accent row in Appearance shows the selected accent as a color circle the size of a toggle, centered above the toggles below, with a ring in the off-toggle grey.
 - **The changelog's Full Changelog link is one short label.** The long compare URL no longer sprawls across the changelog sheet or the update prompt; the label opens the same page.
 - **Terms and Privacy screens.** Both now read as one card with accent-colored section headings and selectable, copyable text, and their links show just the domain and file name (`github.com/…/TERMS.md`) so each fits on one line.
+- **Editor more menu.** Share and Copy now lead with accent icons on the left (dimmed with their labels when the note is empty), a divider separates them from Settings, and Settings leads with its gear and a chevron on the right.
 
 ### Fixed
 
