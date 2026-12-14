@@ -6,8 +6,14 @@ import com.yungsamd17.singlenote.data.Note
 import com.yungsamd17.singlenote.ui.ArchiveEvent
 import com.yungsamd17.singlenote.ui.ArchiveViewModel
 import com.yungsamd17.singlenote.ui.ImportResult
+import com.yungsamd17.singlenote.ui.ArchiveGroup
+import com.yungsamd17.singlenote.ui.archiveGroupFor
 import com.yungsamd17.singlenote.ui.archiveSearchAvailable
+import com.yungsamd17.singlenote.ui.archiveSortTimestamp
+import com.yungsamd17.singlenote.ui.archivedCardPreview
 import com.yungsamd17.singlenote.ui.filterArchivedNotes
+import com.yungsamd17.singlenote.ui.groupedArchivedNotes
+import com.yungsamd17.singlenote.ui.searchMatchRanges
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -43,6 +49,8 @@ class ArchiveViewModelTest {
         var swappedWith: Long? = null
         var replacedWith: Long? = null
         var cleared = false
+
+        override suspend fun getActiveNote(): Note? = active
 
         override suspend fun restore(noteId: Long): Boolean {
             if (active != null) return false
@@ -103,6 +111,7 @@ class ArchiveViewModelTest {
         private val flow = MutableSharedFlow<List<Note>>()
         override val archivedNotes: Flow<List<Note>> = flow
         suspend fun emit(notes: List<Note>) = flow.emit(notes)
+        override suspend fun getActiveNote(): Note? = null
         override suspend fun restore(noteId: Long): Boolean = false
         override suspend fun deleteArchived(noteId: Long) = Unit
         override suspend fun hasActiveNote(): Boolean = false
@@ -248,6 +257,8 @@ class ArchiveViewModelTest {
         advanceUntilIdle()
 
         assertEquals(note, vm.restoreConflict)
+        // The dialog snippets both notes, so the active one rides along.
+        assertEquals("current", vm.restoreConflictActiveNote?.content)
         assertTrue(received.isEmpty())
         assertEquals("current", store.active?.content)
     }
@@ -459,6 +470,104 @@ class ArchiveViewModelTest {
         val notes = listOf(archived(1, "alpha"), archived(2, "beta"))
 
         assertEquals(emptyList<Note>(), filterArchivedNotes(notes, "gamma"))
+    }
+
+    @Test
+    fun filterArchivedNotes_matchesWithoutDiacritics() {
+        val notes = listOf(
+            archived(1, "Meet at the Café"),
+            archived(2, "resume tips"),
+            archived(3, "plain"),
+        )
+
+        assertEquals(listOf(1L), filterArchivedNotes(notes, "cafe").map { it.id })
+        assertEquals(listOf(1L), filterArchivedNotes(notes, "CAFÉ").map { it.id })
+        assertEquals(listOf(2L), filterArchivedNotes(notes, "résumé").map { it.id })
+    }
+
+    @Test
+    fun searchMatchRanges_mapBackToTheOriginalText() {
+        // "cafe" matches "Café": four original characters, accent included.
+        assertEquals(listOf(12..15), searchMatchRanges("Meet at the Café", "cafe"))
+        assertEquals(listOf(0..3, 5..8), searchMatchRanges("milk Milk", "MILK"))
+        // "strasse" matches "Straße", ß expanding to the "ss" pair.
+        assertEquals(listOf(6..11), searchMatchRanges("große Straße", "strasse"))
+        assertEquals(emptyList<IntRange>(), searchMatchRanges("nothing here", "absent"))
+        assertEquals(emptyList<IntRange>(), searchMatchRanges("anything", "  "))
+    }
+
+    @Test
+    fun archiveGroups_splitByCalendarDay() {
+        val day = 86_400_000L
+        // Anchor at local noon so the offsets stay on the intended days in
+        // any timezone the test runner uses.
+        val zone = java.time.ZoneId.systemDefault()
+        val noon = java.time.LocalDate.of(2026, 6, 15).atTime(12, 0)
+            .atZone(zone).toInstant().toEpochMilli()
+
+        assertEquals(ArchiveGroup.TODAY, archiveGroupFor(noon, noon))
+        assertEquals(ArchiveGroup.TODAY, archiveGroupFor(noon + day, noon))
+        assertEquals(ArchiveGroup.YESTERDAY, archiveGroupFor(noon - day, noon))
+        assertEquals(ArchiveGroup.THIS_WEEK, archiveGroupFor(noon - 2 * day, noon))
+        assertEquals(ArchiveGroup.THIS_WEEK, archiveGroupFor(noon - 6 * day, noon))
+        assertEquals(ArchiveGroup.EARLIER, archiveGroupFor(noon - 7 * day, noon))
+        assertEquals(ArchiveGroup.EARLIER, archiveGroupFor(noon - 90 * day, noon))
+    }
+
+    @Test
+    fun groupedArchivedNotes_keepsTheSortedOrderAndOmitsEmptyGroups() {
+        val day = 86_400_000L
+        val zone = java.time.ZoneId.systemDefault()
+        val noon = java.time.LocalDate.of(2026, 6, 15).atTime(12, 0)
+            .atZone(zone).toInstant().toEpochMilli()
+        fun at(id: Long, daysAgo: Long) =
+            archived(id, "note $id").copy(updatedAt = noon - daysAgo * day, archivedAt = noon - daysAgo * day)
+
+        val grouped = groupedArchivedNotes(
+            listOf(at(1, 0), at(2, 0), at(3, 30), at(4, 1)),
+            timestampOf = { it.archivedAt ?: it.updatedAt },
+            now = noon,
+        )
+
+        assertEquals(
+            listOf(ArchiveGroup.TODAY, ArchiveGroup.EARLIER, ArchiveGroup.YESTERDAY),
+            grouped.map { it.first },
+        )
+        assertEquals(listOf(1L, 2L), grouped[0].second.map { it.id })
+        assertEquals(listOf(3L), grouped[1].second.map { it.id })
+
+        // Oldest-first stays oldest-first: Earlier leads instead of Today.
+        val ascending = groupedArchivedNotes(
+            listOf(at(3, 30), at(1, 0)),
+            timestampOf = { it.archivedAt ?: it.updatedAt },
+            now = noon,
+        )
+        assertEquals(listOf(ArchiveGroup.EARLIER, ArchiveGroup.TODAY), ascending.map { it.first })
+
+        assertEquals(
+            noon - 5 * day,
+            archiveSortTimestamp(archived(1, "x").copy(editedAt = noon - 5 * day, archivedAt = noon, updatedAt = noon), "changed"),
+        )
+        assertEquals(
+            noon,
+            archiveSortTimestamp(archived(1, "x").copy(editedAt = noon - 5 * day, archivedAt = noon, updatedAt = noon), "archived"),
+        )
+    }
+
+    @Test
+    fun archivedCardPreview_splitsTheFirstLineFromTheBody() {
+        assertEquals(
+            com.yungsamd17.singlenote.ui.ArchivedCardPreview("Buy milk", "and eggs\nbefore noon"),
+            archivedCardPreview("\n\nBuy milk\nand eggs\nbefore noon\n"),
+        )
+        assertEquals(
+            com.yungsamd17.singlenote.ui.ArchivedCardPreview("only line", ""),
+            archivedCardPreview("only line"),
+        )
+        assertEquals(
+            com.yungsamd17.singlenote.ui.ArchivedCardPreview("", ""),
+            archivedCardPreview("  \n\n "),
+        )
     }
 
     @Test

@@ -4,21 +4,40 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,68 +45,100 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.material.icons.outlined.MoreVert
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.compose.runtime.DisposableEffect
-import com.yungsamd17.singlenote.data.NotePreferences
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.Sort
+import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Unarchive
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.Note
+import com.yungsamd17.singlenote.data.NotePreferences
 import kotlinx.coroutines.launch
+import kotlin.math.abs
+import kotlin.math.min
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -101,9 +152,10 @@ fun ArchiveScreen(
     val loaded by viewModel.loaded.collectAsStateWithLifecycle()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val searchQuery by viewModel.searchQuery.collectAsStateWithLifecycle()
-    var searchActive by rememberSaveable { mutableStateOf(false) }
     val searchFocus = remember { FocusRequester() }
+    var searchFocused by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
+    val focusManager = LocalFocusManager.current
     val context = LocalContext.current
     val preferences = remember { NotePreferences.get(context.applicationContext) }
     // Start as null, not with a made-up default: rendering the list before the
@@ -122,6 +174,7 @@ fun ArchiveScreen(
     val listState = rememberLazyListState()
     var showSort by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    var previewNote by remember { mutableStateOf<Note?>(null) }
     var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -137,24 +190,25 @@ fun ArchiveScreen(
     // offset belongs to rows that may no longer exist. Starting from the first
     // row is the only predictable outcome — opening and clearing the search
     // included.
-    LaunchedEffect(sort, order, searchActive, searchQuery) { listState.scrollToItem(0) }
-    // The field is composed in the same frame that flips [searchActive], so
-    // the effect runs after it exists and the focus request lands.
-    LaunchedEffect(searchActive) {
-        if (searchActive) searchFocus.requestFocus()
-    }
-    // Back closes the search before it leaves the archive: users expect the
-    // field to dismiss first, not the whole screen.
-    BackHandler(enabled = searchActive) {
-        searchActive = false
+    LaunchedEffect(sort, order, searchQuery) { listState.scrollToItem(0) }
+
+    fun clearSearchAndBlur() {
         viewModel.setQuery("")
+        focusManager.clearFocus()
         keyboard?.hide()
     }
+
+    // Back clears an active search first and only leaves the archive on the
+    // next press: the field dismisses, not the whole screen. While the
+    // preview sheet is open it owns Back (dismissing itself) instead.
+    BackHandler(enabled = previewNote == null && (query.isNotEmpty() || searchFocused)) {
+        clearSearchAndBlur()
+    }
+
     val pendingDelete by viewModel.pendingDelete.collectAsStateWithLifecycle()
     val pendingDeleteIds by viewModel.pendingDeleteIds.collectAsStateWithLifecycle()
     val pendingClear by viewModel.pendingClear.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    var noteToDelete by remember { mutableStateOf<Note?>(null) }
     var showClearDialog by remember { mutableStateOf(false) }
     val undoLabel = stringResource(R.string.action_undo)
     val deletedLabel = stringResource(R.string.archived_note_deleted)
@@ -188,6 +242,25 @@ fun ArchiveScreen(
     // the search filters the already-sorted list instead of re-sorting it.
     val visibleNotes = remember(sortedNotes, searchQuery) {
         filterArchivedNotes(sortedNotes, searchQuery)
+    }
+    // Date sorts group under Today/Yesterday/This week/Earlier; title sort
+    // stays one flat alphabetical list.
+    val groupedNotes = remember(visibleNotes, sort, now) {
+        val sortKey = sort
+        if (sortKey == null || sortKey == "title") {
+            emptyList()
+        } else {
+            groupedArchivedNotes(visibleNotes, { archiveSortTimestamp(it, sortKey) }, now)
+        }
+    }
+
+    // The persistent search bar only exists with at least two notes. If the
+    // archive shrinks below that while a query is typed, drop the query with
+    // the bar instead of filtering the last note out of sight.
+    LaunchedEffect(sortedNotes.size, query, sort, loaded) {
+        if (loaded && sort != null && !archiveSearchAvailable(sortedNotes.size) && query.isNotEmpty()) {
+            viewModel.setQuery("")
+        }
     }
 
     LaunchedEffect(pendingDelete) {
@@ -228,13 +301,25 @@ fun ArchiveScreen(
         }
     }
 
+    fun restoreNote(note: Note) {
+        previewNote = null
+        viewModel.restore(note)
+    }
+
+    fun deleteNote(note: Note) {
+        previewNote = null
+        viewModel.deleteWithUndo(note)
+    }
+
     Scaffold(
         topBar = {
             AppTopBar(
                 title = { Text(stringResource(R.string.archive_title)) },
                 navigationIcon = {
                     TooltipIconButton(
-                        onClick = onBack,
+                        onClick = {
+                            if (query.isNotEmpty() || searchFocused) clearSearchAndBlur() else onBack()
+                        },
                         tooltip = stringResource(R.string.cd_back),
                     ) {
                         Icon(
@@ -244,33 +329,6 @@ fun ArchiveScreen(
                     }
                 },
                 actions = {
-                    if (searchActive) {
-                        TooltipIconButton(
-                            onClick = {
-                                searchActive = false
-                                viewModel.setQuery("")
-                                keyboard?.hide()
-                            },
-                            tooltip = stringResource(R.string.cd_close_search),
-                        ) {
-                            Icon(
-                                Icons.Outlined.Close,
-                                contentDescription = stringResource(R.string.cd_close_search)
-                            )
-                        }
-                    } else {
-                        if (archiveSearchAvailable(sortedNotes.size)) {
-                            TooltipIconButton(
-                                onClick = { searchActive = true },
-                                tooltip = stringResource(R.string.cd_search_archive),
-                            ) {
-                                Icon(
-                                    Icons.Outlined.Search,
-                                    contentDescription = stringResource(R.string.cd_search_archive)
-                                )
-                            }
-                        }
-                    }
                     Box {
                         TooltipIconButton(
                             onClick = { menuOpen = true },
@@ -321,37 +379,19 @@ fun ArchiveScreen(
                     // Keep the list above the keyboard while the field is open.
                     .imePadding()
             ) {
-                if (searchActive) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = viewModel::setQuery,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = NoteCardHorizontalPadding, vertical = NoteCardTopPadding)
-                            .focusRequester(searchFocus),
-                        placeholder = { Text(stringResource(R.string.archive_search)) },
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                TooltipIconButton(
-                                    onClick = {
-                                        viewModel.setQuery("")
-                                        // Clearing the field ends the search, so
-                                        // the keyboard goes with it.
-                                        keyboard?.hide()
-                                    },
-                                    tooltip = stringResource(R.string.cd_clear_search),
-                                ) {
-                                    Icon(
-                                        Icons.Outlined.Close,
-                                        contentDescription = stringResource(R.string.cd_clear_search)
-                                    )
-                                }
-                            }
+                if (archiveSearchAvailable(sortedNotes.size)) {
+                    ArchiveSearchBar(
+                        query = query,
+                        onQueryChange = viewModel::setQuery,
+                        onClear = {
+                            viewModel.setQuery("")
+                            // Clearing the text keeps the search going: focus
+                            // and the keyboard stay exactly where they were.
+                            searchFocus.requestFocus()
+                            keyboard?.show()
                         },
-                        singleLine = true,
-                        shape = AppCardShape,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        focusRequester = searchFocus,
+                        onFocusChanged = { searchFocused = it },
                     )
                 }
                 // The list stays composed while the search filters it away.
@@ -366,56 +406,84 @@ fun ArchiveScreen(
                 ) {
                     if (visibleNotes.isEmpty()) {
                         item(key = "archive-empty") {
-                            Box(
+                            ArchiveEmptyState(
                                 modifier = Modifier.fillParentMaxSize(),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    // Distinguish "the archive is empty" from
-                                    // "nothing matches the current search".
-                                    text = stringResource(
-                                        if (sortedNotes.isEmpty()) R.string.archive_empty
-                                        else R.string.archive_search_empty
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
+                                searchEmpty = sortedNotes.isNotEmpty(),
+                                onClearSearch = {
+                                    viewModel.setQuery("")
+                                    searchFocus.requestFocus()
+                                    keyboard?.show()
+                                },
+                            )
                         }
-                    } else {
+                    } else if (loadedSort == "title") {
                         items(visibleNotes, key = { it.id }, contentType = { "archivedNote" }) { note ->
-                            androidx.compose.animation.AnimatedContent(
-                                targetState = archiveHeader(context, note, loadedSort, now),
-                                // The notes fade back in when the search is
-                                // cleared and slide into their place when the
-                                // filter changes, instead of popping.
+                            ArchivedNoteRow(
                                 modifier = Modifier.animateItem(
                                     fadeInSpec = motionSpec(AppMotion.MEDIUM_MS),
                                     placementSpec = motionOffsetSpec(AppMotion.MEDIUM_MS),
                                     fadeOutSpec = motionSpec(AppMotion.FAST_MS),
                                 ),
-                                // Fade only: a size transform would make every row
-                                // jump when its timestamp changes.
-                                transitionSpec = {
-                                    fadeIn(motionSpec(AppMotion.FAST_MS)) togetherWith
-                                        fadeOut(motionSpec(AppMotion.FAST_MS))
-                                },
-                                label = "archive timestamp",
-                            ) { header ->
-                            ArchivedNoteItem(
                                 note = note,
-                                date = header,
+                                date = archiveHeader(context, note, loadedSort, now),
+                                searchQuery = searchQuery,
                                 fontFamily = archivedFont,
                                 fontSize = archivedFontSize,
                                 lineHeight = archivedLineHeight,
-                                onRestore = { viewModel.restore(note) },
-                                onDelete = { noteToDelete = note }
+                                onRestore = { restoreNote(note) },
+                                onDelete = { deleteNote(note) },
+                                onPreview = { previewNote = note },
                             )
+                        }
+                    } else {
+                        groupedNotes.forEach { (group, groupNotes) ->
+                            item(key = "archive-group-$group", contentType = { "archiveGroup" }) {
+                                Text(
+                                    text = archiveGroupLabel(group),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier
+                                        .padding(start = 4.dp, top = 8.dp, bottom = 2.dp)
+                                        .semantics { heading() },
+                                )
+                            }
+                            items(groupNotes, key = { it.id }, contentType = { "archivedNote" }) { note ->
+                                ArchivedNoteRow(
+                                    modifier = Modifier.animateItem(
+                                        fadeInSpec = motionSpec(AppMotion.MEDIUM_MS),
+                                        placementSpec = motionOffsetSpec(AppMotion.MEDIUM_MS),
+                                        fadeOutSpec = motionSpec(AppMotion.FAST_MS),
+                                    ),
+                                    note = note,
+                                    date = archiveHeader(context, note, loadedSort, now),
+                                    searchQuery = searchQuery,
+                                    fontFamily = archivedFont,
+                                    fontSize = archivedFontSize,
+                                    lineHeight = archivedLineHeight,
+                                    onRestore = { restoreNote(note) },
+                                    onDelete = { deleteNote(note) },
+                                    onPreview = { previewNote = note },
+                                )
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    previewNote?.let { note ->
+        ArchivedNotePreviewSheet(
+            note = note,
+            date = archiveAbsoluteHeader(context, note, sort ?: "changed"),
+            searchQuery = searchQuery,
+            fontFamily = archivedFont,
+            fontSize = archivedFontSize,
+            lineHeight = archivedLineHeight,
+            onDismiss = { previewNote = null },
+            onRestore = { restoreNote(note) },
+            onDelete = { deleteNote(note) },
+        )
     }
 
     if (showSort) {
@@ -450,6 +518,7 @@ fun ArchiveScreen(
         }, confirmButton = { TextButton(onClick = { showSort = false }) { Text(stringResource(R.string.action_done)) } })
     }
     viewModel.restoreConflict?.let { note ->
+        val activeNote = viewModel.restoreConflictActiveNote
         AlertDialog(
             onDismissRequest = { viewModel.dismissRestoreConflict() },
             icon = {
@@ -459,7 +528,19 @@ fun ArchiveScreen(
                 )
             },
             title = { Text(stringResource(R.string.restore_conflict_title)) },
-            text = { Text(stringResource(R.string.restore_conflict_message)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(stringResource(R.string.restore_conflict_message))
+                    ConflictSnippet(
+                        label = stringResource(R.string.archive_current_note),
+                        content = activeNote?.content.orEmpty(),
+                    )
+                    ConflictSnippet(
+                        label = stringResource(R.string.archive_archived_note),
+                        content = note.content,
+                    )
+                }
+            },
             confirmButton = {
                 // Keep the requested reading order, wrapping rather than clipping at large text sizes.
                 FlowRow(
@@ -476,39 +557,6 @@ fun ArchiveScreen(
                         onClick = { viewModel.replace(note) },
                         colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) { Text(stringResource(R.string.action_replace)) }
-                }
-            }
-        )
-    }
-
-    noteToDelete?.let { note ->
-        AlertDialog(
-            onDismissRequest = { noteToDelete = null },
-            icon = {
-                Icon(
-                    Icons.Outlined.Delete,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.error
-                )
-            },
-            title = { Text(stringResource(R.string.delete_dialog_title)) },
-            text = { Text(stringResource(R.string.delete_dialog_message)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        viewModel.deleteWithUndo(note)
-                        noteToDelete = null
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error
-                    )
-                ) {
-                    Text(stringResource(R.string.delete_dialog_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { noteToDelete = null }) {
-                    Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         )
@@ -549,68 +597,537 @@ fun ArchiveScreen(
 }
 
 @Composable
-private fun ArchivedNoteItem(
+private fun archiveGroupLabel(group: ArchiveGroup): String = stringResource(
+    when (group) {
+        ArchiveGroup.TODAY -> R.string.archive_group_today
+        ArchiveGroup.YESTERDAY -> R.string.archive_group_yesterday
+        ArchiveGroup.THIS_WEEK -> R.string.archive_group_this_week
+        ArchiveGroup.EARLIER -> R.string.archive_group_earlier
+    }
+)
+
+/**
+ * The persistent, contained Material 3 search bar under the archive title:
+ * a pill on the high container surface with no indicator line, a search icon
+ * up front and a clear button that only appears once there is text to clear.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArchiveSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onClear: () -> Unit,
+    focusRequester: FocusRequester,
+    onFocusChanged: (Boolean) -> Unit,
+) {
+    val container = MaterialTheme.colorScheme.surfaceContainerHigh
+    // The pill has no indicator line, so keyboard/switch focus needs its
+    // own visible ring: a primary outline appears only while focused.
+    var focused by remember { mutableStateOf(false) }
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = NoteCardHorizontalPadding, end = NoteCardHorizontalPadding, top = 12.dp, bottom = 4.dp)
+            .shadow(2.dp, CircleShape)
+            .border(
+                width = if (focused) 2.dp else 0.dp,
+                color = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
+                shape = CircleShape,
+            )
+            .heightIn(min = 56.dp)
+            .focusRequester(focusRequester)
+            .onFocusChanged {
+                focused = it.isFocused
+                onFocusChanged(it.isFocused)
+            },
+        placeholder = {
+            Text(
+                text = stringResource(R.string.archive_search),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        leadingIcon = {
+            Icon(
+                Icons.Outlined.Search,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                TooltipIconButton(
+                    onClick = onClear,
+                    tooltip = stringResource(R.string.cd_clear_search),
+                ) {
+                    Icon(
+                        Icons.Outlined.Close,
+                        contentDescription = stringResource(R.string.cd_clear_search),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = CircleShape,
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = container,
+            unfocusedContainerColor = container,
+            disabledContainerColor = container,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            disabledIndicatorColor = Color.Transparent,
+            cursorColor = MaterialTheme.colorScheme.primary,
+        ),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+    )
+}
+
+@Composable
+private fun ArchiveEmptyState(
+    searchEmpty: Boolean,
+    onClearSearch: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = MaterialTheme.colorScheme.primaryContainer,
+                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(72.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = if (searchEmpty) Icons.Outlined.SearchOff else Icons.Outlined.Archive,
+                        contentDescription = null,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+            Text(
+                text = stringResource(
+                    if (searchEmpty) R.string.archive_search_empty else R.string.archive_empty
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = stringResource(
+                    if (searchEmpty) R.string.archive_search_empty_body else R.string.archive_empty_body
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            if (searchEmpty) {
+                Button(
+                    onClick = onClearSearch,
+                    shape = CircleShape,
+                    modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
+                ) {
+                    Text(stringResource(R.string.archive_clear_search))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * One card in the lazy list. The [modifier] (the list's animateItem) is
+ * built by the caller in item scope and passed through, and the timestamp
+ * cross-fades on its own so a resume-time relabel never jumps the row.
+ */
+@Composable
+private fun ArchivedNoteRow(
     note: Note,
     date: String,
+    searchQuery: String,
     fontFamily: FontFamily,
     fontSize: TextUnit,
     lineHeight: TextUnit,
     onRestore: () -> Unit,
     onDelete: () -> Unit,
+    onPreview: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    androidx.compose.animation.AnimatedContent(
+        targetState = date,
+        modifier = modifier,
+        // Fade only: a size transform would make every row jump when its
+        // timestamp changes.
+        transitionSpec = {
+            fadeIn(motionSpec(AppMotion.FAST_MS)) togetherWith fadeOut(motionSpec(AppMotion.FAST_MS))
+        },
+        label = "archive timestamp",
+    ) { header ->
+    val preview = archivedCardPreview(note.content)
+    val firstLine = preview.firstLine.ifBlank { stringResource(R.string.empty_note_placeholder) }
+    // Swipe right restores, swipe left deletes. Hand-rolled instead of
+    // SwipeToDismissBox so the travel is capped: past the commit point the
+    // card rubber-bands (a fraction of the finger's distance, hard-capped),
+    // ticks the haptics as it crosses steps (with a heavier buzz exactly
+    // when it crosses the commit point, so releasing then acts), and
+    // springs back on release —
+    // seeded with the fling velocity, and still catchable mid-flight.
+    // In RTL the two directions mirror, like the platform pattern.
+    val density = LocalDensity.current
+    val maxSlidePx = with(density) { ARCHIVE_SWIPE_MAX.dp.toPx() }
+    val commitPx = with(density) { ARCHIVE_SWIPE_COMMIT.dp.toPx() }
+    val tickStepPx = with(density) { ARCHIVE_SWIPE_TICK.dp.toPx() }
+    val dirSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
+    val haptics = LocalHapticFeedback.current
+    val rowContext = LocalContext.current
+    val reducedMotion = remember(rowContext) {
+        try {
+            val resolver = rowContext.contentResolver
+            android.provider.Settings.Global.getFloat(resolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f ||
+                android.provider.Settings.Global.getFloat(resolver, android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) == 0f
+        } catch (_: Exception) {
+            false
+        }
+    }
+    val offset = remember(note.id) { Animatable(0f) }
+    var rawOffset by remember(note.id) { mutableFloatStateOf(0f) }
+    var lastTickZone by remember(note.id) { mutableIntStateOf(0) }
+    // -1/0/+1: past the commit point on the delete/restore side, or not yet.
+    // Tracked so crossing that point gets its own heavier buzz the moment
+    // it happens — while the finger is still down — instead of only
+    // buzzing on release.
+    var commitDirection by remember(note.id) { mutableIntStateOf(0) }
+    val swipeScope = rememberCoroutineScope()
+    fun rubberBand(raw: Float): Float {
+        val magnitude = abs(raw)
+        val display = if (magnitude <= commitPx) {
+            magnitude
+        } else {
+            min(commitPx + (magnitude - commitPx) * ARCHIVE_SWIPE_RESISTANCE, maxSlidePx)
+        }
+        return if (raw < 0f) -display else display
+    }
+    val draggableState = rememberDraggableState { delta ->
+        rawOffset += delta
+        val display = rubberBand(rawOffset)
+        swipeScope.launch { offset.snapTo(display) }
+        val logicalDisplay = display * dirSign
+        val newCommitDirection = when {
+            logicalDisplay >= commitPx -> 1
+            logicalDisplay <= -commitPx -> -1
+            else -> 0
+        }
+        if (newCommitDirection != commitDirection) {
+            // Crossing the commit point is the one moment that must be
+            // felt, not just seen: a heavier LongPress buzz as the card
+            // enters the "release now and it acts" zone, and a light tick
+            // falling back out of it. This replaces (not stacks on) the
+            // regular step tick for this move, so the buzz stays singular
+            // and unmistakable.
+            val entering = newCommitDirection != 0
+            commitDirection = newCommitDirection
+            haptics.performHapticFeedback(
+                if (entering) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
+            )
+            lastTickZone = (display / tickStepPx).toInt()
+        } else {
+            val zone = (display / tickStepPx).toInt()
+            if (zone != lastTickZone) {
+                lastTickZone = zone
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            }
+        }
+    }
+    val restoreLabel = stringResource(R.string.action_restore)
+    val deleteLabel = stringResource(R.string.action_delete)
+    Box(modifier = Modifier.fillMaxWidth()) {
+        // matchParentSize, not fillMaxSize: the row height is unbounded
+        // (LazyColumn), so fillMaxSize would collapse the background to the
+        // label's height — the floating pill this replaced. Matching the
+        // card's measured size restores the full card-shaped surface, with
+        // the label vertically centred at the revealed edge.
+        ArchivedSwipeBackground(
+            offsetPx = offset.value,
+            dirSign = dirSign,
+            commitPx = commitPx,
+            modifier = Modifier.matchParentSize(),
+        )
     Card(
         shape = AppCardShape,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer { translationX = offset.value }
+            .semantics(mergeDescendants = true) {
+                // A swipe is invisible to switch/TalkBack users, so the
+                // same two actions ride along as custom accessibility
+                // actions on the card itself.
+                customActions = listOf(
+                    CustomAccessibilityAction(restoreLabel) { onRestore(); true },
+                    CustomAccessibilityAction(deleteLabel) { onDelete(); true },
+                )
+            }
+            .clip(AppCardShape)
+            .draggable(
+                state = draggableState,
+                orientation = Orientation.Horizontal,
+                onDragStarted = {
+                    swipeScope.launch { offset.stop() }
+                    rawOffset = offset.value
+                    lastTickZone = (offset.value / tickStepPx).toInt()
+                    // Re-grabbing a card still past the commit point (caught
+                    // mid-spring) starts already committed, so no fresh
+                    // buzz fires until it actually crosses again.
+                    val logicalStart = offset.value * dirSign
+                    commitDirection = when {
+                        logicalStart >= commitPx -> 1
+                        logicalStart <= -commitPx -> -1
+                        else -> 0
+                    }
+                },
+                onDragStopped = { velocity ->
+                    val logical = offset.value * dirSign
+                    val logicalVelocity = velocity * dirSign
+                    val flicked = abs(logical) >= tickStepPx && abs(logicalVelocity) > ARCHIVE_SWIPE_FLICK_PX_PER_SEC
+                    val restore = logical >= commitPx || (flicked && logicalVelocity > 0f)
+                    val delete = logical <= -commitPx || (flicked && logicalVelocity < 0f)
+                    if (restore || delete) {
+                        // Already buzzed on crossing into the commit zone,
+                        // so only a flick that commits without ever
+                        // crossing it (velocity-only) buzzes here.
+                        if (commitDirection == 0) {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                        }
+                        if (restore) onRestore() else onDelete()
+                    }
+                    rawOffset = 0f
+                    lastTickZone = 0
+                    commitDirection = 0
+                    swipeScope.launch {
+                        if (reducedMotion) {
+                            offset.animateTo(0f, tween(AppMotion.FAST_MS))
+                        } else {
+                            offset.animateTo(
+                                0f,
+                                spring(
+                                    dampingRatio = ARCHIVE_SWIPE_SPRING_DAMPING,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                                initialVelocity = velocity,
+                            )
+                        }
+                    }
+                },
+            )
+            .clickable(onClick = onPreview),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = note.content.ifBlank { stringResource(R.string.empty_note_placeholder) },
-                style = TextStyle(fontFamily = fontFamily, fontSize = fontSize, lineHeight = lineHeight),
+                text = highlightedText(firstLine, if (preview.firstLine.isBlank()) "" else searchQuery),
+                style = TextStyle(fontFamily = fontFamily, fontSize = fontSize, lineHeight = lineHeight, fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
+            if (preview.body.isNotBlank()) {
+                Text(
+                    text = highlightedText(preview.body, searchQuery),
+                    style = TextStyle(fontFamily = fontFamily, fontSize = fontSize, lineHeight = lineHeight),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             // The timestamp is secondary metadata: it sits under the note in
             // a font smaller than even the smallest note text option, so the
             // archived note itself stays the first thing you read.
             Text(
-                text = date,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp),
+                text = header,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
+        }
+    }
+    }
+    }
+}
+
+/** Hard cap on how far a card can slide, however far the finger travels. */
+private const val ARCHIVE_SWIPE_MAX = 112
+
+/** Display distance at which releasing the swipe commits the action. */
+private const val ARCHIVE_SWIPE_COMMIT = 64
+
+/** Haptic tick spacing while sliding, in dp of displayed travel. */
+private const val ARCHIVE_SWIPE_TICK = 24
+
+/** Fraction of finger travel past the commit point that still moves the card. */
+private const val ARCHIVE_SWIPE_RESISTANCE = 0.3f
+
+/** Release springiness: below 1 overshoots a touch on the way back. */
+private const val ARCHIVE_SWIPE_SPRING_DAMPING = 0.75f
+
+/** A short, fast flick past this speed also commits, like a fling. */
+private const val ARCHIVE_SWIPE_FLICK_PX_PER_SEC = 900f
+
+/**
+ * What a swipe reveals on an archived card: the primary surface with the
+ * Restore action when swiping toward the start side, the vibrant error
+ * surface with Delete toward the end side, each labelled and fading in
+ * with the drag. Decorative only — hidden from accessibility services,
+ * since the card carries the real actions as custom actions.
+ */
+@Composable
+private fun ArchivedSwipeBackground(
+    offsetPx: Float,
+    dirSign: Float,
+    commitPx: Float,
+    modifier: Modifier = Modifier,
+) {
+    val logical = offsetPx * dirSign
+    val restoring = logical > 0f
+    val progress = (abs(logical) / commitPx).coerceIn(0f, 1f)
+    val container = when {
+        logical > 0f -> MaterialTheme.colorScheme.primary
+        logical < 0f -> MaterialTheme.colorScheme.error
+        else -> Color.Transparent
+    }
+    val contentColor = if (restoring) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
+    Box(
+        modifier = modifier
+            .clip(AppCardShape)
+            .background(container)
+            .clearAndSetSemantics { },
+    ) {
+        if (logical != 0f) {
             Row(
+                modifier = Modifier
+                    .align(if (restoring) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(horizontal = 20.dp)
+                    .graphicsLayer { alpha = progress },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Icon(
+                    imageVector = if (restoring) Icons.Outlined.Unarchive else Icons.Outlined.Delete,
+                    contentDescription = null,
+                    tint = contentColor,
+                )
+                Text(
+                    text = stringResource(if (restoring) R.string.action_restore else R.string.action_delete),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = contentColor,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Read-only preview of one archived note: the full text (scrollable, with
+ * search matches highlighted) over the same Restore/Delete actions as the
+ * card, so nothing needs a second confirmation round-trip.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ArchivedNotePreviewSheet(
+    note: Note,
+    date: String,
+    searchQuery: String,
+    fontFamily: FontFamily,
+    fontSize: TextUnit,
+    lineHeight: TextUnit,
+    onDismiss: () -> Unit,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    val sheetTopInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.windowInsetsPadding(sheetTopInsets),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 20.dp),
+        ) {
+            // No title and no close button: the sheet opens straight on the
+            // note (dismiss by swiping down, tapping the scrim or Back,
+            // like every other sheet in the app), and the date sits at the
+            // end of the note, below the text.
+            SelectionContainer {
+                Text(
+                    text = highlightedText(
+                        note.content.ifBlank { stringResource(R.string.empty_note_placeholder) },
+                        searchQuery,
+                    ),
+                    style = TextStyle(fontFamily = fontFamily, fontSize = fontSize, lineHeight = lineHeight),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                )
+            }
+            // The note's date closes the sheet body, aligned with the text's
+            // start edge underneath it.
+            Text(
+                text = date,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Start,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 12.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Restore is the primary action: filled button for the
-                // strongest contrast on light theme. Delete is destructive:
-                // filled button in error colors so it matches restore's
-                // weight instead of washing out like the tonal error
-                // container does on light theme.
                 Button(
                     onClick = onRestore,
-                    modifier = Modifier.weight(1f)
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
                 ) {
                     Icon(
                         Icons.Outlined.Unarchive,
-                        contentDescription = null
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.action_restore))
                 }
+                // Delete is the same vibrant error fill as the swipe
+                // surface behind the card: one loud, unmistakable red for
+                // "this deletes", in the list and in the sheet alike.
                 Button(
                     onClick = onDelete,
-                    modifier = Modifier.weight(1f),
+                    shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    )
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
                 ) {
                     Icon(
                         Icons.Outlined.Delete,
-                        contentDescription = null
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
                     )
                     Spacer(Modifier.width(ButtonDefaults.IconSpacing))
                     Text(stringResource(R.string.action_delete))
@@ -618,6 +1135,74 @@ private fun ArchivedNoteItem(
             }
         }
     }
+}
+
+/** One labelled snippet in the restore-conflict dialog, capped at 3 lines. */
+@Composable
+private fun ConflictSnippet(label: String, content: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(
+                text = content.ifBlank { stringResource(R.string.empty_note_placeholder) },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(12.dp),
+            )
+        }
+    }
+}
+
+/**
+ * [text] with every search match highlighted in the on-primary-container
+ * pair over the primary container, so a match reads even inside a link or
+ * a bold span. Matching is the same folding the filter uses, so what is
+ * highlighted is exactly what matched.
+ */
+@Composable
+private fun highlightedText(text: String, query: String): AnnotatedString {
+    val background = MaterialTheme.colorScheme.primaryContainer
+    val foreground = MaterialTheme.colorScheme.onPrimaryContainer
+    val ranges = remember(text, query) { searchMatchRanges(text, query) }
+    if (ranges.isEmpty()) return AnnotatedString(text)
+    return buildAnnotatedString {
+        var pos = 0
+        for (range in ranges) {
+            if (range.first > pos) append(text.substring(pos, range.first))
+            withStyle(
+                SpanStyle(background = background, color = foreground, fontWeight = FontWeight.Bold)
+            ) {
+                append(text.substring(range.first, range.last + 1))
+            }
+            pos = range.last + 1
+        }
+        if (pos < text.length) append(text.substring(pos))
+    }
+}
+
+/**
+ * The sheet's date line: the same Edited/Archived pick as the card's
+ * relative header, but as a real date and time — in a detail view
+ * "Archived 14 Dec 2026, 03:31" says more than "just now" already can.
+ */
+private fun archiveAbsoluteHeader(context: android.content.Context, note: Note, sort: String): String {
+    val edited = sort != "archived" && note.editedAt != null
+    val timestamp = if (edited) note.editedAt ?: note.updatedAt else note.archivedAt ?: note.updatedAt
+    val formatted = java.text.DateFormat.getDateTimeInstance(
+        java.text.DateFormat.MEDIUM,
+        java.text.DateFormat.SHORT,
+    ).format(java.util.Date(timestamp))
+    return context.getString(if (edited) R.string.archive_edited_time else R.string.archive_archived_time, formatted)
 }
 
 private fun archiveHeader(context: android.content.Context, note: Note, sort: String, now: Long): String {
@@ -640,8 +1225,8 @@ private fun archiveHeader(context: android.content.Context, note: Note, sort: St
 }
 
 /**
- * The app bar only offers the archive search once the archive holds more than
- * one note. With none or a single row there is nothing to filter, and a search
- * that can only return the same row is noise next to the overflow menu.
+ * The archive only offers its search bar once it holds more than one note.
+ * With none or a single row there is nothing to filter, and a search that
+ * can only return the same row is noise under the title.
  */
 internal fun archiveSearchAvailable(noteCount: Int): Boolean = noteCount >= 2

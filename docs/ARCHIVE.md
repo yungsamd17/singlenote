@@ -1,9 +1,21 @@
 # Archive and backups
 
 The archive holds notes moved out of the main editor. Open it from the editor's
-archive button. Each card shows the complete note, its time, and Restore and
-Delete actions. The more menu contains sorting, a link to Backup & restore, and
-Clear archive. Notes-only import and export moved to Settings → Backup & restore.
+archive button. Each card is a compact preview — a strong first line, up to
+three lines of body, and its time — with no buttons of its own: swiping a card
+right restores it or left deletes it (travel is capped with a rubber-band
+resistance and a springy settle, with haptic ticks while sliding and a
+heavier buzz the moment the card crosses the commit point, so releasing
+there acts; TalkBack users get the same two actions on the card itself).
+Tapping a card opens a
+read-only preview sheet with the full note, its date and time at the end of
+the text, and pill Restore/Delete buttons in the primary and vibrant error
+fills. With at least two archived notes a persistent pill
+search bar sits under the title: it filters live (case- and
+diacritic-insensitive, with matches highlighted), clearing it keeps focus and
+the keyboard open, and Back clears it before leaving the archive. The more
+menu contains sorting, a link to Backup & restore, and Clear archive.
+Notes-only import and export moved to Settings → Backup & restore.
 
 ## Timestamps and sorting
 
@@ -19,7 +31,9 @@ are refreshed when the screen resumes; older entries show a date.
 - **Date archived** uses the archive time and always displays **Archived**.
 - **Title** sorts the note text alphabetically; its header still uses the normal time.
 
-Date sorts offer newest or oldest first; title offers A to Z or Z to A. Opening
+Date sorts offer newest or oldest first; title offers A to Z or Z to A. Date
+sorts group notes under **Today**, **Yesterday**, **This week** (the rest of
+the last seven calendar days), and **Earlier**; title sort stays flat. Opening
 the archive or changing sort/order returns the list to the top. Phones stay in
 portrait for 1.0.0; Android 16 ignores the lock on screens 600 dp and wider, so
 tablet/foldable rotation is not supported yet.
@@ -33,11 +47,15 @@ the app cannot reliably reconstruct the note's earlier history.
 
 If the main note is empty, Restore moves the selected note to the editor. When
 there is an active note, choose **Cancel**, **Swap** (archive the current note),
-or **Replace** (remove the current note). Replace and Swap show an Undo snackbar
-on the main screen. Undo brings back the previous main note and returns the
-incoming note to the archive, including edits made during the Undo window.
+or **Replace** (remove the current note); the dialog snippets both the current
+and the archived note so the choice is made on content, not guesses. Replace
+and Swap show an Undo snackbar on the main screen. Undo brings back the previous
+main note and returns the incoming note to the archive, including edits made
+during the Undo window.
 
-Delete and Clear archive also offer a short Undo window. Pending archive deletions
+Deleting a single note needs no confirmation: the card disappears at once and
+the Undo snackbar is the safety net (Clear archive still asks first). Delete
+and Clear archive also offer a short Undo window. Pending archive deletions
 are hidden while the app waits and the latest deletion can be undone; confirming
 another deletion does not cancel an earlier one. Undo is temporary and in memory;
 it is not a backup or durable history.

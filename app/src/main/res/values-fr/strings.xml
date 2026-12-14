@@ -16,6 +16,15 @@
     <string name="archive_empty">Rien n\'est archivé pour l\'instant.</string>
     <string name="archive_search">Rechercher dans les archives</string>
     <string name="archive_search_empty">Aucune note ne correspond à votre recherche.</string>
+    <string name="archive_empty_body">Les notes archivées apparaîtront ici.</string>
+    <string name="archive_search_empty_body">Essayez d\'autres mots ou effacez la recherche pour tout voir.</string>
+    <string name="archive_clear_search">Effacer la recherche</string>
+    <string name="archive_group_today">Aujourd\'hui</string>
+    <string name="archive_group_yesterday">Hier</string>
+    <string name="archive_group_this_week">Cette semaine</string>
+    <string name="archive_group_earlier">Avant</string>
+    <string name="archive_current_note">Note actuelle</string>
+    <string name="archive_archived_note">Note archivée</string>
     <string name="cd_search_archive">Rechercher dans les archives</string>
     <string name="cd_clear_search">Effacer la recherche</string>
     <string name="cd_close_search">Fermer la recherche</string>

@@ -256,6 +256,7 @@ interface NoteStore {
 
 interface ArchiveStore {
     val archivedNotes: Flow<List<Note>>
+    suspend fun getActiveNote(): Note?
     suspend fun restore(noteId: Long): Boolean
     suspend fun deleteArchived(noteId: Long)
     suspend fun hasActiveNote(): Boolean
@@ -334,6 +335,8 @@ class NoteRepository(
     override val archivedNotes: Flow<List<Note>> = dao.observeArchived()
 
     override suspend fun getActive(): Note? = dao.getActive()
+
+    override suspend fun getActiveNote(): Note? = dao.getActive()
 
     override suspend fun saveActive(content: String) {
         val now = clock()

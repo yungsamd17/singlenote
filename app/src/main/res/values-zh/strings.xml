@@ -16,6 +16,15 @@
     <string name="archive_empty">暂无归档笔记。</string>
     <string name="archive_search">搜索归档</string>
     <string name="archive_search_empty">没有匹配的笔记。</string>
+    <string name="archive_empty_body">归档的笔记将显示在这里。</string>
+    <string name="archive_search_empty_body">试试其他词语，或清除搜索以查看全部内容。</string>
+    <string name="archive_clear_search">清除搜索</string>
+    <string name="archive_group_today">今天</string>
+    <string name="archive_group_yesterday">昨天</string>
+    <string name="archive_group_this_week">本周</string>
+    <string name="archive_group_earlier">更早</string>
+    <string name="archive_current_note">当前笔记</string>
+    <string name="archive_archived_note">已归档笔记</string>
     <string name="cd_search_archive">搜索归档</string>
     <string name="cd_clear_search">清除搜索</string>
     <string name="cd_close_search">关闭搜索</string>
