@@ -271,24 +271,39 @@ class MainActivity : ComponentActivity() {
             fun removeOnce() {
                 if (removed.compareAndSet(false, true)) provider.remove()
             }
-            provider.iconView.animate()
-                .scaleX(FirstLaunchSplash.EXIT_LOGO_SCALE)
-                .scaleY(FirstLaunchSplash.EXIT_LOGO_SCALE)
-                .setDuration(FirstLaunchSplash.EXIT_FADE_MS)
-                .setInterpolator(DecelerateInterpolator())
-                .start()
-            provider.view.animate()
-                .alpha(0f)
-                .setDuration(FirstLaunchSplash.EXIT_FADE_MS)
-                .setInterpolator(DecelerateInterpolator())
-                .setListener(
-                    object : AnimatorListenerAdapter() {
-                        override fun onAnimationEnd(animation: Animator) = removeOnce()
+            // A task restored from Recents after an update hands over a
+            // splash view with no icon view: ViewImpl31.getIconView() then
+            // throws inside the getter, so the logo swell is best-effort
+            // and the fade below carries the exit on its own.
+            val iconView = try {
+                provider.iconView
+            } catch (_: NullPointerException) {
+                null
+            }
+            iconView?.animate()
+                ?.scaleX(FirstLaunchSplash.EXIT_LOGO_SCALE)
+                ?.scaleY(FirstLaunchSplash.EXIT_LOGO_SCALE)
+                ?.setDuration(FirstLaunchSplash.EXIT_FADE_MS)
+                ?.setInterpolator(DecelerateInterpolator())
+                ?.start()
+            try {
+                provider.view.animate()
+                    .alpha(0f)
+                    .setDuration(FirstLaunchSplash.EXIT_FADE_MS)
+                    .setInterpolator(DecelerateInterpolator())
+                    .setListener(
+                        object : AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(animation: Animator) = removeOnce()
 
-                        override fun onAnimationCancel(animation: Animator) = removeOnce()
-                    },
-                )
-                .start()
+                            override fun onAnimationCancel(animation: Animator) = removeOnce()
+                        },
+                    )
+                    .start()
+            } catch (_: Exception) {
+                // No fade to run (e.g. the handed-over view is already
+                // detached): remove the splash now rather than strand it.
+                removeOnce()
+            }
         }
         super.onCreate(savedInstanceState)
         // Launcher shortcuts are published at runtime so their intents can
