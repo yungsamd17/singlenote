@@ -8,6 +8,14 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+### Changed
+
+### Fixed
+
+## [1.3.0] - 2026-12-15
+
+### Added
+
 - **Encrypted note storage.** The note database is now encrypted at rest with SQLCipher, and its random key is wrapped by a key held in Android Keystore, so a copied database file cannot be read. Existing notes migrate in place on the first launch after updating. Exported backups stay unencrypted files in the location you choose.
 - **Last backup status on Backup & restore.** The screen now opens with a card showing when the last backup ran, whether it was manual or automatic, and a warning when scheduled backups are overdue.
 - **Open link in the editor.** Selecting a link shows an **Open link** action in the system text-selection menu, next to Copy, Paste, Cut and Select all.
@@ -31,7 +39,6 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Backup and export filenames carry the date and time.** Manual backups are `singlenote-manual-…`, scheduled ones `singlenote-scheduled-…`, and notes exports `singlenote-notes-…`, so saving again no longer overwrites the previous file.
 - **Notes-only exports include the active note.** JSON and plain-text exports start with the note on the main screen, then the archive. Importing a JSON export puts it back in the main view when it is empty; it never overwrites the note already there.
 - **Clearer backup and restore messages.** Every action now reports what actually happened: a notes export no longer claims a backup was saved, and an import that only brings the active note back says so.
-
 - **Launcher options in one place.** Appearance now groups the app icon with **Customize widget** and **Add widget to home screen** under one **App icon & widget** section, and the Settings hub summaries describe what each screen actually holds.
 - **Line-spacing glyph.** The line-spacing row in Typography uses its own line-spacing icon instead of the text-size one.
 - **General, not Personalization.** The first settings hub section is now called **General**.
@@ -51,6 +58,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - **The toolbar follows the theme instantly.** Switching the theme no longer leaves the top bar on the old colors for a moment: every top bar now repaints in the same frame as the rest of the screen.
 - **Widget customization opens in your theme.** The system widget configuration screen waits for the stored theme before it draws, so it no longer flashes the system theme (for example a dark toolbar over a light app) and then switches.
 - **Crash when reopening the app from Recents after an update.** A task restored from Recents can hand over a splash view with no logo view, which crashed the splash fade-out. The exit is now best-effort: the fade runs without the logo swell, and a missing fade removes the splash straight away instead of stranding it.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.3.0) · [Changes since v1.2.0](https://github.com/yungsamd17/singlenote/compare/v1.2.0...v1.3.0)
 
 ## [1.2.0] - 2026-12-06
 
