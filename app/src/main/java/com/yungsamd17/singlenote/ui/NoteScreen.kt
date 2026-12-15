@@ -51,6 +51,7 @@ import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -77,6 +78,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -118,6 +120,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
@@ -562,8 +565,19 @@ fun NoteScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             shadowElevation = 8.dp,
                             tonalElevation = 0.dp,
-                            modifier = Modifier.widthIn(min = 220.dp)
+                            // Fixed width a tad under the upstream 220dp floor,
+                            // so the menu never grows wider than before.
+                            modifier = Modifier.widthIn(min = 208.dp, max = 208.dp)
                         ) {
+                            // Inset, rounded press state like the app's other
+                            // rows: the ripple stops short of the menu edges
+                            // instead of filling it edge to edge. The 48dp
+                            // rows also keep the menu a tad shorter than
+                            // upstream despite the divider and the insets.
+                            val menuItemModifier = Modifier
+                                .padding(horizontal = 8.dp, vertical = 1.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .heightIn(min = 48.dp)
                             DropdownMenuItem(
                                 text = {
                                     Text(
@@ -588,7 +602,8 @@ fun NoteScreen(
                                         }
                                     )
                                 },
-                                modifier = Modifier.heightIn(min = 56.dp),
+                                modifier = menuItemModifier,
+                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 enabled = hasContent,
                                 onClick = {
                                     menuOpen = false
@@ -616,12 +631,17 @@ fun NoteScreen(
                                         }
                                     )
                                 },
-                                modifier = Modifier.heightIn(min = 56.dp),
+                                modifier = menuItemModifier,
+                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 enabled = hasContent,
                                 onClick = {
                                     menuOpen = false
                                     copyNoteWithFeedback()
                                 }
+                            )
+                            HorizontalDivider(
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
+                                color = MaterialTheme.colorScheme.outlineVariant
                             )
                             DropdownMenuItem(
                                 text = {
@@ -637,7 +657,8 @@ fun NoteScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 },
-                                modifier = Modifier.heightIn(min = 56.dp),
+                                modifier = menuItemModifier,
+                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 onClick = {
                                     menuOpen = false
                                     onOpenSettings()
