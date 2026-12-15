@@ -56,6 +56,36 @@ fun acceptEditorInput(previous: String, incoming: String, maxLength: Int): Strin
         else -> incoming.take(maxLength)
     }
 
+/**
+ * Prefix the editor inserts after a newline to continue a list, or null when
+ * the line does not continue one.
+ *
+ * Bullet lines ("- item", optionally indented) continue with the same indent.
+ * Numbered lines ("1. item", optionally indented) continue with the next
+ * number, but only once the line has the number, dot, space and some content
+ * after that space, so typing "1. " alone does not start a list yet. Keeping
+ * the leading whitespace lets a numbered list nest inside a bullet list.
+ */
+fun listContinuationForNewline(text: String, cursor: Int): String? {
+    val at = cursor.coerceIn(0, text.length)
+    val lineStart = if (at == 0) 0 else text.lastIndexOf('\n', at - 1) + 1
+    val line = text.substring(lineStart, at)
+    val indent = line.takeWhile { it == ' ' || it == '\t' }
+    val rest = line.substring(indent.length)
+    when {
+        rest.startsWith("- ") -> return "$indent- "
+        rest.startsWith("-") -> return "$indent-"
+    }
+    val match = NUMBERED_LIST_LINE.matchEntire(rest) ?: return null
+    val after = match.groupValues[2]
+    if (after.none { !it.isWhitespace() }) return null
+    val current = match.groupValues[1].toLongOrNull() ?: return null
+    if (current == Long.MAX_VALUE) return null
+    return "$indent${current + 1}. "
+}
+
+private val NUMBERED_LIST_LINE = Regex("""^(\d+)\. (.*)$""")
+
 /** Android does not cap notification titles, so the app caps it itself. */
 const val NOTIFICATION_TITLE_MAX_CHARS = 20
 

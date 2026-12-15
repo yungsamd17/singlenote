@@ -153,6 +153,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.ShareNoteActivity
 import com.yungsamd17.singlenote.util.acceptEditorInput
+import com.yungsamd17.singlenote.util.listContinuationForNewline
 import com.yungsamd17.singlenote.util.startupTrace
 import com.yungsamd17.singlenote.util.wordRangeAt
 import kotlinx.coroutines.delay
@@ -1208,9 +1209,7 @@ private fun NoteEditorField(
                 incoming.composition == null &&
                 incoming.text.length == old.text.length + 1 &&
                 incoming.text == old.text.substring(0, cursor) + "\n" + old.text.substring(cursor)
-            val lineStart = old.text.lastIndexOf('\n', (cursor - 1).coerceAtLeast(-1)) + 1
-            val line = old.text.substring(lineStart, cursor)
-            val prefix = if (line.startsWith("- ")) "- " else if (line.startsWith("-")) "-" else ""
+            val prefix = listContinuationForNewline(old.text, cursor).orEmpty()
             val new = if (insertedNewline && prefix.isNotEmpty() && incoming.text.length + prefix.length <= maxLength) {
                 incoming.copy(
                     text = incoming.text.substring(0, cursor + 1) + prefix + incoming.text.substring(cursor + 1),
