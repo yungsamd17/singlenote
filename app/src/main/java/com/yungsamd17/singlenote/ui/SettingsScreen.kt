@@ -524,9 +524,24 @@ fun SettingsScreen(
                             )
                         },
                         {
-                            // Second card: hiding the whole notification from
-                            // the lock screen is the stronger privacy switch,
-                            // so it sits right under the notifications toggle.
+                            ToggleRow(
+                                Icons.Outlined.Title,
+                                stringResource(R.string.setting_notification_title_first_line),
+                                stringResource(R.string.setting_notification_title_first_line_desc),
+                                titleFirstLine,
+                                viewModel::setNotificationTitleFirstLine,
+                                enabled = notifications,
+                            )
+                        },
+                    )
+                )
+                SettingsSectionHeader(stringResource(R.string.settings_section_lockscreen))
+                SettingsGroup(
+                    listOf(
+                        {
+                            // Hiding the whole notification from the lock screen
+                            // is the stronger privacy switch, so it sits first
+                            // in the lock-screen group.
                             ToggleRow(
                                 Icons.Outlined.Lock,
                                 stringResource(R.string.setting_hide_on_lockscreen),
@@ -539,24 +554,17 @@ fun SettingsScreen(
                         {
                             // The stored pref is "show on lock screen"; the row
                             // is presented as "hide until unlocked", so the
-                            // checked state and setter are inverted.
+                            // checked state and setter are inverted. When the
+                            // whole notification is hidden on the lock screen
+                            // this finer option has nothing to control, so it
+                            // only enables with notifications on and not hidden.
                             ToggleRow(
                                 painterResource(R.drawable.ic_symbol_notifications_unread),
                                 stringResource(R.string.setting_lockscreen_visible),
                                 stringResource(R.string.setting_lockscreen_visible_desc),
                                 !lockscreen,
                                 { value -> viewModel.setLockscreenVisible(!value) },
-                                enabled = notifications,
-                            )
-                        },
-                        {
-                            ToggleRow(
-                                Icons.Outlined.Title,
-                                stringResource(R.string.setting_notification_title_first_line),
-                                stringResource(R.string.setting_notification_title_first_line_desc),
-                                titleFirstLine,
-                                viewModel::setNotificationTitleFirstLine,
-                                enabled = notifications,
+                                enabled = notifications && !hideOnLockscreen,
                             )
                         },
                     )

@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">在解锁设备前，将笔记隐藏在锁屏上</string>
     <string name="setting_notification_title_first_line">在标题中显示笔记首行</string>
     <string name="setting_notification_title_first_line_desc">使用笔记的第一行作为固定通知的标题</string>
-    <string name="setting_hide_on_lockscreen">在锁屏上隐藏笔记</string>
+    <string name="setting_hide_on_lockscreen">隐藏已固定的通知</string>
     <string name="setting_hide_on_lockscreen_desc">在锁屏上完全隐藏已固定的通知</string>
     <string name="change">更改</string>
     <string name="about_title">关于应用</string>
@@ -222,6 +222,7 @@
     <string name="settings_font_category">笔记</string>
     <string name="settings_size_category">大小</string>
     <string name="settings_note_notification">笔记通知</string>
+    <string name="settings_section_lockscreen">锁屏</string>
     <string name="settings_contribute">贡献</string>
     <string name="settings_translate">翻译此应用</string>
     <string name="settings_translate_summary">通过在 GitHub 上将应用翻译成您的语言来贡献</string>

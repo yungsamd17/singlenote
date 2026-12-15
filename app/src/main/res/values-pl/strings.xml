@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Ukrywaj notatkę na ekranie blokady do czasu odblokowania urządzenia</string>
     <string name="setting_notification_title_first_line">Pokaż pierwszy wiersz notatki w tytule</string>
     <string name="setting_notification_title_first_line_desc">Użyj pierwszego wiersza notatki jako tytułu przypiętego powiadomienia</string>
-    <string name="setting_hide_on_lockscreen">Ukryj notatkę na ekranie blokady</string>
+    <string name="setting_hide_on_lockscreen">Ukryj przypięte powiadomienie</string>
     <string name="setting_hide_on_lockscreen_desc">Całkowicie ukryj przypięte powiadomienie na ekranie blokady</string>
     <string name="change">Zmień</string>
     <string name="about_title">O aplikacji</string>
@@ -222,6 +222,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="settings_font_category">Notatka</string>
     <string name="settings_size_category">Rozmiar</string>
     <string name="settings_note_notification">Powiadomienie notatki</string>
+    <string name="settings_section_lockscreen">Ekran blokady</string>
     <string name="settings_contribute">Wspieraj</string>
     <string name="settings_translate">Przetłumacz tę aplikację</string>
     <string name="settings_translate_summary">Wspieraj, tłumacząc aplikację na swój język na GitHubie</string>

@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Mantieni la nota nascosta sulla schermata di blocco fino allo sblocco del dispositivo</string>
     <string name="setting_notification_title_first_line">Mostra la prima riga della nota nel titolo</string>
     <string name="setting_notification_title_first_line_desc">Usa la prima riga della nota come titolo della notifica fissata</string>
-    <string name="setting_hide_on_lockscreen">Nascondi nota nella schermata di blocco</string>
+    <string name="setting_hide_on_lockscreen">Nascondi notifica fissata</string>
     <string name="setting_hide_on_lockscreen_desc">Nascondi completamente la notifica fissata nella schermata di blocco</string>
     <string name="change">Cambia</string>
     <string name="about_title">Informazioni sull\'app</string>
@@ -227,6 +227,7 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="settings_font_category">Nota</string>
     <string name="settings_size_category">Dimensione</string>
     <string name="settings_note_notification">Notifica della nota</string>
+    <string name="settings_section_lockscreen">Schermata di blocco</string>
     <string name="settings_contribute">Contribuisci</string>
     <string name="settings_translate">Traduci questa app</string>
     <string name="settings_translate_summary">Contribuisci traducendo l\'app nella tua lingua su GitHub</string>

@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Cihazın kilidini açana kadar notu kilit ekranında gizli tut</string>
     <string name="setting_notification_title_first_line">Notun ilk satırını başlıkta göster</string>
     <string name="setting_notification_title_first_line_desc">Notunuzun ilk satırını sabitlenmiş bildirim başlığı olarak kullan</string>
-    <string name="setting_hide_on_lockscreen">Notu kilit ekranında gizle</string>
+    <string name="setting_hide_on_lockscreen">Sabitlenmiş bildirimi gizle</string>
     <string name="setting_hide_on_lockscreen_desc">Sabitlenmiş bildirimi kilit ekranında tamamen gizle</string>
     <string name="change">Değiştir</string>
     <string name="about_title">Uygulama hakkında</string>
@@ -227,6 +227,7 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="settings_font_category">Not</string>
     <string name="settings_size_category">Boyut</string>
     <string name="settings_note_notification">Not bildirimi</string>
+    <string name="settings_section_lockscreen">Kilit ekranı</string>
     <string name="settings_contribute">Katkıda bulun</string>
     <string name="settings_translate">Bu uygulamayı çevir</string>
     <string name="settings_translate_summary">GitHub\'da uygulamayı dilinize çevirerek katkıda bulunun</string>

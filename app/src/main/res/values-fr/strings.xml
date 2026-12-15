@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Gardez la note masquée sur l\'écran verrouillé jusqu\'au déverrouillage</string>
     <string name="setting_notification_title_first_line">Afficher la première ligne de la note dans le titre</string>
     <string name="setting_notification_title_first_line_desc">Utiliser la première ligne de votre note comme titre de la notification épinglée</string>
-    <string name="setting_hide_on_lockscreen">Masquer la note sur l\'écran verrouillé</string>
+    <string name="setting_hide_on_lockscreen">Masquer la notification épinglée</string>
     <string name="setting_hide_on_lockscreen_desc">Masquer complètement la notification épinglée sur l\'écran verrouillé</string>
     <string name="change">Changer</string>
     <string name="about_title">À propos de l\'application</string>
@@ -222,6 +222,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="settings_font_category">Note</string>
     <string name="settings_size_category">Taille</string>
     <string name="settings_note_notification">Notification de note</string>
+    <string name="settings_section_lockscreen">Écran verrouillé</string>
     <string name="settings_contribute">Contribuer</string>
     <string name="settings_translate">Traduire cette application</string>
     <string name="settings_translate_summary">Contribuez en traduisant l\'application dans votre langue sur GitHub</string>

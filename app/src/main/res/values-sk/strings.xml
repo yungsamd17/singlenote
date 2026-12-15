@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Nechaj poznámku skrytú na uzamknutej obrazovke, kým neodomkneš zariadenie</string>
     <string name="setting_notification_title_first_line">Zobrazovať prvý riadok poznámky v názve</string>
     <string name="setting_notification_title_first_line_desc">Použiť prvý riadok poznámky ako názov pripnutého upozornenia</string>
-    <string name="setting_hide_on_lockscreen">Skryť poznámku na uzamknutej obrazovke</string>
+    <string name="setting_hide_on_lockscreen">Skryť pripnuté upozornenie</string>
     <string name="setting_hide_on_lockscreen_desc">Úplne skryť pripnuté upozornenie na uzamknutej obrazovke</string>
     <string name="change">Zmeniť</string>
     <string name="about_title">O aplikácii</string>
@@ -201,6 +201,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="settings_font_category">Poznámka</string>
     <string name="settings_size_category">Veľkosť</string>
     <string name="settings_note_notification">Oznámenie poznámky</string>
+    <string name="settings_section_lockscreen">Uzamknutá obrazovka</string>
     <string name="settings_contribute">Prispejte</string>
     <string name="settings_translate">Preložiť aplikáciu</string>
     <string name="settings_translate_summary">Prispejte prekladom aplikácie do svojho jazyka na GitHube</string>

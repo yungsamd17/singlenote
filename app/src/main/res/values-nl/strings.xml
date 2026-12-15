@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Houd de notitie verborgen op het vergrendelscherm totdat je het apparaat ontgrendelt</string>
     <string name="setting_notification_title_first_line">Eerste regel van de notitie in de titel tonen</string>
     <string name="setting_notification_title_first_line_desc">De eerste regel van je notitie als titel van de vastgemaakte melding gebruiken</string>
-    <string name="setting_hide_on_lockscreen">Notitie op vergrendelscherm verbergen</string>
+    <string name="setting_hide_on_lockscreen">Vastgemaakte melding verbergen</string>
     <string name="setting_hide_on_lockscreen_desc">Vastgemaakte melding volledig verbergen op het vergrendelscherm</string>
     <string name="change">Wijzigen</string>
     <string name="about_title">Over de app</string>
@@ -227,6 +227,7 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="settings_font_category">Notitie</string>
     <string name="settings_size_category">Grootte</string>
     <string name="settings_note_notification">Notitiemelding</string>
+    <string name="settings_section_lockscreen">Vergrendelscherm</string>
     <string name="settings_contribute">Bijdragen</string>
     <string name="settings_translate">Deze app vertalen</string>
     <string name="settings_translate_summary">Draag bij door de app op GitHub in je taal te vertalen</string>

@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Скрывать заметку на экране блокировки до разблокировки устройства</string>
     <string name="setting_notification_title_first_line">Показывать первую строку заметки в заголовке</string>
     <string name="setting_notification_title_first_line_desc">Использовать первую строку заметки как заголовок закреплённого уведомления</string>
-    <string name="setting_hide_on_lockscreen">Скрыть заметку на экране блокировки</string>
+    <string name="setting_hide_on_lockscreen">Скрыть закреплённое уведомление</string>
     <string name="setting_hide_on_lockscreen_desc">Полностью скрыть закреплённое уведомление на экране блокировки</string>
     <string name="change">Изменить</string>
     <string name="about_title">О приложении</string>
@@ -222,6 +222,7 @@
     <string name="settings_font_category">Заметка</string>
     <string name="settings_size_category">Размер</string>
     <string name="settings_note_notification">Уведомление заметки</string>
+    <string name="settings_section_lockscreen">Экран блокировки</string>
     <string name="settings_contribute">Внести вклад</string>
     <string name="settings_translate">Перевести это приложение</string>
     <string name="settings_translate_summary">Помогите, переведя приложение на свой язык на GitHub</string>

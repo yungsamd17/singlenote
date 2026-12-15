@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Die Notiz auf dem Sperrbildschirm verbergen, bis du das Gerät entsperrst</string>
     <string name="setting_notification_title_first_line">Erste Notizzeile im Titel anzeigen</string>
     <string name="setting_notification_title_first_line_desc">Die erste Zeile deiner Notiz als Titel der angehefteten Benachrichtigung verwenden</string>
-    <string name="setting_hide_on_lockscreen">Notiz auf Sperrbildschirm verbergen</string>
+    <string name="setting_hide_on_lockscreen">Angeheftete Meldung ausblenden</string>
     <string name="setting_hide_on_lockscreen_desc">Angeheftete Benachrichtigung auf dem Sperrbildschirm vollständig ausblenden</string>
     <string name="change">Ändern</string>
     <string name="about_title">Über die App</string>
@@ -222,6 +222,7 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="settings_font_category">Notiz</string>
     <string name="settings_size_category">Größe</string>
     <string name="settings_note_notification">Notiz-Benachrichtigung</string>
+    <string name="settings_section_lockscreen">Sperrbildschirm</string>
     <string name="settings_contribute">Beitragen</string>
     <string name="settings_translate">Diese App übersetzen</string>
     <string name="settings_translate_summary">Trage bei, indem du die App auf GitHub in deine Sprache übersetzt</string>
