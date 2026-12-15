@@ -61,7 +61,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Archive
-import androidx.compose.material.icons.outlined.ChevronRight
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Inventory2
@@ -586,15 +585,16 @@ fun NoteScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
-                                leadingIcon = {
+                                trailingIcon = {
                                     Icon(
                                         Icons.Outlined.Share,
                                         contentDescription = null,
-                                        // Accent while the note has content;
-                                        // match the disabled label dimming
-                                        // when it does not.
+                                        // Disabled items dim their text
+                                        // automatically, but an explicit tint
+                                        // would stay bright — match it so the
+                                        // icon dims with the option.
                                         tint = if (hasContent) {
-                                            MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.onSurfaceVariant
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant.copy(
                                                 alpha = 0.38f
@@ -617,13 +617,13 @@ fun NoteScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
-                                leadingIcon = {
+                                trailingIcon = {
                                     Icon(
                                         Icons.Outlined.ContentCopy,
                                         contentDescription = null,
-                                        // Same accent / disabled-dim match as Share above.
+                                        // Same disabled-dim match as Share above.
                                         tint = if (hasContent) {
-                                            MaterialTheme.colorScheme.primary
+                                            MaterialTheme.colorScheme.onSurfaceVariant
                                         } else {
                                             MaterialTheme.colorScheme.onSurfaceVariant.copy(
                                                 alpha = 0.38f
@@ -650,16 +650,9 @@ fun NoteScreen(
                                         style = MaterialTheme.typography.bodyLarge
                                     )
                                 },
-                                leadingIcon = {
-                                    Icon(
-                                        Icons.Outlined.Settings,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                },
                                 trailingIcon = {
                                     Icon(
-                                        Icons.Outlined.ChevronRight,
+                                        Icons.Outlined.Settings,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
