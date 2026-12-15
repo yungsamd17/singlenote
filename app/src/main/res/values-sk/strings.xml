@@ -319,7 +319,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="backup_restore_settings_desc">Nahrádza nastavenia v tomto zariadení</string>
     <string name="backup_restore_widgets">Obnoviť nastavenia widgetov</string>
     <string name="backup_restore_widgets_desc">Nahrádza vzhled vašich widgetov</string>
-    <string name="backup_restore_file">Obnoviť zo súboru</string>
+    <string name="backup_restore">Obnoviť zálohu</string>
     <string name="backup_restore_message">Obnoviť dáta zo záložného súboru.</string>
     <string name="backup_restore_dialog_message">Vyberte záložný súbor a čo obnoviť. Poznámky možno zlúčiť alebo nahradiť.</string>
     <string name="backup_merge">Zlúčiť poznámky</string>

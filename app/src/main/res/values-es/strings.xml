@@ -319,7 +319,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="backup_restore_settings_desc">Reemplaza los ajustes de este dispositivo</string>
     <string name="backup_restore_widgets">Restaurar ajustes de widgets</string>
     <string name="backup_restore_widgets_desc">Reemplaza el estilo de tus widgets</string>
-    <string name="backup_restore_file">Restaurar desde archivo</string>
+    <string name="backup_restore">Restaurar copia de seguridad</string>
     <string name="backup_restore_message">Restaurar datos desde un archivo de copia de seguridad.</string>
     <string name="backup_restore_dialog_message">Elige un archivo de copia y qué restaurar. Las notas se pueden combinar o reemplazar.</string>
     <string name="backup_merge">Combinar notas</string>

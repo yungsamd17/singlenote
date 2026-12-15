@@ -114,7 +114,7 @@ do not include app settings, widgets, or notification preferences. For all of
 those, use **Backup & restore** in Settings: it writes a versioned
 `singlenote-manual-…` JSON file (scheduled runs write `singlenote-scheduled-…`)
 with the categories you select (active note, archive, app settings, widget
-styles, language) and can restore them with a merge or replace choice. The file
+styles, language) and **Restore backup** can restore them with a merge or replace choice. The file
 picker also accepts the older notes-only archives described here. Export files
 are readable, unencrypted files; keep them in a location you trust. The app does
 not upload them for you.

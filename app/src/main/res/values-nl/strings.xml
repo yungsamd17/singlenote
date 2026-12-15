@@ -345,7 +345,7 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="backup_restore_settings_desc">Vervangt de instellingen op dit apparaat</string>
     <string name="backup_restore_widgets">Widget-instellingen herstellen</string>
     <string name="backup_restore_widgets_desc">Vervangt de stijl van je widgets</string>
-    <string name="backup_restore_file">Herstellen uit bestand</string>
+    <string name="backup_restore">Back-up herstellen</string>
     <string name="backup_restore_message">Gegevens terugzetten uit een back-upbestand.</string>
     <string name="backup_restore_dialog_message">Kies een back-upbestand en wat je terugzet. Notities kunnen worden samengevoegd of vervangen.</string>
     <string name="backup_merge">Notities samenvoegen</string>

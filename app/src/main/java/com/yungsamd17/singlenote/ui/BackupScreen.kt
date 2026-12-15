@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
-import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
@@ -504,8 +503,8 @@ fun BackupScreen(
             listOf(
                 {
                     ValueRow(
-                        Icons.Outlined.FolderOpen,
-                        stringResource(R.string.backup_restore_file),
+                        Icons.Outlined.SaveAlt,
+                        stringResource(R.string.backup_restore),
                         stringResource(R.string.backup_restore_message),
                         { showRestore = true },
                         enabled = restoreNotes || restoreSettings || restoreWidgets,
@@ -734,7 +733,7 @@ fun BackupScreen(
         AlertDialog(
             onDismissRequest = { showRestore = false },
             icon = { Icon(Icons.Outlined.SaveAlt, null, tint = MaterialTheme.colorScheme.primary) },
-            title = { Text(stringResource(R.string.backup_restore_file)) },
+            title = { Text(stringResource(R.string.backup_restore)) },
             text = {
                 Column {
                     Text(stringResource(R.string.backup_restore_dialog_message))
@@ -791,7 +790,13 @@ fun BackupScreen(
     if (showNotesExport) {
         AlertDialog(
             onDismissRequest = { showNotesExport = false },
-            icon = { Icon(Icons.Outlined.SaveAlt, null, tint = MaterialTheme.colorScheme.primary) },
+            icon = {
+                Icon(
+                    painterResource(R.drawable.ic_symbol_upload),
+                    null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            },
             title = { Text(stringResource(R.string.backup_notes_export)) },
             text = {
                 Column {
