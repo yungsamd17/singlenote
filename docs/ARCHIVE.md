@@ -3,17 +3,26 @@
 The archive holds notes moved out of the main editor. Open it from the editor's
 archive button. Each card is a compact preview — a strong first line, up to
 three lines of body, and its time — with no buttons of its own: swiping a card
-right restores it or left deletes it (travel is capped with a rubber-band
-resistance and a springy settle, with haptic ticks while sliding and a
-heavier buzz the moment the card crosses the commit point, so releasing
-there acts; TalkBack users get the same two actions on the card itself).
+right restores it or left deletes it. Travel is capped with a rubber-band
+resistance, with haptic ticks while sliding and a heavier buzz the moment
+the card crosses the commit point, which only arms the action: releasing
+past the point animates the card the rest of the way off screen by itself
+and collapses its height away (the notes below slide up following the
+shrink) before restore or delete actually happens and the Undo snackbar
+shows, while releasing short of it springs the card back. The action icon
+sits at the edge the swipe reveals from — after the **Delete** label on
+the delete side — so it is the first thing seen as the card slides away.
+TalkBack users get the same two actions on the card itself.
 Tapping a card opens a
 read-only preview sheet with the full note, its date and time at the end of
 the text, and pill Restore/Delete buttons in the primary and vibrant error
 fills. With at least two archived notes a persistent pill
 search bar sits under the title: it filters live (case- and
 diacritic-insensitive, with matches highlighted), clearing it keeps focus and
-the keyboard open, and Back clears it before leaving the archive. The more
+the keyboard open, and Back clears it before leaving the archive. The bar
+stays while a query is typed or the field is focused even if the archive
+drops to one note, and when it does leave it shrinks and fades out smoothly
+(after a swipe's exit has finished) instead of shifting the list. The more
 menu contains sorting, a link to Backup & restore, and Clear archive.
 Notes-only import and export moved to Settings → Backup & restore.
 
@@ -33,7 +42,10 @@ are refreshed when the screen resumes; older entries show a date.
 
 Date sorts offer newest or oldest first; title offers A to Z or Z to A. Date
 sorts group notes under **Today**, **Yesterday**, **This week** (the rest of
-the last seven calendar days), and **Earlier**; title sort stays flat. Opening
+the last seven calendar days), and **Earlier**; title sort stays flat.
+Section headers fade and slide smoothly as sections appear or lose their
+last note, and the empty-archive message crossfades in once the list
+settles. Opening
 the archive or changing sort/order returns the list to the top. Phones stay in
 portrait for 1.0.0; Android 16 ignores the lock on screens 600 dp and wider, so
 tablet/foldable rotation is not supported yet.
@@ -53,8 +65,9 @@ and Swap show an Undo snackbar on the main screen. Undo brings back the previous
 main note and returns the incoming note to the archive, including edits made
 during the Undo window.
 
-Deleting a single note needs no confirmation: the card disappears at once and
-the Undo snackbar is the safety net (Clear archive still asks first). Delete
+Deleting a single note needs no confirmation: the card animates off screen
+and collapses away, the Undo snackbar is the safety net (Clear archive
+still asks first). Delete
 and Clear archive also offer a short Undo window. Pending archive deletions
 are hidden while the app waits and the latest deletion can be undone; confirming
 another deletion does not cancel an earlier one. Undo is temporary and in memory;
