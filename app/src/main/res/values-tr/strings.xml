@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Cihazın kilidini açana kadar notu kilit ekranında gizli tut</string>
     <string name="setting_notification_title_first_line">Notun ilk satırını başlıkta göster</string>
     <string name="setting_notification_title_first_line_desc">Notunuzun ilk satırını sabitlenmiş bildirim başlığı olarak kullan</string>
-    <string name="setting_hide_on_lockscreen">Notu kilit ekranında gizle</string>
+    <string name="setting_hide_on_lockscreen">Sabitlenmiş bildirimi gizle</string>
     <string name="setting_hide_on_lockscreen_desc">Sabitlenmiş bildirimi kilit ekranında tamamen gizle</string>
     <string name="change">Değiştir</string>
     <string name="about_title">Uygulama hakkında</string>
@@ -139,7 +139,7 @@
     <string name="license_section_icons">Simgeler</string>
     <string name="license_section_fonts">Yazı tipleri</string>
     <string name="license_text_error">Lisans metni yüklenemedi.</string>
-    <string name="license_full">Tam lisans: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Tam lisans: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Koşullar ve Hükümler</string>
     <string name="terms_subtitle">Kullanım kuralları</string>
     <string name="privacy_subtitle">Cihazınızda kalır</string>
@@ -204,7 +204,7 @@ Güncelleme denetimi, "Başlatma sırasında güncellemeleri denetle" açıksa (
 
 OTOMATİK YEDEKLER
 Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılır; son yedi otomatik yedek saklanır. Elle yapılan dışa aktarımlar asla silinmez. Zamanlama, yerel bir iş zamanlayıcı olan WorkManager\'ı kullanır; hiçbir Google servisine başvurulmaz.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Notları dışa aktar</string>
     <string name="archive_export_success">Arşiv kaydedildi</string>
     <string name="archive_export_failed">Arşiv kaydedilemedi</string>
@@ -227,6 +227,7 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="settings_font_category">Not</string>
     <string name="settings_size_category">Boyut</string>
     <string name="settings_note_notification">Not bildirimi</string>
+    <string name="settings_section_lockscreen">Kilit ekranı</string>
     <string name="settings_contribute">Katkıda bulun</string>
     <string name="settings_translate">Bu uygulamayı çevir</string>
     <string name="settings_translate_summary">GitHub\'da uygulamayı dilinize çevirerek katkıda bulunun</string>

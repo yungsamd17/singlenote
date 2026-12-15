@@ -28,6 +28,14 @@ connection focused until the keyboard is fully closed and settled. A quick
 reopen cancels pending focus clearing. Preserve the Done/Pinned fade timing when
 changing layout; early focus clearing can change the keyboard layout mid-dismissal.
 
+Pressing Enter on a list item continues the list on the next line:
+`- item` inserts `- `, and `1. item` inserts the next number (`2. `).
+Numbered continuation only triggers once the line has a number, dot, space
+and some content after that space, so `1. ` on its own does not start an item
+yet. Leading spaces are preserved for both bullets and numbers, letting a
+numbered list nest inside a bullet list. The pure decision lives in
+`listContinuationForNewline` in `util/Texts.kt`.
+
 A selection-only change never schedules a save. The editor leaves the IME's
 composing region alone (that cancels the composing region, and Gboard answers
 it by dropping the word suggestions and falling back to a bare strip or its
@@ -97,16 +105,19 @@ Switch cards toggle across their full row; disabled controls are dimmed and iner
 | Appearance | Existing theme/accent choices, wallpaper colors on Android 12+, pure-black dark background, and one **App icon & widget** section: the launcher icon (default or accent, plus the wallpaper color on Android 12+), a **Customize widget** row and an **Add widget to home screen** row (dashboard-customize icon). The customize screen, titled **Customize widget**, shows the widget preview, the same style rows and a save FAB only when the style is dirty. Changing the note or app font refreshes widgets immediately |
 | Typography | App font (system, Google Sans Flex, Inter, Roboto Slab); font type (default/mono/serif/use app font), text size and line spacing in one Note section; then a separate Note preview section with its own card. The preview has a fixed height and is clipped, so changing size or spacing updates it in place without moving any buttons or cards. The chosen note font is used by the editor, archive and widget |
 | Language | Translation contribution link; System plus English, then the rest alphabetically by their English name (Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Русский, Slovenčina, Türkçe) with Chinese (Simplified) last, each row with a round region badge, the English name on top of the native one and a check mark in a light accent tint in the badge of the selected row. The hub row names the language in use: "System (English)" while the app follows the device, the language name when one is picked explicitly. Picking "Your device language" always takes effect, even when the device already runs that language |
-| Notifications | Pinned notification and lock-screen content; lock-screen switches are disabled when notifications are off. The cards are ordered **Show notifications**, **Hide note on lock screen**, **Hide note until unlocked**, **Notification title**, **Edit action behavior**. **Pinned notification** describes that swiping the notification away unpins the note (it does not respawn), and the channel is silent. **Hide note on lock screen** (off by default) hides the whole notification on the lock screen; **Hide note until unlocked** hides the content behind a placeholder. **Edit action behavior** is New note (default), Add to note or Off: with an action chosen the notification gains an **Edit** button with an inline reply field. The reply edits the note in a background receiver without opening the app; New note archives the note on screen when it has content (an empty note is replaced instead of archived) and starts the reply as a new note, Add to note appends on a new line. The pinned notification also carries **Open** and **New note** actions; quick capture archives the note on screen (never deletes it) and opens an empty editor with the cursor in it. A pinned note stays pinned: the new note takes over the notification |
+| Notifications | Pinned notification and lock-screen content; lock-screen switches are disabled when notifications are off. A **Note notification** section holds **Pinned notification**, **Notification title** and **Edit action behavior**, followed by a **Lock screen** section holding **Hide pinned notification** and **Hide note until unlocked**. **Pinned notification** describes that swiping the notification away unpins the note (it does not respawn), and the channel is silent. **Hide pinned notification** (off by default) hides the whole notification on the lock screen; **Hide note until unlocked** hides the content behind a placeholder and is disabled while **Hide pinned notification** is on, as well as when notifications are off. **Edit action behavior** is New note (default), Add to note or Off: with an action chosen the notification gains an **Edit** button with an inline reply field. The reply edits the note in a background receiver without opening the app; New note archives the note on screen when it has content (an empty note is replaced instead of archived) and starts the reply as a new note, Add to note appends on a new line. The pinned notification also carries **Open** and **New note** actions; quick capture archives the note on screen (never deletes it) and opens an empty editor with the cursor in it. A pinned note stays pinned: the new note takes over the notification |
 | Backup & restore | A Last backup card shows the newest run, whether it was manual or automatic, and warns when scheduled backups are overdue. Toggles for what to include (active note, archive, app settings, widget settings) and what to restore; create a timestamped `singlenote-manual-…` JSON file through the document picker (scheduled ones are `singlenote-scheduled-…`); restore with a Merge/Replace choice; notes-only JSON/text export (`singlenote-notes-…`, active note first) and import retained for compatibility. Each action's dialog carries a longer description than its one-line card. Scheduled backup stays off with a "choose a folder" hint until a destination folder is picked. Import files are size-capped and notes are deduplicated before writing. The Privacy screen carries the matching file-storage notice |
 | About | Accent brand/version/update card, app description, legal links (Terms, Privacy, License) and project/support links (source, issue, email) |
 
 The License screen lists Singlenote first, then Libraries, Icons and Fonts as
 segmented cards. Each card names the version and license type and opens a detail
 page with the full text bundled in the app, plus Project source and License
-links. Apache texts are rewrapped for the screen, and their Appendix copyright
-line shows the component's own years and holder instead of the template
-placeholders. MIT and the font licenses are shown as bundled.
+links. At the bottom, the full-license and third-party-notice links use short
+labels like `github.com/…/LICENSE` and `github.com/…/THIRD_PARTY_LICENSES.md`
+so they fit on one line, matching the Terms and Privacy screens. Apache texts
+are rewrapped for the screen, and their Appendix copyright line shows the
+component's own years and holder instead of the template placeholders. MIT and
+the font licenses are shown as bundled.
 
 Dynamic colors disable manual accent selection while active. Turning them off
 preserves the saved accent. AMOLED affects dark mode. The accent picker contains

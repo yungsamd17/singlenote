@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Скрывать заметку на экране блокировки до разблокировки устройства</string>
     <string name="setting_notification_title_first_line">Показывать первую строку заметки в заголовке</string>
     <string name="setting_notification_title_first_line_desc">Использовать первую строку заметки как заголовок закреплённого уведомления</string>
-    <string name="setting_hide_on_lockscreen">Скрыть заметку на экране блокировки</string>
+    <string name="setting_hide_on_lockscreen">Скрыть закреплённое уведомление</string>
     <string name="setting_hide_on_lockscreen_desc">Полностью скрыть закреплённое уведомление на экране блокировки</string>
     <string name="change">Изменить</string>
     <string name="about_title">О приложении</string>
@@ -160,7 +160,7 @@
     <string name="license_section_icons">Иконки</string>
     <string name="license_section_fonts">Шрифты</string>
     <string name="license_text_error">Не удалось загрузить текст лицензии.</string>
-    <string name="license_full">Полная лицензия: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Полная лицензия: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Условия использования</string>
     <string name="terms_subtitle">Правила использования</string>
     <string name="privacy_subtitle">Остаётся на вашем устройстве</string>
@@ -199,7 +199,7 @@
 
 АВТОМАТИЧЕСКИЕ КОПИИ
 При включении полная копия записывается по выбранному расписанию в выбранную папку; хранятся последние семь автоматических копий. Ручные экспорты никогда не удаляются. Планирование использует локальный планировщик заданий WorkManager; обращения к сервисам Google не производятся.</string>
-    <string name="license_third_party">Полные уведомления третьих сторон: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Полные уведомления третьих сторон: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Экспорт заметок</string>
     <string name="archive_export_success">Архив сохранён</string>
     <string name="archive_export_failed">Не удалось сохранить архив</string>
@@ -222,6 +222,7 @@
     <string name="settings_font_category">Заметка</string>
     <string name="settings_size_category">Размер</string>
     <string name="settings_note_notification">Уведомление заметки</string>
+    <string name="settings_section_lockscreen">Экран блокировки</string>
     <string name="settings_contribute">Внести вклад</string>
     <string name="settings_translate">Перевести это приложение</string>
     <string name="settings_translate_summary">Помогите, переведя приложение на свой язык на GitHub</string>

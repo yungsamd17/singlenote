@@ -173,8 +173,11 @@ scoping intact. Follow-app widget accents refresh when the app accent changes.
 `SettingsGroup` applies segmented card shapes with rounded outer corners; `SettingsSectionHeader` styles
 category labels. Shared overflow measurement controls settings scrolling.
 `NoteEditorField` retains local selection/composition state and scrolls the cursor
-into the available viewport while preserving manual scrolling between edits.
-`LinkedText` / `MarkdownText` render links and lightweight markup from resources.
+into the available viewport while preserving manual scrolling between edits;
+`listContinuationForNewline` in `util/Texts.kt` continues bullet and numbered
+lists on a newline while preserving leading indentation. `LinkedText` /
+`MarkdownText` render links and lightweight markup from resources. `ValueRow`
+descriptions wrap instead of truncating so longer summaries stay readable.
 All user-visible copy belongs in `res/values/strings.xml` with matching keys and
 placeholders in every shipped translation.
 
@@ -187,7 +190,9 @@ assets under `assets/licenses/` (Apache-2.0.txt, MIT.txt and the per-font files)
 so the detail screen reads them offline. The Apache template is rewrapped for a
 phone-width screen (`reflowLicenseText`) and its `[yyyy]` / `[name of copyright
 owner]` placeholders are filled from the entry (`fillCopyrightPlaceholders`);
-MIT and OFL texts are shown as bundled. `LicensesTest` checks that every entry
+MIT and OFL texts are shown as bundled. The bottom links use the same compact
+labels as Terms and Privacy (`github.com/…/LICENSE`,
+`github.com/…/THIRD_PARTY_LICENSES.md`). `LicensesTest` checks that every entry
 has a bundled, non-empty text and filled placeholders, and `THIRD_PARTY_LICENSES`
 mirrors the same list. Adding or removing a dependency means updating all three.
 

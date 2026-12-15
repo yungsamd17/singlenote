@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Mantieni la nota nascosta sulla schermata di blocco fino allo sblocco del dispositivo</string>
     <string name="setting_notification_title_first_line">Mostra la prima riga della nota nel titolo</string>
     <string name="setting_notification_title_first_line_desc">Usa la prima riga della nota come titolo della notifica fissata</string>
-    <string name="setting_hide_on_lockscreen">Nascondi nota nella schermata di blocco</string>
+    <string name="setting_hide_on_lockscreen">Nascondi notifica fissata</string>
     <string name="setting_hide_on_lockscreen_desc">Nascondi completamente la notifica fissata nella schermata di blocco</string>
     <string name="change">Cambia</string>
     <string name="about_title">Informazioni sull\'app</string>
@@ -139,7 +139,7 @@
     <string name="license_section_icons">Icone</string>
     <string name="license_section_fonts">Caratteri</string>
     <string name="license_text_error">Impossibile caricare il testo della licenza.</string>
-    <string name="license_full">Licenza completa: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Licenza completa: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Termini e condizioni</string>
     <string name="terms_subtitle">Regole d\'uso</string>
     <string name="privacy_subtitle">Resta sul tuo dispositivo</string>
@@ -204,7 +204,7 @@ Il controllo degli aggiornamenti contatta GitHub una volta all\'avvio se «Contr
 
 BACKUP AUTOMATICI
 Se attivati, un backup completo viene scritto secondo la frequenza scelta nella cartella selezionata; vengono conservati gli ultimi sette backup automatici. I backup manuali non vengono mai rimossi. La pianificazione usa WorkManager, uno schedulatore locale; nessun servizio Google viene contattato.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Esporta note</string>
     <string name="archive_export_success">Archivio salvato</string>
     <string name="archive_export_failed">Impossibile salvare l\'archivio</string>
@@ -227,6 +227,7 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="settings_font_category">Nota</string>
     <string name="settings_size_category">Dimensione</string>
     <string name="settings_note_notification">Notifica della nota</string>
+    <string name="settings_section_lockscreen">Schermata di blocco</string>
     <string name="settings_contribute">Contribuisci</string>
     <string name="settings_translate">Traduci questa app</string>
     <string name="settings_translate_summary">Contribuisci traducendo l\'app nella tua lingua su GitHub</string>

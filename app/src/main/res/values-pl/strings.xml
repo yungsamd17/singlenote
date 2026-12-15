@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Ukrywaj notatkę na ekranie blokady do czasu odblokowania urządzenia</string>
     <string name="setting_notification_title_first_line">Pokaż pierwszy wiersz notatki w tytule</string>
     <string name="setting_notification_title_first_line_desc">Użyj pierwszego wiersza notatki jako tytułu przypiętego powiadomienia</string>
-    <string name="setting_hide_on_lockscreen">Ukryj notatkę na ekranie blokady</string>
+    <string name="setting_hide_on_lockscreen">Ukryj przypięte powiadomienie</string>
     <string name="setting_hide_on_lockscreen_desc">Całkowicie ukryj przypięte powiadomienie na ekranie blokady</string>
     <string name="change">Zmień</string>
     <string name="about_title">O aplikacji</string>
@@ -160,7 +160,7 @@
     <string name="license_section_icons">Ikony</string>
     <string name="license_section_fonts">Czcionki</string>
     <string name="license_text_error">Nie udało się wczytać treści licencji.</string>
-    <string name="license_full">Pełna licencja: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Pełna licencja: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Warunki korzystania</string>
     <string name="terms_subtitle">Zasady użytkowania</string>
     <string name="privacy_subtitle">Zostaje na Twoim urządzeniu</string>
@@ -199,7 +199,7 @@
 
 AUTOMATYCZNE KOPIE
 Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wybranym folderze; przechowywanych jest ostatnich siedem automatycznych kopii. Ręczne eksporty nigdy nie są usuwane. Planowanie korzysta z WorkManager, lokalnego harmonogramu zadań; żadna usługa Google nie jest kontaktowana.</string>
-    <string name="license_third_party">Pełne powiadomienia stron trzecich: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Pełne powiadomienia stron trzecich: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Eksportuj notatki</string>
     <string name="archive_export_success">Archiwum zapisane</string>
     <string name="archive_export_failed">Nie udało się zapisać archiwum</string>
@@ -222,6 +222,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="settings_font_category">Notatka</string>
     <string name="settings_size_category">Rozmiar</string>
     <string name="settings_note_notification">Powiadomienie notatki</string>
+    <string name="settings_section_lockscreen">Ekran blokady</string>
     <string name="settings_contribute">Wspieraj</string>
     <string name="settings_translate">Przetłumacz tę aplikację</string>
     <string name="settings_translate_summary">Wspieraj, tłumacząc aplikację na swój język na GitHubie</string>

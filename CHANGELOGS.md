@@ -15,6 +15,7 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Loading spinner for the changelog.** The changelog sheet shows a Material 3 spinner while the release notes fetch.
 - **Archive search and preview.** With at least two archived notes, a pill search bar under the Archive title filters notes live as you type — case- and diacritic-insensitive, with matches highlighted — and date sorts group notes under **Today**, **Yesterday**, **This week** and **Earlier**. Cards are now compact previews with no buttons; tapping one opens a read-only sheet with the full note, its date at the end of the text, and Restore/Delete actions.
 - **Swipe archived notes.** Swiping a card right restores it and left deletes it (with the usual Undo snackbar, no confirmation dialog). Travel is capped with a rubber-band resistance and a springy settle: light haptic ticks while sliding, and a heavier buzz the moment the card crosses the point where releasing acts. TalkBack users get the same two actions on the card itself.
+- **Numbered lists in the editor.** Typing a number, dot and space followed by text and pressing Enter continues with the next number (`1. ` → `2. `, `9. ` → `10. `), keeping any leading spaces so numbered lists can nest inside bullet lists. Numbering waits until there is text after the marker, and bullet continuation also preserves leading indentation.
 
 ### Changed
 
@@ -38,9 +39,12 @@ project follows [Semantic Versioning](https://semver.org/).
 - **The changelog's Full Changelog link is one short label.** The long compare URL no longer sprawls across the changelog sheet or the update prompt; the label opens the same page.
 - **Terms and Privacy screens.** Both now read as one card with accent-colored section headings and selectable, copyable text, and their links show just the domain and file name (`github.com/…/TERMS.md`) so each fits on one line.
 - **Editor more menu.** The menu is a tad smaller than before, with inset rounded press states that stop short of its edges and a divider between the note actions and Settings; the Share, Copy and Settings icons stay on the right.
+- **Notifications grouped by purpose.** A new **Lock screen** section holds **Hide pinned notification** (renamed from **Hide note on lock screen**) and **Hide note until unlocked**, which is disabled while the whole notification is hidden on the lock screen, as well as when notifications are off. The **Note notification** section keeps the pinned-notification and title options.
+- **Shorter license links.** The links at the bottom of the License screen now show `github.com/…/LICENSE` and `github.com/…/THIRD_PARTY_LICENSES.md`, matching the compact labels on the Terms and Privacy screens.
 
 ### Fixed
 
+- **Long settings descriptions wrap.** The Settings → Language **Translate this app** description now shows its full text over multiple lines instead of truncating with an ellipsis.
 - **The note preview ends with … when it overflows.** On the customization page, the sample note now shows an ellipsis when Large text makes it longer than the preview fits, instead of cutting off mid-word.
 - **A note could be lost when editing before it loaded.** If you typed, archived or deleted in the window before the stored note appeared, the empty editor could overwrite it. The editor now waits for the stored note before it becomes editable.
 - **Plain-text notes export no longer gains a `.json` extension.** Text exports now use a plain-text save picker instead of the JSON one.

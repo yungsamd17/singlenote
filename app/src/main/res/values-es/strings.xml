@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Mantén la nota oculta en la pantalla de bloqueo hasta que desbloquees el dispositivo</string>
     <string name="setting_notification_title_first_line">Mostrar la primera línea de la nota en el título</string>
     <string name="setting_notification_title_first_line_desc">Usar la primera línea de tu nota como título de la notificación fijada</string>
-    <string name="setting_hide_on_lockscreen">Ocultar nota en la pantalla de bloqueo</string>
+    <string name="setting_hide_on_lockscreen">Ocultar notificación fijada</string>
     <string name="setting_hide_on_lockscreen_desc">Ocultar por completo la notificación fijada en la pantalla de bloqueo</string>
     <string name="change">Cambiar</string>
     <string name="about_title">Acerca de la app</string>
@@ -160,7 +160,7 @@
     <string name="license_section_icons">Iconos</string>
     <string name="license_section_fonts">Fuentes</string>
     <string name="license_text_error">No se pudo cargar el texto de la licencia.</string>
-    <string name="license_full">Licencia completa: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Licencia completa: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Términos y condiciones</string>
     <string name="terms_subtitle">Reglas de uso</string>
     <string name="privacy_subtitle">Se queda en tu dispositivo</string>
@@ -199,7 +199,7 @@
 
 COPIAS AUTOMÁTICAS
 Si las activas, se escribe una copia completa según la programación elegida en la carpeta seleccionada; se conservan las últimas siete copias automáticas. Las exportaciones manuales nunca se eliminan. La programación usa WorkManager, un planificador local; no se contacta con ningún servicio de Google.</string>
-    <string name="license_third_party">Avisos completos de terceros: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Avisos completos de terceros: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exportar notas</string>
     <string name="archive_export_success">Archivo guardado</string>
     <string name="archive_export_failed">No se pudo guardar el archivo</string>
@@ -222,6 +222,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="settings_font_category">Nota</string>
     <string name="settings_size_category">Tamaño</string>
     <string name="settings_note_notification">Notificación de nota</string>
+    <string name="settings_section_lockscreen">Pantalla de bloqueo</string>
     <string name="settings_contribute">Contribuir</string>
     <string name="settings_translate">Traducir esta app</string>
     <string name="settings_translate_summary">Contribuye traduciendo la app a tu idioma en GitHub</string>

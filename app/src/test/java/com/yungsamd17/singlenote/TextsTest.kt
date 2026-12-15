@@ -2,6 +2,7 @@ package com.yungsamd17.singlenote
 
 import com.yungsamd17.singlenote.util.acceptEditorInput
 import com.yungsamd17.singlenote.util.firstNonBlankLine
+import com.yungsamd17.singlenote.util.listContinuationForNewline
 import com.yungsamd17.singlenote.util.notificationBody
 import com.yungsamd17.singlenote.util.notificationTitle
 import com.yungsamd17.singlenote.util.truncate
@@ -77,6 +78,37 @@ class TextsTest {
         assertTrue(wordRangeAt("hello world", 5).isEmpty())
         assertTrue(wordRangeAt("", 0).isEmpty())
         assertEquals(0..1, wordRangeAt("hi.", 2))
+    }
+
+    @Test
+    fun listContinuation_continuesBulletsAndPreservesIndent() {
+        assertEquals("- ", listContinuationForNewline("- item", 6))
+        assertEquals("  - ", listContinuationForNewline("  - item", 8))
+        assertEquals("-", listContinuationForNewline("-", 1))
+    }
+
+    @Test
+    fun listContinuation_incrementsNumberedItemsWithContent() {
+        assertEquals("2. ", listContinuationForNewline("1. beginning", 12))
+        assertEquals("10. ", listContinuationForNewline("9. ninth", 8))
+        assertEquals("  2. ", listContinuationForNewline("  1. nested", 10))
+        assertEquals("  2. ", listContinuationForNewline("- bullet\n  1. nested", 19))
+    }
+
+    @Test
+    fun listContinuation_waitsForSpaceAndContentAfterNumber() {
+        assertNull(listContinuationForNewline("1", 1))
+        assertNull(listContinuationForNewline("1.", 2))
+        assertNull(listContinuationForNewline("1. ", 3))
+        assertNull(listContinuationForNewline("1.   ", 5))
+        assertEquals("2. ", listContinuationForNewline("1. a", 4))
+    }
+
+    @Test
+    fun listContinuation_ignoresOtherLines() {
+        assertNull(listContinuationForNewline("plain text", 10))
+        assertNull(listContinuationForNewline("1.a", 3))
+        assertNull(listContinuationForNewline("", 0))
     }
 
     @Test

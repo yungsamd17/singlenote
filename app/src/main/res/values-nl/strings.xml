@@ -123,7 +123,7 @@
     <string name="setting_lockscreen_visible_desc">Houd de notitie verborgen op het vergrendelscherm totdat je het apparaat ontgrendelt</string>
     <string name="setting_notification_title_first_line">Eerste regel van de notitie in de titel tonen</string>
     <string name="setting_notification_title_first_line_desc">De eerste regel van je notitie als titel van de vastgemaakte melding gebruiken</string>
-    <string name="setting_hide_on_lockscreen">Notitie op vergrendelscherm verbergen</string>
+    <string name="setting_hide_on_lockscreen">Vastgemaakte melding verbergen</string>
     <string name="setting_hide_on_lockscreen_desc">Vastgemaakte melding volledig verbergen op het vergrendelscherm</string>
     <string name="change">Wijzigen</string>
     <string name="about_title">Over de app</string>
@@ -139,7 +139,7 @@
     <string name="license_section_icons">Pictogrammen</string>
     <string name="license_section_fonts">Lettertypen</string>
     <string name="license_text_error">De licentietekst kon niet worden geladen.</string>
-    <string name="license_full">Volledige licentie: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Volledige licentie: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Algemene voorwaarden</string>
     <string name="terms_subtitle">Gebruiksregels</string>
     <string name="privacy_subtitle">Blijft op je apparaat</string>
@@ -204,7 +204,7 @@ Bij het controleren op updates wordt eenmaal bij het opstarten contact met GitHu
 
 AUTOMATISCHE BACK-UPS
 Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar de gekozen map geschreven; de laatste zeven automatische back-ups worden bewaard. Handmatige exports worden nooit verwijderd. Planning gebruikt WorkManager, een lokale taakplanner; er wordt geen Google-service benaderd.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Notities exporteren</string>
     <string name="archive_export_success">Archief opgeslagen</string>
     <string name="archive_export_failed">Kon het archief niet opslaan</string>
@@ -227,6 +227,7 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="settings_font_category">Notitie</string>
     <string name="settings_size_category">Grootte</string>
     <string name="settings_note_notification">Notitiemelding</string>
+    <string name="settings_section_lockscreen">Vergrendelscherm</string>
     <string name="settings_contribute">Bijdragen</string>
     <string name="settings_translate">Deze app vertalen</string>
     <string name="settings_translate_summary">Draag bij door de app op GitHub in je taal te vertalen</string>

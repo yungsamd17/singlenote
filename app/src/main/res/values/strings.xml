@@ -121,7 +121,7 @@
     <string name="setting_show_notifications_desc">Allow pinning the current note. Swiping it away unpins the note.</string>
     <string name="setting_lockscreen_visible">Hide note until unlocked</string>
     <string name="setting_lockscreen_visible_desc">Keep the note hidden on the lock screen until you unlock the device</string>
-    <string name="setting_hide_on_lockscreen">Hide note on lock screen</string>
+    <string name="setting_hide_on_lockscreen">Hide pinned notification</string>
     <string name="setting_hide_on_lockscreen_desc">Hide the pinned notification completely on the lock screen</string>
     <string name="setting_notification_title_first_line">Show first line of note in title</string>
     <string name="setting_notification_title_first_line_desc">Use the first line of your note as the pinned notification title</string>
@@ -139,7 +139,7 @@
     <string name="license_section_icons">Icons</string>
     <string name="license_section_fonts">Fonts</string>
     <string name="license_text_error">Couldn’t load the license text.</string>
-    <string name="license_full">Full License: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Full License: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Terms &amp; Conditions</string>
     <string name="terms_subtitle">Usage rules</string>
     <string name="privacy_subtitle">Stays on your device</string>
@@ -178,7 +178,7 @@
 
 AUTOMATIC BACKUPS
 When enabled, a full backup is written on your chosen schedule to the folder you picked; the last seven automatic backups are kept. Manual exports are never removed. Scheduling uses WorkManager, a local job scheduler; no Google service is contacted.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Export notes</string>
     <string name="archive_export_success">Archive saved</string>
     <string name="archive_export_failed">Could not save archive</string>
@@ -201,6 +201,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="settings_font_category">Note</string>
     <string name="settings_size_category">Size</string>
     <string name="settings_note_notification">Note notification</string>
+    <string name="settings_section_lockscreen">Lock screen</string>
     <string name="settings_contribute">Contribute</string>
     <string name="settings_translate">Translate this app</string>
     <string name="settings_translate_summary">Contribute by translating the app into your language on GitHub</string>

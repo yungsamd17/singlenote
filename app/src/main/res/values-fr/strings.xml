@@ -144,7 +144,7 @@
     <string name="setting_lockscreen_visible_desc">Gardez la note masquée sur l\'écran verrouillé jusqu\'au déverrouillage</string>
     <string name="setting_notification_title_first_line">Afficher la première ligne de la note dans le titre</string>
     <string name="setting_notification_title_first_line_desc">Utiliser la première ligne de votre note comme titre de la notification épinglée</string>
-    <string name="setting_hide_on_lockscreen">Masquer la note sur l\'écran verrouillé</string>
+    <string name="setting_hide_on_lockscreen">Masquer la notification épinglée</string>
     <string name="setting_hide_on_lockscreen_desc">Masquer complètement la notification épinglée sur l\'écran verrouillé</string>
     <string name="change">Changer</string>
     <string name="about_title">À propos de l\'application</string>
@@ -160,7 +160,7 @@
     <string name="license_section_icons">Icônes</string>
     <string name="license_section_fonts">Polices</string>
     <string name="license_text_error">Impossible de charger le texte de la licence.</string>
-    <string name="license_full">Licence complète : [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Licence complète : [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Conditions d\'utilisation</string>
     <string name="terms_subtitle">Règles d\'utilisation</string>
     <string name="privacy_subtitle">Reste sur votre appareil</string>
@@ -199,7 +199,7 @@
 
 SAUVEGARDES AUTOMATIQUES
 Si vous les activez, une sauvegarde complète est écrite selon la fréquence choisie dans le dossier sélectionné ; les sept dernières sauvegardes automatiques sont conservées. Vos exports manuels ne sont jamais supprimés. La planification utilise WorkManager, un ordonnanceur local ; aucun service Google n\'est contacté.</string>
-    <string name="license_third_party">Avis complets tiers : [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Avis complets tiers : [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exporter les notes</string>
     <string name="archive_export_success">Archives enregistrées</string>
     <string name="archive_export_failed">Impossible d\'enregistrer les archives</string>
@@ -222,6 +222,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="settings_font_category">Note</string>
     <string name="settings_size_category">Taille</string>
     <string name="settings_note_notification">Notification de note</string>
+    <string name="settings_section_lockscreen">Écran verrouillé</string>
     <string name="settings_contribute">Contribuer</string>
     <string name="settings_translate">Traduire cette application</string>
     <string name="settings_translate_summary">Contribuez en traduisant l\'application dans votre langue sur GitHub</string>
