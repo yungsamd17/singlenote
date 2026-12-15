@@ -319,7 +319,7 @@
     <string name="backup_restore_settings_desc">替换此设备上的设置</string>
     <string name="backup_restore_widgets">恢复小组件设置</string>
     <string name="backup_restore_widgets_desc">替换小组件的样式</string>
-    <string name="backup_restore_file">从文件恢复</string>
+    <string name="backup_restore">恢复备份</string>
     <string name="backup_restore_message">从备份文件恢复数据。</string>
     <string name="backup_restore_dialog_message">选择备份文件以及要恢复的内容。笔记可以合并或替换。</string>
     <string name="backup_merge">合并笔记</string>

@@ -319,7 +319,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="backup_restore_settings_desc">Remplace les paramètres de cet appareil</string>
     <string name="backup_restore_widgets">Restaurer les paramètres des widgets</string>
     <string name="backup_restore_widgets_desc">Remplace l\'apparence de vos widgets</string>
-    <string name="backup_restore_file">Restaurer depuis un fichier</string>
+    <string name="backup_restore">Restaurer la sauvegarde</string>
     <string name="backup_restore_message">Restaurer les données depuis un fichier de sauvegarde.</string>
     <string name="backup_restore_dialog_message">Choisissez un fichier de sauvegarde et ce à restaurer. Les notes peuvent être fusionnées ou remplacées.</string>
     <string name="backup_merge">Fusionner les notes</string>

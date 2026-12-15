@@ -345,7 +345,7 @@ Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılı
     <string name="backup_restore_settings_desc">Bu cihazdaki ayarları değiştirir</string>
     <string name="backup_restore_widgets">Widget ayarlarını geri yükle</string>
     <string name="backup_restore_widgets_desc">Widget\'larınızın stilini değiştirir</string>
-    <string name="backup_restore_file">Dosyadan geri yükle</string>
+    <string name="backup_restore">Yedeği geri yükle</string>
     <string name="backup_restore_message">Verileri bir yedek dosyasından geri getir.</string>
     <string name="backup_restore_dialog_message">Bir yedek dosyası ve geri yüklenecekleri seçin. Notlar birleştirilebilir veya değiştirilebilir.</string>
     <string name="backup_merge">Notları birleştir</string>

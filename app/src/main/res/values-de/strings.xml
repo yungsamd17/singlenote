@@ -319,7 +319,7 @@ Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan i
     <string name="backup_restore_settings_desc">Ersetzt die Einstellungen auf diesem Gerät</string>
     <string name="backup_restore_widgets">Widget-Einstellungen wiederherstellen</string>
     <string name="backup_restore_widgets_desc">Ersetzt das Aussehen deiner Widgets</string>
-    <string name="backup_restore_file">Aus Datei wiederherstellen</string>
+    <string name="backup_restore">Backup wiederherstellen</string>
     <string name="backup_restore_message">Daten aus einer Sicherungsdatei wiederherstellen.</string>
     <string name="backup_restore_dialog_message">Wähle eine Sicherungsdatei und was zurückgesetzt wird. Notizen können zusammengeführt oder ersetzt werden.</string>
     <string name="backup_merge">Notizen zusammenführen</string>

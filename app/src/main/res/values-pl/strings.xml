@@ -319,7 +319,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="backup_restore_settings_desc">Zastępuje ustawienia na tym urządzeniu</string>
     <string name="backup_restore_widgets">Przywróć ustawienia widżetów</string>
     <string name="backup_restore_widgets_desc">Zastępuje wygląd widżetów</string>
-    <string name="backup_restore_file">Przywróć z pliku</string>
+    <string name="backup_restore">Przywróć kopię zapasową</string>
     <string name="backup_restore_message">Przywróć dane z pliku kopii zapasowej.</string>
     <string name="backup_restore_dialog_message">Wybierz plik kopii zapasowej i co przywrócić. Notatki można scalić lub zastąpić.</string>
     <string name="backup_merge">Scal notatki</string>

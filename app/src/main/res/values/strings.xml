@@ -318,7 +318,7 @@ When enabled, a full backup is written on your chosen schedule to the folder you
     <string name="backup_restore_settings_desc">Replaces the settings on this device</string>
     <string name="backup_restore_widgets">Restore widget settings</string>
     <string name="backup_restore_widgets_desc">Replaces the styles of your widgets</string>
-    <string name="backup_restore_file">Restore from file</string>
+    <string name="backup_restore">Restore backup</string>
     <string name="backup_restore_message">Restore data from a backup file.</string>
     <string name="backup_restore_dialog_message">Pick a backup file and choose what to restore. Notes can be merged with yours or replace them.</string>
     <string name="backup_merge">Merge notes</string>

@@ -345,7 +345,7 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="backup_restore_settings_desc">Sostituisce le impostazioni di questo dispositivo</string>
     <string name="backup_restore_widgets">Ripristina le impostazioni dei widget</string>
     <string name="backup_restore_widgets_desc">Sostituisce lo stile dei tuoi widget</string>
-    <string name="backup_restore_file">Ripristina da file</string>
+    <string name="backup_restore">Ripristina backup</string>
     <string name="backup_restore_message">Ripristina i dati da un file di backup.</string>
     <string name="backup_restore_dialog_message">Scegli un file di backup e cosa ripristinare. Le note possono essere unite o sostituite.</string>
     <string name="backup_merge">Unisci le note</string>

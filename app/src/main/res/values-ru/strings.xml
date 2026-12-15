@@ -319,7 +319,7 @@
     <string name="backup_restore_settings_desc">Заменяет настройки на этом устройстве</string>
     <string name="backup_restore_widgets">Восстановить настройки виджетов</string>
     <string name="backup_restore_widgets_desc">Заменяет вид ваших виджетов</string>
-    <string name="backup_restore_file">Восстановить из файла</string>
+    <string name="backup_restore">Восстановить резервную копию</string>
     <string name="backup_restore_message">Восстановить данные из файла резервной копии.</string>
     <string name="backup_restore_dialog_message">Выберите файл резервной копии и что восстановить. Заметки можно объединить или заменить.</string>
     <string name="backup_merge">Объединить заметки</string>

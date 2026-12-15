@@ -345,7 +345,7 @@ Quando ativados, um backup completo é gravado conforme a frequência escolhida 
     <string name="backup_restore_settings_desc">Substitui as configurações neste dispositivo</string>
     <string name="backup_restore_widgets">Restaurar configurações dos widgets</string>
     <string name="backup_restore_widgets_desc">Substitui o estilo dos seus widgets</string>
-    <string name="backup_restore_file">Restaurar do arquivo</string>
+    <string name="backup_restore">Restaurar backup</string>
     <string name="backup_restore_message">Restaurar dados de um arquivo de backup.</string>
     <string name="backup_restore_dialog_message">Escolha um arquivo de backup e o que restaurar. As notas podem ser mescladas ou substituídas.</string>
     <string name="backup_merge">Mesclar notas</string>
