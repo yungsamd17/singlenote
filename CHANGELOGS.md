@@ -10,6 +10,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Restore backup.** The full-backup restore row and its dialog are now titled **Restore backup** instead of **Restore from file**, and the row uses the same import icon as the dialog and the notes-only import. The Export notes only dialog likewise uses the upload icon from its row instead of the import icon.
 - **Archive swipe exit.** Releasing a swiped archived card past its commit point now animates the card fully off screen and collapses its height — the notes below slide up following the shrink — before restore or delete actually happens and the Undo snackbar shows. Releasing short of the point still springs the card back. The Delete icon also moved to after the **Delete** label, so it is the first thing seen when swiping a card left.
 
 ### Fixed
