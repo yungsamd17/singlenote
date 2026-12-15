@@ -160,7 +160,7 @@
     <string name="license_section_icons">图标</string>
     <string name="license_section_fonts">字体</string>
     <string name="license_text_error">无法加载许可证文本。</string>
-    <string name="license_full">完整许可证: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">完整许可证: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">条款和条件</string>
     <string name="terms_subtitle">使用规则</string>
     <string name="privacy_subtitle">数据留在您的设备上</string>
@@ -199,7 +199,7 @@
 
 自动备份
 启用后，会按所选计划将完整备份写入所选文件夹；保留最近 7 份自动备份。手动导出的文件不会被删除。 计划使用本地 WorkManager 任务调度器；不会联系任何 Google 服务。</string>
-    <string name="license_third_party">完整第三方声明: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">完整第三方声明: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">导出笔记</string>
     <string name="archive_export_success">归档已保存</string>
     <string name="archive_export_failed">无法保存归档</string>

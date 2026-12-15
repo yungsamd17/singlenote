@@ -160,7 +160,7 @@
     <string name="license_section_icons">Иконки</string>
     <string name="license_section_fonts">Шрифты</string>
     <string name="license_text_error">Не удалось загрузить текст лицензии.</string>
-    <string name="license_full">Полная лицензия: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Полная лицензия: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Условия использования</string>
     <string name="terms_subtitle">Правила использования</string>
     <string name="privacy_subtitle">Остаётся на вашем устройстве</string>
@@ -199,7 +199,7 @@
 
 АВТОМАТИЧЕСКИЕ КОПИИ
 При включении полная копия записывается по выбранному расписанию в выбранную папку; хранятся последние семь автоматических копий. Ручные экспорты никогда не удаляются. Планирование использует локальный планировщик заданий WorkManager; обращения к сервисам Google не производятся.</string>
-    <string name="license_third_party">Полные уведомления третьих сторон: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Полные уведомления третьих сторон: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Экспорт заметок</string>
     <string name="archive_export_success">Архив сохранён</string>
     <string name="archive_export_failed">Не удалось сохранить архив</string>

@@ -160,7 +160,7 @@
     <string name="license_section_icons">Icônes</string>
     <string name="license_section_fonts">Polices</string>
     <string name="license_text_error">Impossible de charger le texte de la licence.</string>
-    <string name="license_full">Licence complète : [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Licence complète : [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Conditions d\'utilisation</string>
     <string name="terms_subtitle">Règles d\'utilisation</string>
     <string name="privacy_subtitle">Reste sur votre appareil</string>
@@ -199,7 +199,7 @@
 
 SAUVEGARDES AUTOMATIQUES
 Si vous les activez, une sauvegarde complète est écrite selon la fréquence choisie dans le dossier sélectionné ; les sept dernières sauvegardes automatiques sont conservées. Vos exports manuels ne sont jamais supprimés. La planification utilise WorkManager, un ordonnanceur local ; aucun service Google n\'est contacté.</string>
-    <string name="license_third_party">Avis complets tiers : [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Avis complets tiers : [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exporter les notes</string>
     <string name="archive_export_success">Archives enregistrées</string>
     <string name="archive_export_failed">Impossible d\'enregistrer les archives</string>

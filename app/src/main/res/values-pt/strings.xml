@@ -139,7 +139,7 @@
     <string name="license_section_icons">Ícones</string>
     <string name="license_section_fonts">Fontes</string>
     <string name="license_text_error">Não foi possível carregar o texto da licença.</string>
-    <string name="license_full">Licença completa: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Licença completa: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Termos e condições</string>
     <string name="terms_subtitle">Regras de uso</string>
     <string name="privacy_subtitle">Fica no seu dispositivo</string>
@@ -204,7 +204,7 @@ A verificação de atualizações contata o GitHub uma vez na inicialização qu
 
 BACKUPS AUTOMÁTICOS
 Quando ativados, um backup completo é gravado conforme a frequência escolhida na pasta selecionada; os últimos sete backups automáticos são mantidos. As exportações manuais nunca são removidas. O agendamento usa o WorkManager, um agendador local; nenhum serviço do Google é contactado.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exportar notas</string>
     <string name="archive_export_success">Arquivo salvo</string>
     <string name="archive_export_failed">Não foi possível salvar o arquivo</string>

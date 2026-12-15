@@ -139,7 +139,7 @@
     <string name="license_section_icons">Icons</string>
     <string name="license_section_fonts">Fonts</string>
     <string name="license_text_error">Couldn’t load the license text.</string>
-    <string name="license_full">Full License: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Full License: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Terms &amp; Conditions</string>
     <string name="terms_subtitle">Usage rules</string>
     <string name="privacy_subtitle">Stays on your device</string>
@@ -178,7 +178,7 @@
 
 AUTOMATIC BACKUPS
 When enabled, a full backup is written on your chosen schedule to the folder you picked; the last seven automatic backups are kept. Manual exports are never removed. Scheduling uses WorkManager, a local job scheduler; no Google service is contacted.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Export notes</string>
     <string name="archive_export_success">Archive saved</string>
     <string name="archive_export_failed">Could not save archive</string>

@@ -139,7 +139,7 @@
     <string name="license_section_icons">Ikony</string>
     <string name="license_section_fonts">Typy písma</string>
     <string name="license_text_error">Text licencie sa nepodarilo načítať.</string>
-    <string name="license_full">Úplné znenie licencie: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Úplné znenie licencie: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Podmienky používania</string>
     <string name="terms_subtitle">Pravidlá používania</string>
     <string name="privacy_subtitle">Vaše údaje zostávajú v zariadení</string>
@@ -178,7 +178,7 @@
 
 AUTOMATICKÉ ZÁLOHY
 Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného priečinka; uchováva sa posledných sedem automatických záloh. Ručné exporty sa nikdy neodstraňujú. Plánovanie používa lokálny plánovač úloh WorkManager; nekontaktuje sa žiadna služba Google.</string>
-    <string name="license_third_party">Úplné znenie licencií tretích strán: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Úplné znenie licencií tretích strán: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Exportovať poznámky</string>
     <string name="archive_export_success">Archív bol uložený</string>
     <string name="archive_export_failed">Archív sa nepodarilo uložiť</string>

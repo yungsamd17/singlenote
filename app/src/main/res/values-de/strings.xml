@@ -160,7 +160,7 @@
     <string name="license_section_icons">Symbole</string>
     <string name="license_section_fonts">Schriften</string>
     <string name="license_text_error">Der Lizenztext konnte nicht geladen werden.</string>
-    <string name="license_full">Vollständige Lizenz: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Vollständige Lizenz: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Nutzungsbedingungen</string>
     <string name="terms_subtitle">Nutzungsregeln</string>
     <string name="privacy_subtitle">Bleibt auf deinem Gerät</string>
@@ -199,7 +199,7 @@
 
 AUTOMATISCHE SICHERUNGEN
 Bei Aktivierung wird eine vollständige Sicherung nach dem gewählten Zeitplan in den ausgewählten Ordner geschrieben; die letzten sieben automatischen Sicherungen bleiben erhalten. Manuelle Exporte werden nie gelöscht. Die Planung nutzt den lokalen WorkManager-Aufgabenplaner; es wird kein Google-Dienst kontaktiert.</string>
-    <string name="license_third_party">Vollständige Drittanbieter-Hinweise: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Vollständige Drittanbieter-Hinweise: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Notizen exportieren</string>
     <string name="archive_export_success">Archiv gespeichert</string>
     <string name="archive_export_failed">Archiv konnte nicht gespeichert werden</string>

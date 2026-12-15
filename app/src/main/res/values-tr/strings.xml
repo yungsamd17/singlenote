@@ -139,7 +139,7 @@
     <string name="license_section_icons">Simgeler</string>
     <string name="license_section_fonts">Yazı tipleri</string>
     <string name="license_text_error">Lisans metni yüklenemedi.</string>
-    <string name="license_full">Tam lisans: [github.com/yungsamd17/singlenote/blob/main/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
+    <string name="license_full">Tam lisans: [github.com/…/LICENSE](https://github.com/yungsamd17/singlenote/blob/main/LICENSE)</string>
     <string name="terms_title">Koşullar ve Hükümler</string>
     <string name="terms_subtitle">Kullanım kuralları</string>
     <string name="privacy_subtitle">Cihazınızda kalır</string>
@@ -204,7 +204,7 @@ Güncelleme denetimi, "Başlatma sırasında güncellemeleri denetle" açıksa (
 
 OTOMATİK YEDEKLER
 Etkinleştirildiğinde, seçilen sıklıkta tam yedek seçilen klasöre yazılır; son yedi otomatik yedek saklanır. Elle yapılan dışa aktarımlar asla silinmez. Zamanlama, yerel bir iş zamanlayıcı olan WorkManager\'ı kullanır; hiçbir Google servisine başvurulmaz.</string>
-    <string name="license_third_party">Full third-party notices: [github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
+    <string name="license_third_party">Full third-party notices: [github.com/…/THIRD_PARTY_LICENSES.md](https://github.com/yungsamd17/singlenote/blob/main/THIRD_PARTY_LICENSES)</string>
     <string name="export_archive">Notları dışa aktar</string>
     <string name="archive_export_success">Arşiv kaydedildi</string>
     <string name="archive_export_failed">Arşiv kaydedilemedi</string>
