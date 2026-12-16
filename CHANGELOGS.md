@@ -10,12 +10,20 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+### Fixed
+
+## [1.3.1] - 2026-12-16
+
+### Changed
+
 - **Restore backup.** The full-backup restore row and its dialog are now titled **Restore backup** instead of **Restore from file**, and the row uses the same import icon as the dialog and the notes-only import. The Export notes only dialog likewise uses the upload icon from its row instead of the import icon.
 - **Archive swipe exit.** Releasing a swiped archived card past its commit point now animates the card fully off screen and collapses its height — the notes below slide up following the shrink — before restore or delete actually happens and the Undo snackbar shows. Releasing short of the point still springs the card back. The Delete icon also moved to after the **Delete** label, so it is the first thing seen when swiping a card left.
 
 ### Fixed
 
 - **Archive layout no longer jumps.** Deleting or restoring down to one note shrinks and fades the search bar out smoothly after the card exit finishes instead of shifting the whole screen (the bar stays while a query is typed or the field is focused), date section headers animate as sections appear or lose their last note, and the empty-archive message crossfades in once the list settles.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.3.1) · [Changes since v1.3.0](https://github.com/yungsamd17/singlenote/compare/v1.3.0...v1.3.1)
 
 ## [1.3.0] - 2026-12-15
 
