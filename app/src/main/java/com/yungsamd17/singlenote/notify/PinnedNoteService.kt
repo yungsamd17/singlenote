@@ -59,8 +59,12 @@ class PinnedNoteService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(getString(R.string.notification_pinned_title))
             .setContentText(getString(R.string.notification_hidden_body))
-            .setOngoing(true)
+            // Not ongoing, like the real pinned post it is about to be
+            // replaced by: swiping it away must dismiss and unpin instead
+            // of springing back on ROMs that honour the ongoing flag.
+            .setOngoing(false)
             .setOnlyAlertOnce(true)
+            .setDeleteIntent(PinActionReceiver.dismissIntent(this))
             .build()
 
     private fun promote(notification: Notification) {
