@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -513,11 +512,16 @@ fun NoteScreen(
         modifier = Modifier.graphicsLayer { translationX = limitShake.value.dp.toPx() },
         // Lifted above the 88dp bottom bar (and the keyboard via
         // imePadding) so limit hints never cover Done or the actions.
+        // No navigationBarsPadding: Scaffold already places the host above
+        // the bottom window inset once — the same single inset the bottom
+        // bar's content padding applies — so the snackbar sits the same
+        // small gap above the buttons on 3-button-nav devices (OPPO,
+        // ~48dp inset) as on gesture-nav ones (near-zero inset). Adding
+        // the inset again here floated it a navigation-bar too high.
         snackbarHost = {
             SwipeableSnackbarHost(
                 snackbarHostState,
                 modifier = Modifier
-                    .navigationBarsPadding()
                     .imePadding()
                     .padding(bottom = 88.dp)
             )
