@@ -27,6 +27,11 @@ The bottom action follows keyboard insets. Keyboard dismissal keeps the input
 connection focused until the keyboard is fully closed and settled. A quick
 reopen cancels pending focus clearing. Preserve the Done/Pinned fade timing when
 changing layout; early focus clearing can change the keyboard layout mid-dismissal.
+The editor more menu shares its design with the archive menu (see Archive
+below) and measures its width from the longest label in the current language
+and font scale — 208dp minimum, capped at 280dp and three quarters of the
+screen width — so slightly longer labels stay
+on one line and only wrap past the maximum.
 
 Pressing Enter on a list item continues the list on the next line:
 `- item` inserts `- `, and `1. item` inserts the next number (`2. `).
@@ -58,8 +63,8 @@ language panel with the same choices as Settings; the choice is previewed
 immediately and applied when the intro closes, so the first switch does not
 restart it. Page 2 mirrors the appearance controls (theme, accent swatches,
 AMOLED, note font and text size) with a live preview in the widget's own look
-(accent brand title over the note text) at a fixed height, so changing font or
-size reflows only the sample text inside the card; page 3 remakes the real
+(accent brand title over the note text) at a 120dp minimum height that grows
+with font size and line spacing so the sample text is never clipped; page 3 remakes the real
 pinned notification (launcher icon, title, note text, Open/New note/Edit pill
 actions, fixed type that ignores note font settings) and wires the notification
 and lock-screen switches; page 4 shows the same widget-look card and summarizes
@@ -103,7 +108,7 @@ Switch cards toggle across their full row; disabled controls are dimmed and iner
 | Page | Controls and behavior |
 |---|---|
 | Appearance | Existing theme/accent choices, wallpaper colors on Android 12+, pure-black dark background, and one **App icon & widget** section: the launcher icon (default or accent, plus the wallpaper color on Android 12+), a **Customize widget** row and an **Add widget to home screen** row (dashboard-customize icon). The customize screen, titled **Customize widget**, shows the widget preview, the same style rows and a save FAB only when the style is dirty. Changing the note or app font refreshes widgets immediately |
-| Typography | App font (system, Google Sans Flex, Inter, Roboto Slab); font type (default/mono/serif/use app font), text size and line spacing in one Note section; then a separate Note preview section with its own card. The preview has a fixed height and is clipped, so changing size or spacing updates it in place without moving any buttons or cards. The chosen note font is used by the editor, archive and widget |
+| Typography | App font (system, Google Sans Flex, Inter, Roboto Slab); font type (default/mono/serif/use app font), text size and line spacing in one Note section; then a separate Note preview section with its own card. The preview card has a 140dp minimum height and grows with the chosen text size and line spacing (and with wrapped sample text in longer languages), so the last line is never clipped. The chosen note font is used by the editor, archive and widget |
 | Language | Translation contribution link; System plus English, then the rest alphabetically by their English name (Deutsch, Español, Français, Italiano, Nederlands, Polski, Português (Brasil), Русский, Slovenčina, Türkçe) with Chinese (Simplified) last, each row with a round region badge, the English name on top of the native one and a check mark in a light accent tint in the badge of the selected row. The hub row names the language in use: "System (English)" while the app follows the device, the language name when one is picked explicitly. Picking "Your device language" always takes effect, even when the device already runs that language |
 | Notifications | Pinned notification and lock-screen content; lock-screen switches are disabled when notifications are off. A **Note notification** section holds **Pinned notification**, **Notification title** and **Edit action behavior**, followed by a **Lock screen** section holding **Hide pinned notification** and **Hide note until unlocked**. **Pinned notification** describes that swiping the notification away unpins the note (it does not respawn), and the channel is silent. **Hide pinned notification** (off by default) hides the whole notification on the lock screen; **Hide note until unlocked** hides the content behind a placeholder and is disabled while **Hide pinned notification** is on, as well as when notifications are off. **Edit action behavior** is New note (default), Add to note or Off: with an action chosen the notification gains an **Edit** button with an inline reply field. The reply edits the note in a background receiver without opening the app; New note archives the note on screen when it has content (an empty note is replaced instead of archived) and starts the reply as a new note, Add to note appends on a new line. The pinned notification also carries **Open** and **New note** actions; quick capture archives the note on screen (never deletes it) and opens an empty editor with the cursor in it. A pinned note stays pinned: the new note takes over the notification |
 | Backup & restore | A Last backup card shows the newest run, whether it was manual or automatic, and warns when scheduled backups are overdue. Toggles for what to include (active note, archive, app settings, widget settings) and what to restore; create a timestamped `singlenote-manual-…` JSON file through the document picker (scheduled ones are `singlenote-scheduled-…`); the **Restore backup** row and its dialog, which share the title, restore with a Merge/Replace choice; notes-only JSON/text export (`singlenote-notes-…`, active note first) and import retained for compatibility. Each action's dialog carries a longer description than its one-line card. Scheduled backup stays off with a "choose a folder" hint until a destination folder is picked. Import files are size-capped and notes are deduplicated before writing. The Privacy screen carries the matching file-storage notice |
@@ -143,11 +148,20 @@ Archive cards show relative archive or edit times and support persisted sort
 choices. The search filters the cards as you type; clearing or closing it fades
 the filtered-out cards back in instead of popping them onto the screen. The more
 menu links to Backup & restore, where notes-only JSON/text import and export live;
-the format is described in [ARCHIVE.md](ARCHIVE.md).
+the format is described in [ARCHIVE.md](ARCHIVE.md). The menu uses the same
+design and label-measured width as the editor more menu: inset rounded rows,
+bodyLarge labels and trailing icons that dim with disabled items, growing from
+208dp up to a cap of 280dp and three quarters of the screen width, so labels
+fit on one line in the current language while genuinely long ones wrap
+between words in a normally sized menu.
 
 App snackbars use rounded pill styling and a slightly lighter tonal action
 button. Undo is offered for reversible note operations. The About update snackbar
-uses the same styling and keeps its Download action.
+uses the same styling and keeps its Download action. Snackbar placement counts
+the bottom window inset exactly once (Scaffold's own placement): the editor
+snackbar sits a small fixed gap above the 88dp bottom bar, and screens without
+one sit a small gap above the navigation bar, in both gesture and button
+navigation — the host modifiers must not add `navigationBarsPadding()` again.
 
 ## Widget
 
