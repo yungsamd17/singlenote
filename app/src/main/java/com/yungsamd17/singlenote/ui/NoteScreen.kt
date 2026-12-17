@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.isImeVisible
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -74,7 +73,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -514,11 +512,16 @@ fun NoteScreen(
         modifier = Modifier.graphicsLayer { translationX = limitShake.value.dp.toPx() },
         // Lifted above the 88dp bottom bar (and the keyboard via
         // imePadding) so limit hints never cover Done or the actions.
+        // No navigationBarsPadding: Scaffold already places the host above
+        // the bottom window inset once — the same single inset the bottom
+        // bar's content padding applies — so the snackbar sits the same
+        // small gap above the buttons on 3-button-nav devices (OPPO,
+        // ~48dp inset) as on gesture-nav ones (near-zero inset). Adding
+        // the inset again here floated it a navigation-bar too high.
         snackbarHost = {
             SwipeableSnackbarHost(
                 snackbarHostState,
                 modifier = Modifier
-                    .navigationBarsPadding()
                     .imePadding()
                     .padding(bottom = 88.dp)
             )
@@ -559,6 +562,13 @@ fun NoteScreen(
                                 contentDescription = stringResource(R.string.more_options)
                             )
                         }
+                        // The width follows the longest label in the current
+                        // language/font scale (208dp floor, capped) so a
+                        // slightly longer label grows the menu onto one line
+                        // instead of wrapping; it only wraps past the cap.
+                        val shareLabel = stringResource(R.string.menu_share)
+                        val copyLabel = stringResource(R.string.menu_copy)
+                        val settingsLabel = stringResource(R.string.menu_settings)
                         DropdownMenu(
                             expanded = menuOpen,
                             onDismissRequest = { menuOpen = false },
@@ -566,104 +576,54 @@ fun NoteScreen(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             shadowElevation = 8.dp,
                             tonalElevation = 0.dp,
-                            // Fixed width a tad under the upstream 220dp floor,
-                            // so the menu never grows wider than before.
-                            modifier = Modifier.widthIn(min = 208.dp, max = 208.dp)
+                            modifier =
+                                appOverflowMenuWidthModifier(
+                                    listOf(shareLabel, copyLabel, settingsLabel)
+                                ),
                         ) {
-                            // Inset, rounded press state like the app's other
-                            // rows: the ripple stops short of the menu edges
-                            // instead of filling it edge to edge. The 48dp
-                            // rows also keep the menu a tad shorter than
-                            // upstream despite the divider and the insets.
-                            val menuItemModifier = Modifier
-                                .padding(horizontal = 8.dp, vertical = 1.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .heightIn(min = 48.dp)
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(R.string.menu_share),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
+                            AppOverflowMenuItem(
+                                text = shareLabel,
+                                trailingIcon = { tint ->
+                                    Icon(Icons.Outlined.Share, contentDescription = null, tint = tint)
                                 },
-                                trailingIcon = {
-                                    Icon(
-                                        Icons.Outlined.Share,
-                                        contentDescription = null,
-                                        // Disabled items dim their text
-                                        // automatically, but an explicit tint
-                                        // would stay bright — match it so the
-                                        // icon dims with the option.
-                                        tint = if (hasContent) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                                alpha = 0.38f
-                                            )
-                                        }
-                                    )
-                                },
-                                modifier = menuItemModifier,
-                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 enabled = hasContent,
                                 onClick = {
                                     menuOpen = false
                                     shareNote(context, text)
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(R.string.menu_copy),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
                                 },
-                                trailingIcon = {
+                            )
+                            AppOverflowMenuItem(
+                                text = copyLabel,
+                                trailingIcon = { tint ->
                                     Icon(
                                         Icons.Outlined.ContentCopy,
                                         contentDescription = null,
-                                        // Same disabled-dim match as Share above.
-                                        tint = if (hasContent) {
-                                            MaterialTheme.colorScheme.onSurfaceVariant
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                                alpha = 0.38f
-                                            )
-                                        }
+                                        tint = tint,
                                     )
                                 },
-                                modifier = menuItemModifier,
-                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 enabled = hasContent,
                                 onClick = {
                                     menuOpen = false
                                     copyNoteWithFeedback()
-                                }
+                                },
                             )
                             HorizontalDivider(
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
+                                color = MaterialTheme.colorScheme.outlineVariant,
                             )
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        stringResource(R.string.menu_settings),
-                                        style = MaterialTheme.typography.bodyLarge
-                                    )
-                                },
-                                trailingIcon = {
+                            AppOverflowMenuItem(
+                                text = settingsLabel,
+                                trailingIcon = { tint ->
                                     Icon(
                                         Icons.Outlined.Settings,
                                         contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                        tint = tint,
                                     )
                                 },
-                                modifier = menuItemModifier,
-                                contentPadding = PaddingValues(horizontal = 8.dp),
                                 onClick = {
                                     menuOpen = false
                                     onOpenSettings()
-                                }
+                                },
                             )
                         }
                     }

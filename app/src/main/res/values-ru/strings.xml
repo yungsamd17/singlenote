@@ -281,9 +281,9 @@
     <string name="diagnostics_widget_update">Обновить виджеты</string>
     <string name="diagnostics_widget_update_requested">Обновление виджета запрошено</string>
     <string name="diagnostics_widget_update_failed">Ошибка обновления виджета: %1$s</string>
-    <string name="settings_backup">Резервное копирование и восстановление</string>
+    <string name="settings_backup">Бэкап и восстановление</string>
     <string name="settings_backup_summary">Заметки, настройки и виджеты</string>
-    <string name="backup_title">Резервное копирование и восстановление</string>
+    <string name="backup_title">Бэкап и восстановление</string>
     <string name="backup_status_last">Последняя копия</string>
     <string name="backup_status_footer">Резервные копии — это обычные файлы, сохранённые там, где вы выберете. Ничего не загружается, поэтому храните их в надёжном месте.</string>
     <string name="backup_status_no_backup">Копий пока нет</string>

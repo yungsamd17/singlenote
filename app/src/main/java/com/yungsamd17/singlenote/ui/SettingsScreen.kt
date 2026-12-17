@@ -65,7 +65,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -487,9 +486,11 @@ fun SettingsScreen(
                         },
                     )
                 )
-                // Its own section and its own card, under Note. Fixed height
-                // + clip so changing text size or spacing updates the preview
-                // in place without moving any buttons or cards.
+                // Its own section and its own card, under Note. The 140dp
+                // card height is a minimum, not a fixed height: at a large
+                // text size or wide line spacing the sample text needs more
+                // room (it wraps in longer languages too), and the card
+                // grows with it instead of clipping the last line.
                 SettingsSectionHeader(stringResource(R.string.settings_note_preview))
                 SettingsGroup(
                     listOf({
@@ -504,8 +505,7 @@ fun SettingsScreen(
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier
                                 .padding(16.dp)
-                                .height(140.dp)
-                                .clip(RoundedCornerShape(12.dp)),
+                                .heightIn(min = 108.dp),
                         )
                     })
                 )

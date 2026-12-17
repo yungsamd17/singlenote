@@ -8,11 +8,14 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -41,8 +44,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yungsamd17.singlenote.R
@@ -123,46 +129,140 @@ fun DiagnosticsDialog(onDismiss: () -> Unit, onTestUpdate: () -> Unit) {
                         )
                     }
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    FilledTonalButton(
-                        onClick = {
-                            refreshing = true
-                            scope.launch {
-                                val error =
-                                    runCatching { refreshSinglenoteWidgets(context) }
-                                        .exceptionOrNull()
-                                if (error != null) Diagnostics.failure("widget", error)
-                                reload()
-                                refreshing = false
-                                Toast.makeText(
-                                    context,
-                                    if (error == null) {
-                                        context.getString(R.string.diagnostics_widget_update_requested)
-                                    } else {
-                                        context.getString(R.string.diagnostics_widget_update_failed, error.javaClass.simpleName)
-                                    },
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            }
-                        },
-                        enabled = !refreshing,
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = null)
-                        Text(stringResource(R.string.diagnostics_widget_update), modifier = Modifier.padding(start = 8.dp))
+                // The two actions sit side by side only when both labels
+                // actually fit on one line at the current language and font
+                // scale. Longer translations (e.g. Slovak) or larger text
+                // stack them full-width instead of squeezing each label
+                // into a narrow button where it wraps mid-word into a tall
+                // oval. Stacked, a label may still wrap between words onto
+                // a second line, but never inside one.
+                val widgetLabel = stringResource(R.string.diagnostics_widget_update)
+                val testUpdateLabel = stringResource(R.string.diagnostics_test_update)
+                val onRefreshWidgets: () -> Unit = {
+                    refreshing = true
+                    scope.launch {
+                        val error =
+                            runCatching { refreshSinglenoteWidgets(context) }
+                                .exceptionOrNull()
+                        if (error != null) Diagnostics.failure("widget", error)
+                        reload()
+                        refreshing = false
+                        Toast.makeText(
+                            context,
+                            if (error == null) {
+                                context.getString(R.string.diagnostics_widget_update_requested)
+                            } else {
+                                context.getString(R.string.diagnostics_widget_update_failed, error.javaClass.simpleName)
+                            },
+                            Toast.LENGTH_SHORT,
+                        ).show()
                     }
-                    FilledTonalButton(
-                        onClick = {
-                            onDismiss()
-                            onTestUpdate()
-                        },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        Icon(Icons.Outlined.BugReport, contentDescription = null)
-                        Text(stringResource(R.string.diagnostics_test_update), modifier = Modifier.padding(start = 8.dp))
+                }
+                val onTestUpdateClick: () -> Unit = {
+                    onDismiss()
+                    onTestUpdate()
+                }
+                val measurer = rememberTextMeasurer()
+                val density = LocalDensity.current
+                val labelStyle = MaterialTheme.typography.labelLarge
+                // Button chrome around the label in either layout: 12dp
+                // content padding on each side, the 18dp icon and a 6dp gap.
+                val buttonChrome = 48.dp
+                fun requiredButtonWidth(label: String) =
+                    buttonChrome +
+                        with(density) {
+                            measurer
+                                .measure(AnnotatedString(label), labelStyle, maxLines = 1)
+                                .size
+                                .width
+                                .toDp()
+                        }
+                val compactContentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val sideBySide =
+                        requiredButtonWidth(widgetLabel) +
+                            requiredButtonWidth(testUpdateLabel) +
+                            8.dp <= maxWidth
+                    if (sideBySide) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilledTonalButton(
+                                onClick = onRefreshWidgets,
+                                enabled = !refreshing,
+                                contentPadding = compactContentPadding,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    widgetLabel,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(start = 6.dp),
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = onTestUpdateClick,
+                                contentPadding = compactContentPadding,
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.BugReport,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    testUpdateLabel,
+                                    maxLines = 1,
+                                    softWrap = false,
+                                    modifier = Modifier.padding(start = 6.dp),
+                                )
+                            }
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            FilledTonalButton(
+                                onClick = onRefreshWidgets,
+                                enabled = !refreshing,
+                                contentPadding = compactContentPadding,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    widgetLabel,
+                                    maxLines = 2,
+                                    modifier = Modifier.padding(start = 6.dp),
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = onTestUpdateClick,
+                                contentPadding = compactContentPadding,
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Icon(
+                                    Icons.Outlined.BugReport,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    testUpdateLabel,
+                                    maxLines = 2,
+                                    modifier = Modifier.padding(start = 6.dp),
+                                )
+                            }
+                        }
                     }
                 }
             }

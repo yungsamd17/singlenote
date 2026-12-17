@@ -66,7 +66,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -334,12 +333,54 @@ fun ArchiveScreen(
                         ) {
                             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.archive_more))
                         }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false },
-                            shape = RoundedCornerShape(28.dp), containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                            shadowElevation = 8.dp, tonalElevation = 0.dp, modifier = Modifier.widthIn(min = 220.dp)) {
-                            DropdownMenuItem(text = { Text(stringResource(R.string.archive_sort)) }, trailingIcon = { Icon(painterResource(R.drawable.ic_symbol_sort), null) }, onClick = { menuOpen = false; showSort = true })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.settings_backup)) }, trailingIcon = { Icon(painterResource(R.drawable.ic_symbol_upload), null) }, onClick = { menuOpen = false; onOpenBackup() })
-                            DropdownMenuItem(text = { Text(stringResource(R.string.clear_archive)) }, enabled = sortedNotes.isNotEmpty(), trailingIcon = { Icon(Icons.Outlined.Delete, null) }, onClick = { menuOpen = false; showClearDialog = true })
+                        // Same shared menu as the editor: inset rounded rows,
+                        // bodyLarge labels, and a width that follows the
+                        // longest label in the current language/font scale.
+                        val sortLabel = stringResource(R.string.archive_sort)
+                        val backupLabel = stringResource(R.string.settings_backup)
+                        val clearLabel = stringResource(R.string.clear_archive)
+                        DropdownMenu(
+                            expanded = menuOpen,
+                            onDismissRequest = { menuOpen = false },
+                            shape = RoundedCornerShape(28.dp),
+                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            shadowElevation = 8.dp,
+                            tonalElevation = 0.dp,
+                            modifier =
+                                appOverflowMenuWidthModifier(
+                                    listOf(sortLabel, backupLabel, clearLabel)
+                                ),
+                        ) {
+                            AppOverflowMenuItem(
+                                text = sortLabel,
+                                trailingIcon = { tint ->
+                                    Icon(
+                                        painterResource(R.drawable.ic_symbol_sort),
+                                        contentDescription = null,
+                                        tint = tint,
+                                    )
+                                },
+                                onClick = { menuOpen = false; showSort = true },
+                            )
+                            AppOverflowMenuItem(
+                                text = backupLabel,
+                                trailingIcon = { tint ->
+                                    Icon(
+                                        painterResource(R.drawable.ic_symbol_upload),
+                                        contentDescription = null,
+                                        tint = tint,
+                                    )
+                                },
+                                onClick = { menuOpen = false; onOpenBackup() },
+                            )
+                            AppOverflowMenuItem(
+                                text = clearLabel,
+                                trailingIcon = { tint ->
+                                    Icon(Icons.Outlined.Delete, contentDescription = null, tint = tint)
+                                },
+                                enabled = sortedNotes.isNotEmpty(),
+                                onClick = { menuOpen = false; showClearDialog = true },
+                            )
                         }
                     }
                 },

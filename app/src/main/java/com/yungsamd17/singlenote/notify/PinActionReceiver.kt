@@ -12,12 +12,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /**
- * Handles a user dismissing the pinned notification from the shade. Some
- * skins let ongoing notifications be swiped away; that is treated as an
- * explicit unpin, so the note stays unpinned instead of the notification
- * respawning. The delete intent fires only on user dismissal, never on a
- * programmatic cancel, so this cannot unpin a note the user never dismissed.
- * Work runs on IO with goAsync held so the process survives the write.
+ * Handles a user dismissing the pinned notification from the shade. The
+ * post is deliberately not ongoing, so the swipe dismisses it on every
+ * ROM (ongoing posts just spring back on some, e.g. ColorOS 13); that is
+ * treated as an explicit unpin, so the note stays unpinned instead of the
+ * notification respawning. The delete intent fires only on user dismissal,
+ * never on a programmatic cancel, so this cannot unpin a note the user
+ * never dismissed. Work runs on IO with goAsync held so the process
+ * survives the write.
  */
 class PinActionReceiver : BroadcastReceiver() {
 

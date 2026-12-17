@@ -3,7 +3,6 @@ package com.yungsamd17.singlenote.ui
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -30,9 +29,16 @@ internal val AppCardShape = RoundedCornerShape(28.dp)
 /**
  * Shared snackbar placement for screens with no bottom action bar. Screens
  * that do have one (the editor) lift the bar higher with their own modifier.
+ *
+ * No navigationBarsPadding here: Material3's Scaffold already places the
+ * snackbar host above the bottom window inset (its default systemBars
+ * contentWindowInsets), exactly once. Adding the navigation-bar inset
+ * again double-counts it — invisible on gesture-navigation phones where
+ * the inset is near zero, but on 3-button-nav devices (e.g. ColorOS) it
+ * floated the snackbar a whole navigation-bar height too high. The
+ * Scaffold's single inset is what makes the spacing the same everywhere.
  */
 internal val AppSnackbarHostModifier: Modifier = Modifier
-    .navigationBarsPadding()
     .imePadding()
     .padding(bottom = 16.dp)
 

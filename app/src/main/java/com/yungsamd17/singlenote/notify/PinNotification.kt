@@ -349,11 +349,19 @@ object PinNotification {
             .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setVisibility(visibility)
-            .setOngoing(true)
+            // Deliberately not ongoing: an ongoing notification cannot be
+            // swiped away on ROMs that honour the flag in the shade
+            // (ColorOS 13 springs it straight back), so the swipe-to-unpin
+            // gesture would never fire its delete intent there. Without the
+            // flag the swipe dismisses the post on every ROM and the delete
+            // intent below unpins the note, which also stops the foreground
+            // service. The title, visibility and public version are
+            // unchanged, so the note stays pinned on the lock screen and in
+            // the shade exactly as before until the user dismisses it.
+            .setOngoing(false)
             .setOnlyAlertOnce(true)
-            // Some skins let ongoing notifications be swiped away. That is a
-            // deliberate unpin, not a glitch to undo: the pin stays off until
-            // the user pins the note again.
+            // Swiping away is a deliberate unpin, not a glitch to undo: the
+            // pin stays off until the user pins the note again.
             .setDeleteIntent(PinActionReceiver.dismissIntent(context))
             .setShowWhen(false)
             .setContentIntent(openIntent)

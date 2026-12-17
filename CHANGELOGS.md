@@ -12,6 +12,13 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Diagnostics buttons no longer break up in longer translations.** The hidden diagnostics dialog measures its two actions: **Update widgets** and **Test update** sit side by side only when both fit on one line, and stack full-width otherwise, so longer labels (such as Slovak at large text size) wrap between words instead of breaking mid-word into tall oval buttons.
+- **Typography preview no longer clips its last line.** The Note preview card in Settings → Typography (and the onboarding widget preview) now has a minimum height that grows with the chosen text size and line spacing, instead of a fixed height that cut the sample text off.
+- **Menus fit their language without taking over the screen.** The editor and archive more-menu widths follow the longest label in the current language and font scale (208dp minimum, capped at 280dp and three quarters of the screen width), so labels that are slightly longer — such as Slovak **Kopírovať poznámku** — stay on a single line instead of wrapping. Genuinely long labels wrap between words inside a normally sized menu instead of ballooning it across most of the screen, and the Russian backup label was shortened accordingly.
+- **Archive menu matches the editor menu.** The archive overflow menu now uses the same design as the editor's: inset rounded rows with a 48dp minimum height, bodyLarge labels, trailing icons that dim with disabled items, and the same label-measured width.
+- **Swiping the pinned notification away unpins it everywhere.** The pinned post is no longer marked ongoing, which on ROMs that honour the flag in the shade (such as ColorOS) made the swipe spring straight back and the unpin never fire. Lock-screen visibility and notification content are unchanged.
+- **Snackbar spacing is the same in gesture and button navigation.** The navigation-bar inset was counted twice for the snackbar host — once by Scaffold and once by its own padding — so with button navigation the snackbar floated a navigation-bar height above the bottom buttons. The duplicate inset is gone, leaving the same small gap in both navigation modes.
+
 ## [1.3.1] - 2026-12-16
 
 ### Changed
