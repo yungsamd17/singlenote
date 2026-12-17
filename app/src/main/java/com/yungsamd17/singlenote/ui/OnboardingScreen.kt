@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -1157,9 +1158,10 @@ private fun CustomizePage(
  * colour ("Single" bold, the rest medium), then the note text in the
  * font/size being previewed.
  *
- * Fixed height on both pages on purpose: the sample text grows and
- * truncates inside the card when the font or size changes, instead of
- * pushing everything below it down the page.
+ * A 120dp minimum height on both pages: the card keeps its usual size at
+ * normal sizes, but grows when a large font size or wide line spacing
+ * needs more room, instead of clipping the sample text's last line.
+ * The text itself stays capped at two lines.
  */
 @Composable
 private fun WidgetPreviewCard(
@@ -1169,7 +1171,7 @@ private fun WidgetPreviewCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .height(120.dp)
+            .heightIn(min = 120.dp)
             .clip(RoundedCornerShape(16.dp))
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(14.dp),
