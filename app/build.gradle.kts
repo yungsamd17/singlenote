@@ -108,6 +108,9 @@ ksp {
 }
 
 dependencies {
+    // The generator module that produces the shipped Baseline Profile; the
+    // androidx.baselineprofile plugin wires it into :app:generateBaselineProfile.
+    baselineProfile(project(":baselineprofile"))
     implementation(libs.androidx.core.ktx)
     // Installs the baseline profile shipped in the APK on first launch after
     // install/update, so the profile applies before ART compiles the hot paths.
