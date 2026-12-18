@@ -136,7 +136,6 @@ class LinkTextToolbar(
     }
 }
 
-/** A shown menu: the selection rect it anchors to and the actions it offers. */
 private data class LinkMenuState(
     val rect: Rect,
     val onCopyRequested: (() -> Unit)?,

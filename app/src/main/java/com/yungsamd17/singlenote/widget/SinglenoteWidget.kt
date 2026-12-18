@@ -192,7 +192,6 @@ internal suspend fun renderSinglenoteWidgetsInProcess(context: Context) {
     }
 }
 
-/** The ids of the Singlenote widgets on the home screen. */
 private suspend fun widgetIdsOf(context: Context): IntArray =
     withContext(Dispatchers.IO) {
         AppWidgetManager.getInstance(context)
@@ -235,7 +234,6 @@ private suspend fun clearStuckGlanceSession(context: Context, appWidgetId: Int) 
     }
 }
 
-/** The states of the worker Glance enqueued for this widget. */
 private suspend fun glanceWorkStates(context: Context, appWidgetId: Int): List<WorkInfo.State> =
     withContext(Dispatchers.IO) {
         runCatching {
@@ -246,7 +244,6 @@ private suspend fun glanceWorkStates(context: Context, appWidgetId: Int): List<W
         }.onFailure { Diagnostics.failure("widget", it) }.getOrDefault(emptyList())
     }
 
-/** The unique work name Glance uses for the worker of a widget. */
 private fun glanceWorkName(appWidgetId: Int): String = "appWidget-$appWidgetId"
 
 /**
@@ -301,11 +298,6 @@ private suspend fun renderWidgetInProcess(
                             brand = brand,
                             appDynamicColors = appDynamic,
                             appMonochrome = appMonochrome,
-                            // From Android 12 on, the list items travel with the
-                            // RemoteViews, so the widget scrolls like the one
-                            // Glance renders. Older versions need a bound
-                            // collection service, which a one-shot render
-                            // cannot provide: there the note is one text block.
                             scrollable = canRenderListInProcess,
                         )
                     }
@@ -321,7 +313,6 @@ private suspend fun renderWidgetInProcess(
         false
     }
 
-/** A widget size in pixels. */
 internal data class WidgetSizePx(val width: Int, val height: Int)
 
 /**

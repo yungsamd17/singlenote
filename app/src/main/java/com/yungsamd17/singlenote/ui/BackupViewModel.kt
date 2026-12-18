@@ -58,7 +58,6 @@ data class AutoBackupState(
     val lastAnyAt: Long?
         get() = BackupTimestamps(lastManualAt, lastScheduledAt).lastAnyAt
 
-    /** True when the newest backup came from the schedule. */
     val lastAnyWasScheduled: Boolean
         get() = BackupTimestamps(lastManualAt, lastScheduledAt).lastAnyWasScheduled
 }
@@ -268,7 +267,6 @@ class BackupViewModel(
         )
     }
 
-    /** Persists a persisted SAF tree URI (or clears it) and reschedules work. */
     fun setAutoFolder(uri: String?) {
         viewModelScope.launch {
             autoBackup?.setFolder(uri)

@@ -7,14 +7,6 @@ import org.junit.Test
 
 class LanguageEntriesTest {
     @Test
-    fun everyLanguageRowCarriesBothNames() {
-        // Each row renders two lines — the English name and the native one —
-        // so the list keeps one row height: the device-language row used to be
-        // shorter than the rest.
-        assertTrue(languageEntries.all { it.englishName != 0 && it.nativeName != 0 })
-    }
-
-    @Test
     fun theFirstLineNamesTheLanguageInEnglish() {
         // The first line spells the language out in English (Deutsch →
         // German), and the device row says the app follows the system.
@@ -58,13 +50,9 @@ class LanguageEntriesTest {
     }
 
     @Test
-    fun deviceLanguageIsTheFirstEntry() {
+    fun languagesAreAlphabeticalAfterEnglish() {
         // The empty code follows the device language.
         assertTrue(languageEntries.first().code.isEmpty())
-    }
-
-    @Test
-    fun languagesAreAlphabeticalAfterEnglish() {
         // English stays at the top as the source language; everything after it
         // is ordered by the English name on the first line, with the Chinese
         // variant last, the way other apps group the regional variants.
@@ -75,13 +63,5 @@ class LanguageEntriesTest {
             ),
             languageEntries.drop(1).map { it.code },
         )
-    }
-
-    @Test
-    fun everyLanguageCarriesTheRegionCodeForItsBadge() {
-        // The round badge in front of a row shows the region of the locale;
-        // only the device row has none.
-        assertTrue(languageEntries.drop(1).all { it.code.substringAfter('-', "").length == 2 })
-        assertEquals("", languageEntries.first().code.substringAfter('-', ""))
     }
 }

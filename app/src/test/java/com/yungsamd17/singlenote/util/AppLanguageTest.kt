@@ -68,16 +68,6 @@ class AppLanguageTest {
     }
 
     @Test
-    @Config(sdk = [34])
-    fun theDeviceLanguageIsNotAnExplicitChoice() {
-        // The stored choice is the truth: an empty choice means the app
-        // follows the device, whatever the platform still holds.
-        AppLanguage.setLanguage(context, "")
-
-        assertEquals("", AppLanguage.getLanguageTag(context))
-    }
-
-    @Test
     @Config(sdk = [30])
     fun pickingTheDeviceLanguageAgainSticksBelowAndroid13() {
         AppLanguage.setLanguage(context, "en-US")

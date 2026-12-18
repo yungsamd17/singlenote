@@ -111,8 +111,6 @@ class WidgetConfigurationActivity : ComponentActivity() {
             val monochrome by produceState<Boolean?>(null) { prefs.monochrome.collect { value = it } }
             val appFont by produceState<String?>(null) { prefs.appFont.collect { value = it } }
             val noteFont by produceState<String?>(null) { prefs.fontFamily.collect { value = it } }
-            // Paint nothing until every stored value that shapes the theme
-            // has arrived.
             if (appTheme == null || appAccent == null || dynamic == null || amoled == null ||
                 monochrome == null || appFont == null || noteFont == null
             ) {

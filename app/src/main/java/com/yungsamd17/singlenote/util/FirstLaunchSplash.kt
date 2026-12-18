@@ -100,7 +100,6 @@ class FirstLaunchSplash(
         installedAtMs != null && decided && !showLogo && !external &&
             !reducedMotion && !revealFinished
 
-    /** Milliseconds left of the minimum logo hold; 0 once it has elapsed. */
     @Synchronized
     fun remainingHoldMs(): Long {
         val start = installedAtMs ?: return 0L

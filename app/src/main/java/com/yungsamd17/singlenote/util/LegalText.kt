@@ -1,6 +1,5 @@
 package com.yungsamd17.singlenote.util
 
-/** One block of a legal document: an optional heading and its body text. */
 data class LegalSection(val title: String?, val body: String)
 
 private val PARAGRAPH_BREAK = Regex("\\n\\s*\\n")

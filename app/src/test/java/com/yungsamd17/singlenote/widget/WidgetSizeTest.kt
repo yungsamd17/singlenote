@@ -94,17 +94,13 @@ class WidgetSizeTest {
     fun longNoteDoesNotFit() {
         val text = "word ".repeat(500)
         assertFalse(widgetNoteFits(text, 16f, 300f, 100f))
+        // One long line that would wrap past a small height must scroll too.
+        assertFalse(widgetNoteFits("x".repeat(400), 16f, 100f, 40f))
     }
 
     @Test
     fun explicitNewlinesCount() {
         assertFalse(widgetNoteFits("a\nb\nc\nd\ne\nf\ng\nh", 16f, 300f, 20f))
-    }
-
-    @Test
-    fun wrappingIsConservative() {
-        // one long line that would wrap past a small height must scroll
-        assertFalse(widgetNoteFits("x".repeat(400), 16f, 100f, 40f))
     }
 
     @Test

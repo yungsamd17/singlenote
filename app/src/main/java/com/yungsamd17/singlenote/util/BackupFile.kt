@@ -169,7 +169,7 @@ fun sanitizeWidgetStyles(values: Map<String, Any>): Map<String, Any> {
 private fun sanitizeWidgetSize(value: String): String? =
     value.toIntOrNull()?.coerceIn(10, 36)?.toString()
 
-/** Kept in one place so the sanitizer and the storage agree on the marker key. */
+/** Must match `REMEMBERED` in WidgetStyleStore, which owns the stored keys. */
 private object WidgetStyleKeys {
     const val REMEMBERED = "remembered"
 }
@@ -210,14 +210,12 @@ private fun mapFrom(json: JSONObject): Map<String, Any> {
     return result
 }
 
-/** Writes a sanitized map as a JSON object without relying on a Map constructor. */
 private fun jsonObjectFrom(values: Map<String, Any>): JSONObject {
     val json = JSONObject()
     values.forEach { (key, value) -> json.put(key, value) }
     return json
 }
 
-/** A section that is missing, null or the wrong type is treated as absent. */
 private fun jsonObjectOrEmpty(root: JSONObject, key: String): Map<String, Any> {
     val value = root.opt(key) ?: return emptyMap()
     return if (value is JSONObject) mapFrom(value) else emptyMap()
@@ -261,7 +259,6 @@ fun buildBackupJson(
     return root.toString(2)
 }
 
-/** True when the file starts with a JSON object. */
 private fun isJson(raw: String): Boolean = raw.trimStart().startsWith("{")
 
 /** True when [raw] looks like a full backup rather than a legacy archive. */

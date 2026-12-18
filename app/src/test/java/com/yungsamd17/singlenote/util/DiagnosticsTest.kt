@@ -62,7 +62,8 @@ class DiagnosticsTest {
 
         val log = eventLog()
         assertTrue(log.contains("E/widget java.lang.IllegalStateException: boom"))
-        assertTrue(log.contains("IllegalStateException"))
+        // The stack trace itself, not just the exception name.
+        assertTrue(log.contains("at com.yungsamd17.singlenote.util.DiagnosticsTest"))
     }
 
     @Test

@@ -10,6 +10,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Repository cleanup.** Removed code comments that only restated the code or no longer matched it, merged duplicate test cases, and reconciled the documentation with the current app. No behavior change.
+
 ### Fixed
 
 ## [1.3.2] - 2026-12-18

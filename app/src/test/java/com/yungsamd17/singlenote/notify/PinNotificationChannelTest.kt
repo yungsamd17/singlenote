@@ -40,6 +40,12 @@ class PinNotificationChannelTest {
         assertEquals(NotificationManager.IMPORTANCE_DEFAULT, channel.importance)
         // Posting the pinned note must stay silent by default.
         assertNull(channel.sound)
+
+        // A second call returns early and leaves the existing channel alone.
+        PinNotification.ensureChannel(context)
+        val again = manager.getNotificationChannel(PinNotification.CHANNEL_ID)!!
+        assertEquals(channel.name, again.name)
+        assertEquals(channel.importance, again.importance)
     }
 
     @Test
@@ -59,15 +65,4 @@ class PinNotificationChannelTest {
         assertNull(manager.getNotificationChannel(PinNotification.LEGACY_CHANNEL_ID_V4))
     }
 
-    @Test
-    fun ensureChannelKeepsAnExistingChannel() {
-        PinNotification.ensureChannel(context)
-        val channel = manager.getNotificationChannel(PinNotification.CHANNEL_ID)!!
-
-        PinNotification.ensureChannel(context)
-
-        val again = manager.getNotificationChannel(PinNotification.CHANNEL_ID)!!
-        assertEquals(channel.name, again.name)
-        assertEquals(channel.importance, again.importance)
-    }
 }

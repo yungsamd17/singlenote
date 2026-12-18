@@ -18,7 +18,7 @@ labels: bug
 
 <!-- Replace the examples with your setup. -->
 
-- App version (About → version line, e.g. v0.3.4):
+- App version (About → version line):
 - Android version and device (e.g. Android 15 on Pixel 8):
 - Install source (GitHub release APK / debug build / other):
 

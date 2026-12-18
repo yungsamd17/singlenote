@@ -62,10 +62,6 @@ class SettingsViewModel(private val store: NoteStore) : ViewModel() {
     val notificationTitleFirstLine: StateFlow<Boolean> = store.notificationTitleFirstLine
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    // New note by default, matching the DataStore default: the inline reply
-    // starts a new note and archives the one on screen, so a reply never
-    // overwrites it.
-
     fun setNotificationTitleFirstLine(value: Boolean) {
         viewModelScope.launch { store.setNotificationTitleFirstLine(value) }
     }

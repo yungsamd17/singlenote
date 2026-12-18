@@ -12,7 +12,7 @@ import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
-/** The database key exists but cannot be unwrapped on this install. */
+/** The database key could not be unwrapped or stored on this install. */
 class DatabaseKeyUnavailableException(message: String, cause: Throwable? = null) :
     Exception(message, cause)
 
@@ -106,7 +106,6 @@ class DatabaseKeyStore(
         return DatabaseKey(bytes, raw = true)
     }
 
-    /** Records that the database was moved to the raw-key format. */
     fun markRawFormat() {
         if (!preferences.edit().putBoolean(KEY_RAW_FORMAT, true).commit()) {
             throw DatabaseKeyUnavailableException("The key format could not be stored")

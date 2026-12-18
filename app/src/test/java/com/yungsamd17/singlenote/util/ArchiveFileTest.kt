@@ -326,6 +326,10 @@ class ArchiveFileTest {
 
     @Test
     fun brokenJsonIsRejectedInsteadOfBeingImportedAsOneTextNote() {
-        assertThrows(Exception::class.java) { parseBackupFile("{broken json", now = 42L) }
+        // The backup dispatcher must not fall back to the text importer just
+        // because isFullBackup() failed to parse the broken JSON.
+        assertThrows(ArchiveFormatException::class.java) {
+            parseBackupFile("{broken json", now = 42L)
+        }
     }
 }

@@ -19,8 +19,6 @@ fun truncate(text: String, maxLength: Int): String =
 fun wordRangeAt(text: String, offset: Int): IntRange {
     val at = offset.coerceIn(0, text.length)
     if (text.isEmpty()) return 0..-1
-    // A tap on whitespace (including just past the end after whitespace)
-    // selects nothing.
     if (at < text.length && text[at].isWhitespace()) return at..at - 1
     if (at == text.length && text[text.length - 1].isWhitespace()) return at..at - 1
     var start = at.coerceAtMost(text.length - 1)

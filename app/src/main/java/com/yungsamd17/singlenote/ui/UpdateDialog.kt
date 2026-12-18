@@ -59,13 +59,6 @@ import com.yungsamd17.singlenote.util.stripLeadingVersionHeading
  * APK asset that matches this install (release builds get the release APK,
  * debug builds the debug APK); only when that asset is missing does it fall
  * back to the release page. The browser handles the download, not the app.
- *
- * The prompt follows the app's update card design: a download badge, the
- * installed → available versions, the release date and the release notes in a
- * scrollable inset card, with one prominent download action and a quieter
- * "Later / Release page" row. "Don't show again" is a roomy checkbox row under
- * a divider, so it reads as a real choice instead of a footnote. Either action
- * still carries the opt-out with it.
  * Must be composed inside the app's MaterialTheme so it follows the selected
  * theme, accent, monochrome/AMOLED mode and app font.
  */

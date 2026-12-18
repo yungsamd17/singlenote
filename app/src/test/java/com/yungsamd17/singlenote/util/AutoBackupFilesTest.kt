@@ -65,7 +65,6 @@ class AutoBackupFilesTest {
     @Test
     fun manualExportsAreNeverMistakenForScheduledBackups() {
         assertFalse(isAutoBackupFileName("singlenote-backup.json"))
-        assertFalse(isAutoBackupFileName("singlenote-manual-2023-11-14-221320-000.json"))
         assertFalse(isAutoBackupFileName("singlenote-scheduled-2023-11-14.json"))
         assertFalse(isAutoBackupFileName("singlenote-auto-2023-11-14.json"))
         assertFalse(isAutoBackupFileName("singlenote-scheduled-2023-11-14-223200-000.json.bak"))
@@ -101,6 +100,5 @@ class AutoBackupFilesTest {
             60L,
             autoBackupIntervalMinutes(AUTO_BACKUP_CUSTOM, 0, AUTO_UNIT_HOURS),
         )
-        assertNull(autoBackupIntervalMinutes(AUTO_BACKUP_OFF))
     }
 }

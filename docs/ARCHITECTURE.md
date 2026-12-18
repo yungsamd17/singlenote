@@ -60,9 +60,10 @@ Compose screen → ViewModel → NoteStore / ArchiveStore → NoteRepository →
 archive operations. `AppDatabase` in `NotesDatabase.kt` registers schema migrations.
 The unique active-slot index protects the one-active-note invariant. A repository
 mutex serializes compound note mutations; DAO transactions handle their database
-boundaries. Schema version 3 adds archive and edit timestamps; existing archived notes use the
-previous `updatedAt` as their archive time and start with no edit time. Update
-schema/migrations and tests together when data changes.
+boundaries. Schema version 3 added archive and edit timestamps (existing archived
+notes use the previous `updatedAt` as their archive time and start with no edit
+time); version 4 adds the `(state, updatedAt)` index that serves both hot reads.
+Update schema/migrations and tests together when data changes.
 
 `exportSchema` is on: every version bump writes `app/schemas/<database>/<version>.json`,
 and the generated file is committed. `MigrationTest` rebuilds the pre-export v1/v2
@@ -149,10 +150,10 @@ Launcher caching and monochrome themed icons remain under launcher control.
   whether the post is hidden entirely from the lock screen; `PinActionReceiver`
   is the notification's delete intent and unpins the note when the user swipes
   the post away (it never respawns). `NotificationReplyReceiver` handles the
-  Edit action's inline reply in the background, so the app never opens; the
-  action is New note by default (it archives the note on screen when it has
-  content and starts the reply as a new note), with Add to note and Off as the
-  other choices. Turning off notifications also clears the pinned preference.
+  Edit action's inline reply in the background, so the app never opens; Edit
+  appends to the note, while the New note action archives the note on screen
+  when it has content and starts the reply as a new note. Turning off
+  notifications also clears the pinned preference.
 - `util/AppShortcuts.kt`: dynamic launcher shortcuts (New note, Archive,
   Settings). They are published at runtime and republished only when their
   labels or the locale change, and their intents carry the same action token as
@@ -160,10 +161,9 @@ Launcher caching and monochrome themed icons remain under launcher control.
 - `ShareNoteActivity`: exported `ACTION_SEND` / `text/plain` share-sheet target.
   It forwards only the shared text to MainActivity with the app's own token;
   NoteScreen shows a bottom sheet to replace the current note or append the
-  text to its end. The notification's optional Edit action is a RemoteInput
-  reply delivered to a receiver that edits the note in the background (New
-  note archives the note on screen when it has content; Add to note appends on
-  a new line).
+  text to its end. The notification's Edit action is a RemoteInput reply
+  delivered to a receiver that edits the note in the background (Edit appends
+  on a new line; New note archives the note on screen when it has content).
 
 Keep notification permission handling, intent validation and broadcast package
 scoping intact. Follow-app widget accents refresh when the app accent changes.

@@ -159,10 +159,11 @@ private const val ONBOARDING_PAGE_COUNT = 4
  * install. The intro is a NavHost destination, not a dialog over the editor,
  * so no editor is visible or tappable before it.
  *
- * Each page is composed side by side and fills the same pager area above the
- * pinned footer, so stepping or swiping never resizes the screen. A page
- * keeps one even gap between its sections and centers the group in that
- * area, and a page that cannot fit scrolls vertically instead.
+ * Only the current page and its neighbours compose; each fills the same
+ * pager area above the pinned footer, so stepping or swiping never resizes
+ * the screen. A page keeps one even gap between its sections: the welcome
+ * page centers its group, pages 2-4 pin their header block to the top, and
+ * a page that cannot fit scrolls vertically instead.
  *
  * On a plain first launch ([splashLogo]) this screen composes invisible
  * and untappable underneath the centered Compose logo; the logo then
@@ -199,7 +200,6 @@ fun OnboardingScreen(
         remember(languageTag, activityContext) {
             AppLanguage.localizedContext(activityContext, languageTag)
         }
-    // All four pages are composed at once so the drag can slide between them.
     // Reading the same preferences inside every page multiplied the DataStore
     // collectors (and the recomposition fan-out) by four: one snapshot here,
     // passed down, keeps the live previews without the duplicate work.
@@ -240,7 +240,6 @@ fun OnboardingScreen(
         firstLaunchSplash.markRevealFinished()
     }
 
-    /** Slides [target] in from the side, then settles the shared offset. */
     fun goToPage(target: Int) {
         if (target == page || target !in 0 until ONBOARDING_PAGE_COUNT) return
         scope.launch {
@@ -767,8 +766,6 @@ private fun WelcomePage(
             )
         },
     ) {
-        // The brand mark the splash logo settles into: an accent-tinted
-        // rounded square holding the glyph, kept for the whole page.
         Box(
             Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
@@ -1023,7 +1020,6 @@ private data class OnboardingNoteStyle(
     val lineHeight: TextUnit,
 )
 
-/** One snapshot of everything the four simultaneously composed pages read. */
 private data class OnboardingLook(
     val style: OnboardingNoteStyle,
     val theme: String,

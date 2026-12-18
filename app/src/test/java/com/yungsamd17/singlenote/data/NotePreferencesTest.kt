@@ -30,16 +30,18 @@ class NotePreferencesTest {
         get() = NotePreferences.get(ApplicationProvider.getApplicationContext())
 
     @Test
-    fun themeAndFontAndSizeRoundTrip() = runBlocking {
+    fun themeFontAndSizeRoundTrip() = runBlocking {
         val prefs = preferences
 
         prefs.setThemeMode(NotePreferences.THEME_DARK)
         prefs.setFontFamily(NotePreferences.FONT_SERIF)
         prefs.setTextSize(NotePreferences.SIZE_LARGE)
+        prefs.setLineSpacing(NotePreferences.LINE_SPACING_COMFORTABLE)
 
         assertEquals(NotePreferences.THEME_DARK, prefs.themeMode.first())
         assertEquals(NotePreferences.FONT_SERIF, prefs.fontFamily.first())
         assertEquals(NotePreferences.SIZE_LARGE, prefs.textSize.first())
+        assertEquals(NotePreferences.LINE_SPACING_COMFORTABLE, prefs.lineSpacing.first())
     }
 
     @Test
@@ -55,16 +57,6 @@ class NotePreferencesTest {
         assertEquals(true, prefs.dynamicColors.first())
         assertEquals(true, prefs.amoled.first())
         assertEquals(true, prefs.monochrome.first())
-    }
-
-    @Test
-    fun noteStylePreferencesRoundTrip() = runBlocking {
-        val prefs = preferences
-        prefs.setFontFamily(NotePreferences.FONT_APP)
-        prefs.setLineSpacing(NotePreferences.LINE_SPACING_COMFORTABLE)
-
-        assertEquals(NotePreferences.FONT_APP, prefs.fontFamily.first())
-        assertEquals(NotePreferences.LINE_SPACING_COMFORTABLE, prefs.lineSpacing.first())
     }
 
     @Test
@@ -140,6 +132,7 @@ class NotePreferencesTest {
         prefs.setAutoBackupEnabled(true)
         prefs.setAutoBackupCustom(12, "hours")
         prefs.setAutoBackupLastAt(1234L)
+        prefs.setManualBackupLastAt(111L)
         prefs.setOnboardingCompleted(true)
 
         prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT))
@@ -150,6 +143,10 @@ class NotePreferencesTest {
         assertEquals(12, prefs.autoBackupCustomValue.first())
         assertEquals("hours", prefs.autoBackupCustomUnit.first())
         assertEquals(1234L, prefs.autoBackupLastAt.first())
+        // Restoring clears the store, so the timestamp keys must be written
+        // back explicitly, not merely survive by not being touched.
+        assertEquals(1234L, prefs.scheduledBackupLastAt.first())
+        assertEquals(111L, prefs.manualBackupLastAt.first())
         // The intro is install state, not a transferable setting.
         assertEquals(true, prefs.onboardingCompleted.first())
 
@@ -222,19 +219,6 @@ class NotePreferencesTest {
         assertEquals(222L, prefs.scheduledBackupLastAt.first())
         // The legacy key stays in sync with the scheduled time.
         assertEquals(222L, prefs.autoBackupLastAt.first())
-    }
-
-    @Test
-    fun backupTimestampsSurviveARestore() = runBlocking {
-        val prefs = preferences
-
-        prefs.setManualBackupLastAt(111L)
-        prefs.setScheduledBackupLastAt(222L)
-
-        prefs.restore(mapOf("theme_mode" to NotePreferences.THEME_LIGHT))
-
-        assertEquals(111L, prefs.manualBackupLastAt.first())
-        assertEquals(222L, prefs.scheduledBackupLastAt.first())
     }
 
     @Test

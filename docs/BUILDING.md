@@ -48,7 +48,7 @@ JVM test can reach:
 | `com.yungsamd17.singlenote.data.*` | Room entity/DAO, the repository, DataStore preferences |
 | `com.yungsamd17.singlenote.util.*` | archive file I/O, language override, launcher icon, diagnostics, link/markdown parsing |
 | `com.yungsamd17.singlenote.notify.*` | the pinned-notification rules |
-| `ui.NoteViewModel`, `ui.ArchiveViewModel`, `ui.SettingsViewModel` | the ViewModels |
+| `ui.NoteViewModel`, `ui.ArchiveViewModel`, `ui.SettingsViewModel`, `ui.BackupViewModel` | the ViewModels |
 
 Outside the scope, and therefore not measured: Compose UI, Android components
 (activity, quick-settings tile, receivers, widget) and the Glance widget
@@ -72,7 +72,7 @@ breakdown is worth knowing before adding work to the pipeline:
 |---|---|---|
 | Lint (release variant) | ~55 s | ~27 % of the build; the single most expensive step |
 | KSP (Room) | ~26 s | `kspDebugKotlin`; the release variant runs its own KSP too |
-| Unit tests | ~20 s | all 191 JVM tests, see below |
+| Unit tests | ~20 s | the whole JVM suite, see below |
 | R8 / resource shrinking | ~10 s | release only |
 | Everything else | ~90 s | resource merge, dexing, packaging, Kover |
 
@@ -87,8 +87,8 @@ What keeps it that way:
   compilation, dexing and lint-analysis work is restored instead of repeated.
 - **Configuration cache** is on; the wrapper, JDK and SDK steps take ~15 s.
 
-The test count is not the cost driver: 192 JVM test methods execute in ~20 s on
-CI (about 0.1 s each). What costs time is compiling the test sources once and
+The test count is not the cost driver: the JVM suite executes in ~20 s on
+CI (about 0.1 s per test method). What costs time is compiling the test sources once and
 starting a Robolectric sandbox per Android SDK level. The suite therefore keeps
 two levels only: SDK 34 for everything that is not version-specific and SDK 30
 for the pre-Android-13 language-override path. Every extra level means another

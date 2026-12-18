@@ -17,7 +17,6 @@ import com.yungsamd17.singlenote.R
  * generated per install and cannot be baked into a static resource.
  */
 internal object AppShortcuts {
-    /** Extra carrying the shortcut's destination. */
     const val EXTRA_TARGET = "shortcut_target"
 
     /** Last published labels+locale, so unchanged shortcuts skip the binder call. */
@@ -34,7 +33,7 @@ internal object AppShortcuts {
     )
 
     // Reuses the already translated notification/archive/settings labels, so
-    // adding a shortcut never means 13 new strings.
+    // adding a shortcut never means strings in every language.
     private val entries = listOf(
         Entry(TARGET_NEW_NOTE, R.string.notification_action_new_note, R.mipmap.ic_shortcut_new_note),
         Entry(TARGET_ARCHIVE, R.string.archive_title, R.mipmap.ic_shortcut_archive),
@@ -49,8 +48,6 @@ internal object AppShortcuts {
     fun publish(context: Context) {
         val signature = signature(context)
         val maintenance = context.getSharedPreferences("maintenance", Context.MODE_PRIVATE)
-        // A shortcut label is a snapshot the launcher keeps: republish only
-        // when the labels (locale) actually changed, not on every launch.
         if (maintenance.getString(SIGNATURE_KEY, null) == signature) return
         val shortcuts = entries.mapIndexed { index, entry ->
             ShortcutInfoCompat.Builder(context, entry.target)

@@ -40,8 +40,7 @@ import com.yungsamd17.singlenote.util.licenseSections
 import com.yungsamd17.singlenote.util.readLicenseText
 
 /**
- * Every shipped component as a tappable card, its license named in the second
- * line. The card opens [LicenseDetailScreen] with the full text bundled in the
+ * The card opens [LicenseDetailScreen] with the full text bundled in the
  * APK, so reading a license never needs a browser or a connection.
  */
 @Composable

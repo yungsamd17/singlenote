@@ -1021,8 +1021,6 @@ private fun SelectionDialog(
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(start = 8.dp).weight(1f),
                         )
-                        // Colour preview of the option, so the palette can be
-                        // picked by sight instead of by name.
                         swatches[key]?.let { color ->
                             Box(
                                 modifier = Modifier

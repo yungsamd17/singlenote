@@ -112,7 +112,6 @@ object AppLanguage {
         return platform != languageTag
     }
 
-    /** The language the device itself runs in. */
     private fun systemLanguageTag(): String =
         Resources.getSystem().configuration.locales[0].toLanguageTag()
 

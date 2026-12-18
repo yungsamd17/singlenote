@@ -29,15 +29,12 @@ internal object AppMotion {
     const val REVEAL_MS = 500
 }
 
-/** Decelerating spec for float animations (alpha, scale, color). */
 internal fun motionSpec(durationMs: Int = AppMotion.MEDIUM_MS): FiniteAnimationSpec<Float> =
     tween(durationMillis = durationMs, easing = FastOutSlowInEasing)
 
-/** Decelerating spec for offset animations (slides in and out). */
 internal fun motionOffsetSpec(durationMs: Int = AppMotion.MEDIUM_MS): FiniteAnimationSpec<IntOffset> =
     tween(durationMillis = durationMs, easing = FastOutSlowInEasing)
 
-/** Decelerating spec for size animations (content that grows or shrinks). */
 internal fun motionSizeSpec(durationMs: Int = AppMotion.MEDIUM_MS): FiniteAnimationSpec<IntSize> =
     tween(durationMillis = durationMs, easing = FastOutSlowInEasing)
 

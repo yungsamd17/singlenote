@@ -124,7 +124,6 @@ internal object WidgetStyleStore {
         editor.apply()
     }
 
-    /** Emits the settings of a widget whenever they change. */
     fun observe(context: Context, id: Int) = callbackFlow {
         val prefs = prefs(context)
         val key = id.toString()
@@ -142,7 +141,6 @@ internal object WidgetStyleStore {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.distinctUntilChanged()
 
-    /** Reads the settings stored under a key, or null when there are none. */
     private fun read(storage: WidgetStyleStorage, key: String): WidgetOptions? {
         if (!storage.contains(key)) return null
         return WidgetOptions(
@@ -156,7 +154,6 @@ internal object WidgetStyleStore {
         )
     }
 
-    /** Writes the settings under a key. */
     private fun write(
         editor: WidgetStyleStorageEditor,
         key: String,
@@ -172,7 +169,6 @@ internal object WidgetStyleStore {
     }
 }
 
-/** The key-value storage the widget settings live in. */
 internal interface WidgetStyleStorage {
     fun all(): Map<String, Any>
 
@@ -187,7 +183,6 @@ internal interface WidgetStyleStorage {
     fun edit(): WidgetStyleStorageEditor
 }
 
-/** Writes the widget settings. */
 internal interface WidgetStyleStorageEditor {
     fun putString(key: String, value: String)
 
@@ -200,7 +195,6 @@ internal interface WidgetStyleStorageEditor {
     fun apply()
 }
 
-/** The widget settings in the app's shared preferences. */
 private class SharedPreferencesStyleStorage(
     private val prefs: SharedPreferences,
 ) : WidgetStyleStorage {
@@ -220,7 +214,6 @@ private class SharedPreferencesStyleStorage(
     override fun edit(): WidgetStyleStorageEditor = SharedPreferencesStyleEditor(prefs.edit())
 }
 
-/** Writes the widget settings into the app's shared preferences. */
 private class SharedPreferencesStyleEditor(
     private val editor: SharedPreferences.Editor,
 ) : WidgetStyleStorageEditor {

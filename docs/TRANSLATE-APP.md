@@ -29,8 +29,10 @@ when the app follows the system language.
 ## Choose a language code
 
 Use an Android locale qualifier for the resource directory and a BCP 47 language
-tag for `LanguageEntry.code` and `locales_config.xml`. Simple two-letter language
-codes are identical in both places.
+tag for `LanguageEntry.code` and `locales_config.xml`. The entry carries the
+region-qualified tag its badge shows (`it-IT`), while `locales_config.xml`
+registers the locale Android's per-app picker advertises (`it`, or `pt-BR` for a
+regional translation).
 
 | Language | Native name | Tag | Resource directory |
 |---|---|---|---|
@@ -127,7 +129,7 @@ including the new Italian file:
 Add one entry to `languageEntries` in `SettingsScreen.kt`:
 
 ```kotlin
-LanguageEntry("it", R.string.language_italian_english, R.string.language_italian),
+LanguageEntry("it-IT", R.string.language_italian_english, R.string.language_italian),
 ```
 
 Then add the locale to `app/src/main/res/xml/locales_config.xml`:
@@ -136,7 +138,8 @@ Then add the locale to `app/src/main/res/xml/locales_config.xml`:
 <locale android:name="it" />
 ```
 
-Use the same BCP 47 tag in both places. `System` is already a special entry with
+Keep the language consistent in both places: the region-qualified tag in the
+entry, the base locale in the config. `System` is already a special entry with
 an empty code and follows the device language. Reuse `AppLanguage.setLanguage`;
 do not add another locale persistence mechanism or change stored existing tags.
 For regional/script tags, inspect the longer badge and both language names for

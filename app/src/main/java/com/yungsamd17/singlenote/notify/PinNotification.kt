@@ -188,8 +188,7 @@ object PinNotification {
                 ),
             // Inline reply: the text goes straight to a background receiver,
             // which edits the note without bringing the app to the foreground.
-            // New note by default; gated by the same token as the other
-            // notification actions, and dropped entirely when the user picks Off.
+            // Gated by the same token as the other notification actions.
             edit = NotificationReplyReceiver.replyIntent(context, NotePreferences.EDIT_ACTION_ADD_TO_NOTE),
         ).also { cachedIntents = it }
         val openIntent = intents.open

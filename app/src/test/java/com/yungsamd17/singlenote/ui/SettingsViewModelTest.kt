@@ -128,6 +128,7 @@ class SettingsViewModelTest {
 
         model.setThemeMode("light")
         model.setFontFamily("serif")
+        model.setLineSpacing("comfortable")
         model.setTextSize("large")
         model.setAccentColor("teal")
         model.setNotificationsEnabled(false)
@@ -144,6 +145,7 @@ class SettingsViewModelTest {
 
         assertEquals("light", store.themeMode.value)
         assertEquals("serif", store.fontFamily.value)
+        assertEquals("comfortable", store.lineSpacing.value)
         assertEquals("large", store.textSize.value)
         assertEquals("teal", store.accentColor.value)
         assertFalse(store.notificationsEnabled.value)
@@ -156,17 +158,6 @@ class SettingsViewModelTest {
         assertTrue(store.monochrome.value)
         assertEquals("mono", store.appFont.value)
         assertEquals("dynamic", store.appIcon.value)
-    }
-
-    @Test
-    fun noteStyleSettersReachTheStore() = runTest {
-        installMain()
-        val vm = SettingsViewModel(store)
-
-        vm.setLineSpacing("comfortable")
-        advanceUntilIdle()
-
-        assertEquals("comfortable", store.lineSpacing.value)
     }
 
     @Test

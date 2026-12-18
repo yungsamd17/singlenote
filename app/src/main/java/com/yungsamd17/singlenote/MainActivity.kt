@@ -365,7 +365,7 @@ class MainActivity : ComponentActivity() {
             val preferences = NotePreferences.get(applicationContext)
             // One subscription for the whole first frame. The gate below still
             // waits for the real stored values, so the no-flash behavior is
-            // unchanged; it just costs one collector instead of seven.
+            // unchanged; it just costs one collector instead of one per field.
             val startup by produceState<NotePreferences.StartupAppearance?>(null) {
                 preferences.startupAppearance.collect { value = it }
             }
@@ -487,8 +487,6 @@ class MainActivity : ComponentActivity() {
                     window.decorView.setBackgroundColor(background)
                 }
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    // A launcher shortcut that started the app before the
-                    // NavHost existed: open its destination now.
                     LaunchedEffect(pendingRoute) {
                         val route = pendingRoute ?: return@LaunchedEffect
                         navController.navigate(route) {
@@ -520,9 +518,6 @@ class MainActivity : ComponentActivity() {
                         viewModel(factory = ArchiveViewModel.factory(repository))
                     val settingsViewModel: SettingsViewModel =
                         viewModel(factory = SettingsViewModel.factory(repository))
-                    // Flushes the editor's debounced save before notes are
-                    // replaced, so a restore can't be overwritten by a stale
-                    // write that was still in flight.
                     val autoBackup =
                         remember {
                             AutoBackupManager(applicationContext, NotePreferences.get(applicationContext), repository)
@@ -728,6 +723,9 @@ class MainActivity : ComponentActivity() {
                                             applicationContext,
                                             repository,
                                             NotePreferences.get(applicationContext),
+                                            // Flushes the editor's debounced save before notes are
+                                            // replaced, so a restore can't be overwritten by a stale
+                                            // write that was still in flight.
                                             flushNotes = { noteViewModel.flushSaveAndAwait() },
                                         ),
                                         autoBackup,
@@ -745,8 +743,6 @@ class MainActivity : ComponentActivity() {
                                 onOpenPrivacy = { navigateOnce("privacy") },
                                 onOpenLicense = { navigateOnce("license") },
                                 onTestUpdate = {
-                                    // Stay in the app: go to the note screen,
-                                    // then show the simulated prompt 3s later.
                                     navController.navigate("note") {
                                         popUpTo("note") { inclusive = true }
                                         launchSingleTop = true
