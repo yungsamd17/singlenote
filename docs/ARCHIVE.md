@@ -47,7 +47,7 @@ Section headers fade and slide smoothly as sections appear or lose their
 last note, and the empty-archive message crossfades in once the list
 settles. Opening
 the archive or changing sort/order returns the list to the top. Phones stay in
-portrait for 1.0.0; Android 16 ignores the lock on screens 600 dp and wider, so
+portrait; Android 16 ignores the lock on screens 600 dp and wider, so
 tablet/foldable rotation is not supported yet.
 
 Existing archived notes migrated from the previous database use their old
@@ -120,4 +120,4 @@ are readable, unencrypted files; keep them in a location you trust. The app does
 not upload them for you.
 
 See [BUILDING.md](BUILDING.md) for preview builds and device verification, and
-[V1.0.0-PLAN.md](V1.0.0-PLAN.md) for the broader backup/restore goal.
+[TODO.md](TODO.md) for open work.
