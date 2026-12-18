@@ -10,6 +10,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Faster first launch after install or update.** The app now ships a Baseline Profile, so ART precompiles the startup paths (editor, archive, settings) ahead of time instead of JIT-compiling them on the first run.
 - **Repository cleanup.** Removed code comments that only restated the code or no longer matched it, merged duplicate test cases, and reconciled the documentation with the current app. No behavior change.
 
 ### Fixed
