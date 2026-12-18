@@ -101,6 +101,16 @@ val licenseSections: List<LicenseSection> =
                     copyrightHolder = AOSP_HOLDER,
                 ),
                 LicenseEntry(
+                    id = "androidx-profileinstaller",
+                    name = "AndroidX Profile Installer",
+                    version = "1.4.1",
+                    kind = LicenseKind.Apache2,
+                    asset = APACHE,
+                    sourceUrl = ANDROIDX_SOURCE,
+                    copyrightYears = "2018-2026",
+                    copyrightHolder = AOSP_HOLDER,
+                ),
+                LicenseEntry(
                     id = "androidx-lifecycle",
                     name = "AndroidX Lifecycle",
                     version = "2.8.7",

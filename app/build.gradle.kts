@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.kover)
@@ -108,6 +109,9 @@ ksp {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
+    // Installs the baseline profile shipped in the APK on first launch after
+    // install/update, so the profile applies before ART compiles the hot paths.
+    implementation(libs.androidx.profileinstaller)
     // Platform splash screen on API 29–30 too; MainActivity holds it only
     // for the plain first-launch onboarding path (see FirstLaunchSplash).
     implementation(libs.androidx.core.splashscreen)
