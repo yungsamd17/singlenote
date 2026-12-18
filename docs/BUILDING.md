@@ -178,6 +178,32 @@ may ask you to allow installation from that file manager. Builds from a
 different local signing key may not update an existing preview. Keep your debug
 key consistent; uninstalling a preview deletes its own notes and settings.
 
+## Baseline Profile
+
+The app ships a Baseline Profile so ART precompiles the startup paths on
+install instead of JIT-compiling them on the first run. The committed profile
+is `app/src/release/generated/baselineProfiles/baseline-prof.txt`;
+`androidx.profileinstaller` installs it on the first launch after an install or
+update. The generator is the `:baselineprofile` module
+(`BaselineProfileGenerator`): it walks a cold launch into the editor, the
+archive and settings.
+
+Regenerate it on a device or emulator (it needs a running Android target, so it
+does not run on the build machine), then commit the rewritten profile with the
+change that affects startup:
+
+```bash
+./gradlew :app:generateBaselineProfile
+```
+
+The **Baseline Profile** workflow does the same in CI: dispatch it manually
+(Actions → Baseline Profile → Run workflow) or open a PR that touches the
+generator module, the app build files, the version catalog or the workflow.
+Download the `baseline-profile` artifact and commit its `baseline-prof.txt`.
+The generator builds the release-signed, non-minified variant, so the workflow
+needs the release keystore secrets; fork PRs skip the emulator when those are
+unavailable.
+
 ## Verify on a device
 
 Check the editor with short and long notes, cursor movement, multiline paste,

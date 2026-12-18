@@ -27,9 +27,6 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
 - [ ] **Performance** — cold start under 700 ms on a mid-range device and no
   StrictMode violations (add a debug-only StrictMode harness), no notify
   `SecurityException`, and bounded widget repaint while typing.
-- [ ] **Baseline profile** — generate a startup baseline profile on a device or
-  emulator (macrobenchmark module). Only library profiles are merged today, so
-  first-launch JIT remains the largest startup cost.
 - [ ] **Widget regression watch** — re-test on MIUI/One UI after any Glance
   bump; the in-process render deliberately compensates for their worker
   behaviour.
@@ -70,6 +67,10 @@ trade-off:
 
 ## Closed (historical)
 
+- **Baseline profile** — the `:baselineprofile` generator covers cold launch,
+  archive and settings; the generated profile ships in the app (installed by
+  `profileinstaller`), and the Baseline Profile workflow regenerates it on an
+  emulator.
 - **Review pass** — offline-first headline with the GitHub fetch disclosed,
   `allowBackup=false`, private notification with a lock-screen toggle, release
   asset matching, and every shipped dependency listed in `THIRD_PARTY_LICENSES`.

@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Singlenote"
 include(":app")
+include(":baselineprofile")
