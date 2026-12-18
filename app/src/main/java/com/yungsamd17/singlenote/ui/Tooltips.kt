@@ -71,7 +71,6 @@ internal fun TooltipBubble(
     }
 }
 
-/** Icon button with a tooltip - the default for every icon-only action. */
 @Composable
 internal fun TooltipIconButton(
     tooltip: String,

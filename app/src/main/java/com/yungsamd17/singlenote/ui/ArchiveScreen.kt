@@ -226,9 +226,10 @@ fun ArchiveScreen(
     val pendingClearIds = remember(pendingClear) {
         pendingClear?.map { it.id }?.toSet() ?: emptySet()
     }
-    // Everything that export and clear act on. Search is deliberately not
-    // applied here: exporting only the current matches would silently back up
-    // a fragment of the archive.
+    // Sorted, pending-filtered notes before search is applied below: the
+    // search bar's availability and the clear action's enabled state read
+    // this unfiltered list, so a query hiding all but one match must not
+    // shrink it.
     val sortedNotes = remember(notes, pendingDeleteIds, pendingClearIds, sort, order) {
         val sortKey = sort
         val orderKey = order
@@ -390,7 +391,6 @@ fun ArchiveScreen(
                 )
             )
         },
-        // Same shared placement as the other screens without a bottom bar.
         snackbarHost = {
             SwipeableSnackbarHost(snackbarHostState, modifier = AppSnackbarHostModifier)
         }
@@ -415,7 +415,6 @@ fun ArchiveScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    // Keep the list above the keyboard while the field is open.
                     .imePadding()
             ) {
                 // The bar exists with at least two notes, and stays while a
@@ -684,11 +683,6 @@ private fun archiveGroupLabel(group: ArchiveGroup): String = stringResource(
     }
 )
 
-/**
- * The persistent, contained Material 3 search bar under the archive title:
- * a pill on the high container surface with no indicator line, a search icon
- * up front and a clear button that only appears once there is text to clear.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ArchiveSearchBar(
@@ -1284,8 +1278,6 @@ private fun ArchivedNotePreviewSheet(
                         .verticalScroll(rememberScrollState()),
                 )
             }
-            // The note's date closes the sheet body, aligned with the text's
-            // start edge underneath it.
             Text(
                 text = date,
                 style = MaterialTheme.typography.bodySmall,
@@ -1340,7 +1332,6 @@ private fun ArchivedNotePreviewSheet(
     }
 }
 
-/** One labelled snippet in the restore-conflict dialog, capped at 3 lines. */
 @Composable
 private fun ConflictSnippet(label: String, content: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {

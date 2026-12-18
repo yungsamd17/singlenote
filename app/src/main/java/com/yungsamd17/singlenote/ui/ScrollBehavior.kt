@@ -22,7 +22,6 @@ internal fun settingsContentOverflows(
     viewportHeight: Int,
 ): Boolean = contentHeight > 0 && viewportHeight > 0 && contentHeight > viewportHeight
 
-/** Scroll bookkeeping for the settings and about pages. */
 internal class SettingsScrollState(val content: ScrollState) {
     var contentHeight by mutableIntStateOf(0)
     var viewportHeight by mutableIntStateOf(0)

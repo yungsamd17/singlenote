@@ -118,8 +118,6 @@ fun ChangelogSheet(
                             Text(stringResource(R.string.action_retry))
                         }
                     }
-                // Material 3 spinner while the notes load; it clears as soon
-                // as the notes arrive or the fetch fails (error state above).
                 release == null ->
                     Box(
                         contentAlignment = Alignment.Center,

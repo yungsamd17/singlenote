@@ -49,7 +49,6 @@ fun buildArchiveJson(notes: List<Note>): String {
         .toString(2)
 }
 
-/** Serializes note contents only, separated by [ARCHIVE_TEXT_SEPARATOR]. */
 fun buildArchiveText(notes: List<Note>): String =
     notes.joinToString(ARCHIVE_TEXT_SEPARATOR) { it.content }
 
@@ -129,7 +128,6 @@ fun parseArchiveText(raw: String, now: Long = System.currentTimeMillis()): List<
     }
 }
 
-/** True when [raw] is a text backup rather than a JSON archive. */
 fun isPlainTextArchive(raw: String): Boolean = !raw.trimStart().startsWith("{")
 
 /**

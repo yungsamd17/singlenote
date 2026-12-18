@@ -211,8 +211,6 @@ fun BackupScreen(
             if (next != null) "$last\n$next" else last
         }
 
-    // The manual action shows its own last run; before the first one it
-    // says what creating a backup does.
     val manualStatus =
         if (auto.lastManualAt == null) {
             stringResource(R.string.backup_create_message)

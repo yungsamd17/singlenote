@@ -145,8 +145,7 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
     }
 
     // Undo-aware variants: the destructive write is delayed by the Undo
-    // window (10s, exceeding the 5s minimum to give TalkBack users extra
-    // time). State lives here so rotation re-shows the bar instead of
+    // window. State lives here so rotation re-shows the bar instead of
     // losing the chance. Deleting only the captured ids avoids removing
     // notes archived during the window.
     private val _pendingDelete = MutableStateFlow<Note?>(null)
@@ -345,7 +344,6 @@ internal fun groupedArchivedNotes(
     return buckets.entries.map { (group, groupNotes) -> group to groupNotes.toList() }
 }
 
-/** A compact card's two text parts: the stronger first line and the rest. */
 internal data class ArchivedCardPreview(val firstLine: String, val body: String)
 
 /**

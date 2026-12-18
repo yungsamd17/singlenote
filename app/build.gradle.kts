@@ -157,7 +157,7 @@ dependencies {
 
 // Coverage gate for the app's logic. The scope is the code a JVM test can
 // reach: the data layer, the util helpers, the notification rules and the
-// three ViewModels. Compose UI and Android components (activity, services,
+// ViewModels. Compose UI and Android components (activity, services,
 // receivers, widget) need a device or a rendering tree, and Room's generated
 // code is exercised through the DAO, so they stay outside the gate.
 kover {

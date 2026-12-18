@@ -13,7 +13,6 @@ import kotlin.math.pow
  */
 internal object WidgetContrast {
 
-    /** Alpha-composites [foreground] over [backdrop] using [opacity]. */
     fun composite(foreground: Color, backdrop: Color, opacity: Float): Color =
         Color(
             red = foreground.red * opacity + backdrop.red * (1f - opacity),

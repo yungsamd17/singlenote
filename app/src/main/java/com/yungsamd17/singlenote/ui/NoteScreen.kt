@@ -929,7 +929,6 @@ fun NoteScreen(
     }
 }
 
-/** Bottom sheet for text handed in by the system share sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SharedTextSheet(
@@ -1315,9 +1314,6 @@ private fun NoteEditorField(
                                     if (isDoubleTap) {
                                         lastTapAt = 0L
                                         lastTapRange = null
-                                        // Ask the framework to select the word.
-                                        // If its semantics action is not
-                                        // reachable, at least highlight it.
                                         if (!selectEditorRange(composeView, range.first, range.last + 1)) {
                                             val current = currentValue
                                             fieldValue = current.copy(
@@ -1341,7 +1337,6 @@ private fun NoteEditorField(
     }
 }
 
-/** Word under [position] in the laid-out text, or null when nothing is there. */
 private fun wordRangeAtTap(
     position: Offset,
     layout: TextLayoutResult?,
@@ -1390,7 +1385,6 @@ private fun selectEditorRange(
     return action.invoke(start, end, relativeToOriginalText)
 }
 
-/** The first node in the semantics tree exposing `SetSelection`. */
 private fun androidx.compose.ui.semantics.SemanticsNode.findSetSelectionNode(): androidx.compose.ui.semantics.SemanticsNode? {
     if (config.contains(androidx.compose.ui.semantics.SemanticsActions.SetSelection)) return this
     for (child in children) {

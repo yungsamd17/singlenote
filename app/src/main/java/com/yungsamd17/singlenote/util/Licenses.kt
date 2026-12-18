@@ -40,7 +40,6 @@ data class LicenseEntry(
 ) {
     val licenseUrl: String get() = kind.url
 
-    /** "1.2.3 · MIT License", or just the license for unversioned assets. */
     val meta: String
         get() = if (version.isBlank()) kind.label else "$version · ${kind.label}"
 }
@@ -268,7 +267,6 @@ val licenseSections: List<LicenseSection> =
         ),
     )
 
-/** Everything on the license screen, app first, then the bundled groups. */
 val licenseEntries: List<LicenseEntry> =
     listOf(appLicenseEntry) + licenseSections.flatMap { it.entries }
 

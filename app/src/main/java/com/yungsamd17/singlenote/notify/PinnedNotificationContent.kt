@@ -55,8 +55,6 @@ fun pinnedNotificationContent(
     if (!notificationsEnabled || !pinned) return null
     if (note == null || note.content.isBlank()) return null
 
-    // The title is the note's first line when the user asked for it, and the
-    // app's own label otherwise.
     val fullTitle = if (titleFirstLine) {
         notificationTitle(note.content).ifEmpty { defaultTitle }
     } else {

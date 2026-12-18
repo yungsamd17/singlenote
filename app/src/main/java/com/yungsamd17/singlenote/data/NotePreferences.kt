@@ -109,8 +109,8 @@ class NotePreferences private constructor(private val context: Context) : Prefer
 
     /**
      * Everything the first composed frame needs, read in one subscription.
-     * Collecting the individual flows would subscribe seven times to the same
-     * DataStore snapshot.
+     * Collecting the individual flows would subscribe once per field to the
+     * same DataStore snapshot.
      */
     data class StartupAppearance(
         val themeMode: String,
@@ -375,9 +375,6 @@ class NotePreferences private constructor(private val context: Context) : Prefer
     // user asks for the note's first line to take its place.
     override val notificationTitleFirstLine: Flow<Boolean> =
         context.settingsDataStore.data.map { it[KEY_NOTIFICATION_TITLE_FIRST_LINE] ?: false }
-    // "New note" by default: the notification's inline reply starts a new
-    // note and archives the one on screen, so a reply never overwrites it.
-    // Off stays available for users who do not want the action at all.
     // On by default: a launch-time check offers a "new version" dialog, which
     // can be dismissed forever from the dialog or from Settings.
     override val updateChecksEnabled: Flow<Boolean> =

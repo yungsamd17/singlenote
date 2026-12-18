@@ -21,11 +21,7 @@ import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.util.GithubReleases
 import kotlinx.coroutines.launch
 
-/**
- * Everything about releases in one place: the launch-prompt toggle, a manual
- * check, and the notes for the installed version. Keeps About focused on app
- * identity and legal docs.
- */
+/** Keeps About focused on app identity and legal docs. */
 @Composable
 fun UpdatesScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
     val context = LocalContext.current

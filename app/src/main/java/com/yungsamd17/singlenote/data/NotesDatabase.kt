@@ -310,9 +310,7 @@ class NoteRepository(
 
     // Serializes every active-note mutation in this process: debounced
     // saves, ON_STOP flushes, shade actions and archive restores all funnel
-    // through here. Each compound op additionally runs in a DAO
-    // @Transaction, and the unique activeSlot index is the cross-process
-    // backstop against a duplicated ACTIVE row.
+    // through here.
     private val writeMutex = Mutex()
 
     override val activeNote: Flow<Note?> = dao.observeActive()

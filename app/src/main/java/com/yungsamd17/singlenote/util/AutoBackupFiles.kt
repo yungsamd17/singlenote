@@ -94,7 +94,6 @@ private val AUTO_BACKUP_NAME =
             "(\\d{4}-\\d{2}-\\d{2}-\\d{6}-\\d{3})\\.json$",
     )
 
-/** True for scheduled backups, including ones written under the old `auto` prefix. */
 fun isAutoBackupFileName(name: String): Boolean = AUTO_BACKUP_NAME.matches(name)
 
 /** The UTC stamp inside a scheduled backup name, or null when it is not one. */
