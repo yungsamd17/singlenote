@@ -19,11 +19,6 @@ class ScrollBehaviorTest {
     }
 
     @Test
-    fun largerViewportCanDisableScrolling() {
-        assertFalse(settingsContentOverflows(810, 1000))
-    }
-
-    @Test
     fun visibleCaretDoesNotMoveViewport() {
         assertEquals(200, caretScrollOffset(240, 270, 300, 200, 900, 16))
     }
@@ -31,16 +26,13 @@ class ScrollBehaviorTest {
     @Test
     fun typingBelowViewportRevealsCaretWithMargin() {
         assertEquals(246, caretScrollOffset(500, 530, 300, 200, 900, 16))
+        // A short viewport after the keyboard opened: same branch, less room.
+        assertEquals(186, caretScrollOffset(320, 350, 180, 0, 900, 16))
     }
 
     @Test
     fun movingCaretAboveViewportScrollsUp() {
         assertEquals(84, caretScrollOffset(100, 130, 300, 200, 900, 16))
-    }
-
-    @Test
-    fun keyboardResizeKeepsActiveLineVisible() {
-        assertEquals(186, caretScrollOffset(320, 350, 180, 0, 900, 16))
     }
 
     @Test

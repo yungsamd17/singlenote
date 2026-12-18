@@ -25,13 +25,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
- * Covers MIGRATION_1_2 and MIGRATION_2_3 against a real SQLite database.
+ * Covers the shipped Room migrations against a real SQLite database.
  *
  * The app shipped versions 1 and 2 before schema export existed, so there are
  * no historical JSON schemas for MigrationTestHelper. Each test builds the
  * legacy schema by hand, runs the production migrations through a real
  * [SupportSQLiteOpenHelper.onUpgrade], then diffs the resulting table/index
- * shape against a freshly created Room v3 database, and finally opens the
+ * shape against a freshly created Room database, and finally opens the
  * migrated file with Room to prove the DAO can read it.
  */
 @RunWith(RobolectricTestRunner::class)

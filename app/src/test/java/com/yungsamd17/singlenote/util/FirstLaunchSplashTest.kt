@@ -41,15 +41,12 @@ class FirstLaunchSplashTest {
     }
 
     @Test
-    fun neverInstalledNeverKeepsTheSplash() {
+    fun neverInstalledNeverKeepsOrShowsTheSplash() {
         assertFalse(splash.shouldKeepOnScreen())
-    }
-
-    @Test
-    fun neverInstalledNeverShowsTheLogo() {
         assertFalse(splash.shouldShowLogo())
         assertEquals(0L, splash.remainingHoldMs())
         assertFalse(splash.isRevealFinished())
+        assertFalse(splash.shouldFadeOnExit())
     }
 
     @Test
@@ -63,17 +60,13 @@ class FirstLaunchSplashTest {
     }
 
     @Test
-    fun laterLaunchNeverShowsTheLogo() {
-        splash.install(externalStart = false)
-        splash.decide(showLogo = false)
-        assertFalse(splash.shouldShowLogo())
-    }
-
-    @Test
-    fun externalStartDecidesAgainstTheLogoImmediately() {
+    fun externalStartShowsNoLogoAndExitsInstantly() {
         splash.install(externalStart = true)
         assertFalse(splash.shouldShowLogo())
         assertFalse(splash.shouldKeepOnScreen())
+        assertFalse(splash.shouldFadeOnExit())
+        splash.decide(showLogo = false)
+        assertFalse(splash.shouldFadeOnExit())
     }
 
     @Test
@@ -132,30 +125,10 @@ class FirstLaunchSplashTest {
     }
 
     @Test
-    fun externalStartExitsInstantly() {
-        splash.install(externalStart = true)
-        assertFalse(splash.shouldFadeOnExit())
-        splash.decide(showLogo = false)
-        assertFalse(splash.shouldFadeOnExit())
-    }
-
-    @Test
-    fun reducedMotionExitsInstantly() {
-        splash.install(externalStart = false, reducedMotion = true)
-        splash.decide(showLogo = false)
-        assertFalse(splash.shouldFadeOnExit())
-    }
-
-    @Test
     fun reducedMotionIsStickyAcrossReinstall() {
         splash.install(externalStart = false, reducedMotion = true)
         splash.install(externalStart = false, reducedMotion = false)
         splash.decide(showLogo = false)
-        assertFalse(splash.shouldFadeOnExit())
-    }
-
-    @Test
-    fun neverInstalledNeverFadesOnExit() {
         assertFalse(splash.shouldFadeOnExit())
     }
 

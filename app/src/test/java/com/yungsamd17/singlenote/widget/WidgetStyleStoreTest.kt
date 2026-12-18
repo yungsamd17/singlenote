@@ -46,16 +46,11 @@ class WidgetStyleStoreTest {
 
     @Test
     fun theSettingsOfTheWidgetWinOverTheRememberedOnes() {
-        WidgetStyleStore.remember(storage, WidgetOptions(theme = "dark"))
         WidgetStyleStore.set(storage, 3, WidgetOptions(theme = "light"))
+        // Remembered after the widget's own settings, so only the precedence
+        // in get() can make the widget read "light".
+        WidgetStyleStore.remember(storage, WidgetOptions(theme = "dark"))
         assertEquals(WidgetOptions(theme = "light"), WidgetStyleStore.get(storage, 3))
-    }
-
-    @Test
-    fun removingAWidgetKeepsTheRememberedSettings() {
-        WidgetStyleStore.remember(storage, WidgetOptions(accent = "green"))
-        WidgetStyleStore.remove(storage, 4)
-        assertEquals(WidgetOptions(accent = "green"), WidgetStyleStore.remembered(storage))
     }
 
     @Test

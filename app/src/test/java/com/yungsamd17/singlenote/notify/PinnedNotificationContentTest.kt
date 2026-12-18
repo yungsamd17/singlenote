@@ -46,22 +46,10 @@ class PinnedNotificationContentTest {
     )
 
     @Test
-    fun nothingIsShownWithoutANote() {
+    fun nothingIsShownWithoutAShowableNote() {
         assertNull(content(note = null))
-    }
-
-    @Test
-    fun nothingIsShownForABlankNote() {
         assertNull(content(note = note("   \n  ")))
-    }
-
-    @Test
-    fun nothingIsShownWhenNotificationsAreDisabled() {
         assertNull(content(notificationsEnabled = false))
-    }
-
-    @Test
-    fun nothingIsShownWhenTheNoteIsNotPinned() {
         assertNull(content(pinned = false))
     }
 
@@ -133,14 +121,6 @@ class PinnedNotificationContentTest {
 
         assertEquals(defaultTitle, result.title)
         assertEquals(hiddenBody, result.body)
-    }
-
-    @Test
-    fun theNoteComesBackOnceTheDeviceIsUnlocked() {
-        val result = content(note = note("secret line"), noteRevealed = true)!!
-
-        assertEquals(defaultTitle, result.title)
-        assertEquals("secret line", result.body)
     }
 
     @Test

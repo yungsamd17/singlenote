@@ -52,14 +52,6 @@ class GithubReleasesTest {
             "https://github.com/yungsamd17/singlenote/releases/download/v0.3.4/app-release.apk",
             releases[0].apkUrl
         )
-    }
-
-    @Test
-    fun parse_readsThePublicationDate() {
-        val releases = GithubReleases.parse("[${
-            releaseJson("v0.3.4", "Singlenote 0.3.4", false, apkAsset)
-        }]")
-
         assertEquals("2026-11-27T10:15:00Z", releases[0].publishedAt)
         assertNotNull(GithubReleases.formatReleaseDate(releases[0].publishedAt))
     }

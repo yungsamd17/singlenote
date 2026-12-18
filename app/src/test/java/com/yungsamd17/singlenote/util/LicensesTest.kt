@@ -54,7 +54,6 @@ class LicensesTest {
     fun theAppComesFirstAndEveryGroupHasEntries() {
         assertEquals("singlenote", licenseEntries.first().id)
         assertEquals(LicenseKind.MIT, appLicenseEntry.kind)
-        assertEquals(LicenseKind.MIT, licenseEntries.first().kind)
         assertTrue(licenseSections.all { it.entries.isNotEmpty() })
         assertEquals(
             listOf("libraries", "icons", "fonts"),

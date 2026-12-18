@@ -6,7 +6,6 @@ import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,27 +39,24 @@ class DatabaseKeyStoreTest {
 
     @Test
     fun createsOneKeyInRawFormatAndReusesIt() {
-        val store = DatabaseKeyStore(preferences(), ReversingWrapper())
+        val preferences = preferences()
+        val store = DatabaseKeyStore(preferences, ReversingWrapper())
         val first = store.getOrCreateKey()
         val second = store.getOrCreateKey()
 
         assertTrue(first.raw)
         assertArrayEquals(first.sqlCipherKey(), second.sqlCipherKey())
+        // A fresh store over the same preferences reads the persisted key, not
+        // an in-memory cache.
+        assertArrayEquals(
+            first.sqlCipherKey(),
+            DatabaseKeyStore(preferences, ReversingWrapper()).getOrCreateKey().sqlCipherKey(),
+        )
         // Raw format is x' + 64 hex chars + ': no KDF on any connection.
         val key = String(first.sqlCipherKey(), Charsets.US_ASCII)
         assertTrue(key.startsWith("x'"))
         assertTrue(key.endsWith("'"))
         assertEquals(67, key.length)
-    }
-
-    @Test
-    fun aSecondStoreReadsThePersistedKey() {
-        val preferences = preferences()
-        val first = DatabaseKeyStore(preferences, ReversingWrapper()).getOrCreateKey()
-        val second = DatabaseKeyStore(preferences, ReversingWrapper()).getOrCreateKey()
-
-        assertArrayEquals(first.sqlCipherKey(), second.sqlCipherKey())
-        assertNotNull(preferences.all.values.firstOrNull())
     }
 
     @Test
