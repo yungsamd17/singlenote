@@ -68,13 +68,16 @@ class ArchiveFlowTest {
     private val deleteLabel = context.getString(R.string.action_delete)
     private val archiveTitle = context.getString(R.string.archive_title)
 
-    @Test
+    @Test(timeout = 240_000)
     fun writeArchiveRestoreDeleteAndUndo() {
         val noteText = "Archive flow ${System.currentTimeMillis()}"
 
+        step("launched")
         waitUntilExists { composeRule.onAllNodesWithContentDescription(editorHint) }
+        step("editor visible")
         composeRule.onNodeWithContentDescription(editorHint).performTextReplacement(noteText)
         composeRule.waitForIdle()
+        step("text written")
 
         // Typing may have opened the keyboard, which swaps the action bar for
         // Done; leaving editing brings the archive button back.
@@ -82,20 +85,25 @@ class ArchiveFlowTest {
             composeRule.onNodeWithText(doneLabel).performClick()
         }
         waitUntilExists { composeRule.onAllNodesWithContentDescription(archiveLabel) }
+        step("archive button visible")
 
         // Archive, open the archive and wait for the card to arrive from Room.
         composeRule.onNodeWithContentDescription(archiveLabel).performClick()
+        step("archived")
         openArchive()
         waitUntilExists { composeRule.onAllNodesWithText(noteText, substring = true) }
+        step("archive card visible")
 
         // Restore through the read-only preview sheet.
         composeRule.onNodeWithText(noteText, substring = true).performClick()
         composeRule.waitForIdle()
+        step("preview open")
         composeRule.onNodeWithText(restoreLabel).performClick()
         waitUntilGone { composeRule.onAllNodesWithText(archiveTitle) }
         composeRule.waitForIdle()
         waitUntilExists { composeRule.onAllNodesWithText(noteText, substring = true) }
         composeRule.onNodeWithContentDescription(editorHint).assertTextContains(noteText)
+        step("restored")
 
         // Archive it again, delete it from the archive and undo the delete.
         composeRule.onNodeWithContentDescription(archiveLabel).performClick()
@@ -105,8 +113,14 @@ class ArchiveFlowTest {
         composeRule.waitForIdle()
         composeRule.onNodeWithText(deleteLabel).performClick()
         waitUntilExists { composeRule.onAllNodesWithText(undoLabel) }
+        step("delete snackbar visible")
         composeRule.onNodeWithText(undoLabel).performClick()
         composeRule.onNodeWithText(noteText, substring = true).assertIsDisplayed()
+        step("undo done")
+    }
+
+    private fun step(name: String) {
+        println("ArchiveFlowTest: $name")
     }
 
     private fun openArchive() {
