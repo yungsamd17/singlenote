@@ -124,6 +124,12 @@ no-flash theme gate never pays for a cold disk read. Auto-backup compares a
 stored schedule fingerprint before touching WorkManager, which is initialized
 on demand rather than by a startup provider.
 
+Debug builds additionally install `StrictModeHarness` from
+`SinglenoteApplication.attachBaseContext`, before any ContentProvider: thread
+and VM policies with `penaltyLog` only, so main-thread disk/network work, slow
+calls and leaked resources show up in logcat. Release builds return before
+touching the policy.
+
 Language is separate: `AppLanguage` uses Android per-app locales on Android 13+
 and SharedPreferences plus a context/resource override on Android 10–12. An empty
 tag follows the system. The activity handles locale/layout-direction changes in
