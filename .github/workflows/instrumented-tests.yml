@@ -84,24 +84,9 @@ jobs:
             -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
             -camera-back none -no-snapshot
           # Bounded on purpose: a hung test run used to hold the job until its
-          # 60-minute limit. On failure the app's thread dump, top activity and
-          # logcat are captured so the report says where it hung.
-          script: |
-            adb logcat -c
-            status=0
-            timeout 10m ./gradlew --no-daemon :app:connectedDebugAndroidTest || status=$?
-            if [ "$status" -ne 0 ]; then
-              adb root || true
-              adb wait-for-device
-              pid=$(adb shell pidof com.yungsamd17.singlenote | tr -d '\r')
-              echo "app pid: $pid"
-              if [ -n "$pid" ]; then
-                adb shell debuggerd -b "$pid" > instrumented-thread-dump.txt 2>&1 || true
-              fi
-              adb shell dumpsys activity top > instrumented-activity.txt 2>&1 || true
-              adb logcat -d > instrumented-logcat.txt || true
-            fi
-            exit $status
+          # 60-minute limit. The script captures the app's thread dump, top
+          # activity and logcat when the run fails or times out.
+          script: scripts/instrumented-tests.sh
 
       - name: Upload test reports
         if: failure()
@@ -111,8 +96,6 @@ jobs:
           path: |
             app/build/reports/androidTests/connected/**
             app/build/outputs/androidTest-results/connected/**
-            instrumented-logcat.txt
-            instrumented-thread-dump.txt
-            instrumented-activity.txt
+            app/build/instrumented-diagnostics/**
           if-no-files-found: ignore
           retention-days: 7

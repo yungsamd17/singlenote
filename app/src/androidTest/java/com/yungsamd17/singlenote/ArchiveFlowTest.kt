@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yungsamd17.singlenote.data.NotePreferences
+import com.yungsamd17.singlenote.util.firstLaunchSplash
 import kotlinx.coroutines.runBlocking
 import org.junit.Rule
 import org.junit.Test
@@ -50,6 +51,11 @@ class ArchiveFlowTest {
                         setUpdateChecksEnabled(false)
                     }
                 }
+                // The launch splash holds until the first composition decides
+                // how it exits; under Espresso's looper idling that hold can
+                // starve the frame that would decide it. This test drives the
+                // editor, not the splash, so decide now.
+                firstLaunchSplash.decide(false)
                 base.evaluate()
             }
         }
