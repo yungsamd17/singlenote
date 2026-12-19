@@ -21,9 +21,12 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
   editor hint semantics, tooltips) have landed; only the device pass is left.
 - [ ] **Predictive back** — verify the NavHost back stack, the archive pair
   transition and dialogs on Android 16. Opt out only if the gesture breaks.
-- [ ] **Performance** — cold start under 700 ms on a mid-range device and no
-  StrictMode violations (add a debug-only StrictMode harness), no notify
-  `SecurityException`, and bounded widget repaint while typing.
+- [ ] **Performance** — cold start under 700 ms on a mid-range device, no
+  StrictMode violations, no notify `SecurityException`, and bounded widget
+  repaint while typing. The debug-only StrictMode harness now exists
+  (`util/StrictModeHarness.kt`, installed from `SinglenoteApplication`), so
+  debug builds log thread and VM violations; triaging what it reports on a
+  device, the cold-start measurement and the other two checks remain open.
 - [ ] **Widget regression watch** — re-test on MIUI/One UI after any Glance
   bump; the in-process render deliberately compensates for their worker
   behaviour.

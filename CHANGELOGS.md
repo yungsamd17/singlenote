@@ -10,6 +10,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **StrictMode in debug builds.** Debug builds now install a StrictMode harness at startup that logs main-thread disk and network work, slow calls and leaked resources, so jank and leaks surface in logcat while developing. Release builds are unchanged.
 - **Instrumented archive tests.** The archive flow (write → archive → restore → delete → Undo) is now exercised end to end on an emulator in CI, so archive regressions surface before a release.
 - **Faster first launch after install or update.** The app now ships a Baseline Profile, so ART precompiles the startup paths (editor, archive, settings) ahead of time instead of JIT-compiling them on the first run.
 - **Repository cleanup.** Removed code comments that only restated the code or no longer matched it, merged duplicate test cases, and reconciled the documentation with the current app. No behavior change.
