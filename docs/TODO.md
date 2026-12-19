@@ -21,9 +21,16 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
   editor hint semantics, tooltips) have landed; only the device pass is left.
 - [ ] **Predictive back** — verify the NavHost back stack, the archive pair
   transition and dialogs on Android 16. Opt out only if the gesture breaks.
-- [ ] **Performance** — cold start under 700 ms on a mid-range device and no
-  StrictMode violations (add a debug-only StrictMode harness), no notify
-  `SecurityException`, and bounded widget repaint while typing.
+- [ ] **Performance** — cold start under 700 ms on a mid-range device, no
+  StrictMode violations, no notify `SecurityException`, and bounded widget
+  repaint while typing. The debug-only StrictMode harness now exists
+  (`util/StrictModeHarness.kt`, installed from `SinglenoteApplication`), so
+  debug builds log thread and VM violations. A first preview-build run on a
+  Xiaomi Android 16 device (2026-12-19) measured 550 ms to first draw and
+  421–459 ms to a ready editor on repeat launches; the first launch after
+  install took 1494 ms to a ready editor, 897 ms of it preferences. Those are
+  unminified preview numbers from one device: the release-build QA matrix run,
+  StrictMode triage, and the notify and widget checks remain open.
 - [ ] **Widget regression watch** — re-test on MIUI/One UI after any Glance
   bump; the in-process render deliberately compensates for their worker
   behaviour.

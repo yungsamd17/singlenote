@@ -10,6 +10,7 @@ import com.yungsamd17.singlenote.data.StartupNoteCache
 import com.yungsamd17.singlenote.notify.LockScreenReceiver
 import com.yungsamd17.singlenote.util.AppLanguage
 import com.yungsamd17.singlenote.util.Diagnostics
+import com.yungsamd17.singlenote.util.StrictModeHarness
 import com.yungsamd17.singlenote.util.startupTrace
 import com.yungsamd17.singlenote.widget.WidgetThemeWatcher
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +30,9 @@ class SinglenoteApplication : Application(), Configuration.Provider {
         Configuration.Builder().build()
 
     override fun attachBaseContext(base: Context) {
+        // Debug builds only: log main-thread disk/network work and leaks
+        // from the earliest point on, including ContentProvider startup.
+        StrictModeHarness.install()
         // Runs before every ContentProvider, so the gap to app:create is the
         // provider/initializer cost that used to be invisible in the trace.
         startupTrace.mark("app:attach")
