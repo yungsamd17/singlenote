@@ -204,6 +204,19 @@ The generator builds the release-signed, non-minified variant, so the workflow
 needs the release keystore secrets; fork PRs skip the emulator when those are
 unavailable.
 
+## Instrumented tests
+
+The end-to-end Compose UI test in `app/src/androidTest` drives the archive flow
+(write → archive → restore → delete → Undo) on the real screens:
+
+```bash
+./gradlew connectedDebugAndroidTest
+```
+
+It needs a running device or emulator, so it does not run on the build machine.
+The **Instrumented tests** workflow runs it in CI on an API 34 emulator for PRs
+that touch the app or test sources, or when dispatched manually.
+
 ## Verify on a device
 
 Check the editor with short and long notes, cursor movement, multiline paste,

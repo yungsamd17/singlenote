@@ -159,6 +159,9 @@ dependencies {
     testImplementation("org.json:json:20260814")
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.junit)
+    // Drives the real UI end to end (see app/src/androidTest): the compose
+    // rule, semantics finders and the text-input actions.
+    androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
 }
 
