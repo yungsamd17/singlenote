@@ -1,6 +1,7 @@
 package com.yungsamd17.singlenote
 
 import android.content.Context
+import android.util.Log
 import androidx.compose.ui.test.SemanticsNodeInteractionCollection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
@@ -120,7 +121,7 @@ class ArchiveFlowTest {
     }
 
     private fun step(name: String) {
-        println("ArchiveFlowTest: $name")
+        Log.i("ArchiveFlowTest", name)
     }
 
     private fun openArchive() {
