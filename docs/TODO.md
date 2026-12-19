@@ -21,9 +21,6 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
   editor hint semantics, tooltips) have landed; only the device pass is left.
 - [ ] **Predictive back** — verify the NavHost back stack, the archive pair
   transition and dialogs on Android 16. Opt out only if the gesture breaks.
-- [ ] **Instrumented archive flow** — no `app/src/androidTest/` despite the
-  configured runner (`app/build.gradle.kts`). One end-to-end archive → restore
-  → undo test closes the largest untested user path.
 - [ ] **Performance** — cold start under 700 ms on a mid-range device and no
   StrictMode violations (add a debug-only StrictMode harness), no notify
   `SecurityException`, and bounded widget repaint while typing.
@@ -67,6 +64,10 @@ trade-off:
 
 ## Closed (historical)
 
+- **Instrumented archive flow** — `app/src/androidTest/ArchiveFlowTest` drives
+  the real UI end to end (write → archive → restore → delete → Undo) and the
+  Instrumented tests workflow runs it on an emulator for PRs that touch the app
+  or test sources.
 - **Baseline profile** — the `:baselineprofile` generator covers cold launch,
   archive and settings; the generated profile ships in the app (installed by
   `profileinstaller`), and the Baseline Profile workflow regenerates it on an
