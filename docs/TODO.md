@@ -31,9 +31,9 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
   install took 1494 ms to a ready editor, 897 ms of it preferences. Those are
   unminified preview numbers from one device: the release-build QA matrix run,
   StrictMode triage, and the notify and widget checks remain open.
-- [ ] **Widget regression watch** — re-test on MIUI/One UI after any Glance
-  bump; the in-process render deliberately compensates for their worker
-  behaviour.
+- [ ] **Widget regression watch** — re-test on MIUI/One UI after any widget
+  renderer change; direct RemoteViews rendering avoids the launcher-worker
+  failure modes that previously left widgets on the loading layout.
 
 ## Dependency policy
 

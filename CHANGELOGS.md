@@ -10,6 +10,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Widgets rebuilt on RemoteViews.** The home-screen widget now renders directly from the app instead of Glance, so it updates immediately instead of sticking on the loading layout, long scrolling notes no longer swallow taps, and resizing uses the widget's real size. Tap anywhere on the card — including over the note text — to run its action, while dragging still scrolls; appearance, per-widget settings, previews and backups are unchanged.
 - **StrictMode in debug builds.** Debug builds now install a StrictMode harness at startup that logs main-thread disk and network work, slow calls and leaked resources, so jank and leaks surface in logcat while developing. Release builds are unchanged.
 - **Instrumented archive tests.** The archive flow (write → archive → restore → delete → Undo) is now exercised end to end on an emulator in CI, so archive regressions surface before a release.
 - **Faster first launch after install or update.** The app now ships a Baseline Profile, so ART precompiles the startup paths (editor, archive, settings) ahead of time instead of JIT-compiling them on the first run.

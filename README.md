@@ -85,7 +85,7 @@ installable APKs to [Releases](https://github.com/yungsamd17/singlenote/releases
 | UI | Jetpack Compose (Material 3) |
 | Storage | Room (active note + archive) |
 | Settings | DataStore Preferences; app language via Android per-app locales (13+) or SharedPreferences (10–12) |
-| Widget | Glance |
+| Widget | RemoteViews (AppWidget) |
 | Navigation | Navigation Compose |
 | Async | Kotlin Coroutines |
 | SDK / JVM | minSdk 29 · target/compile SDK 36 · JVM 17 |
@@ -100,8 +100,9 @@ the selected icon closes the app; reopen it from the launcher. Icon refresh timi
 depends on the launcher, which also controls themed monochrome icons.
 
 Long notes expand the editor within the available screen and scroll inside it.
-The widget scrolls long notes; its outer size is controlled by the launcher and
-can be resized manually.
+The widget scrolls long notes and a tap anywhere on the card runs its selected
+action; its outer size is controlled by the launcher and can be resized
+manually.
 
 See [translation instructions](docs/TRANSLATE-APP.md) and the
 [release workflow](docs/RELEASES.md).

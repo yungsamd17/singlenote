@@ -176,21 +176,25 @@ Long widget notes scroll inside the card with no visible scroll indicator; a
 note that clearly fits is rendered without a scrollable list so the whole card
 is one tap target. Widget size is resolved orientation-aware (portrait
 MIN_WIDTH/MAX_HEIGHT, landscape MAX_WIDTH/MIN_HEIGHT, `OPTION_APPWIDGET_SIZES`
-on Android 12+ — whose elements are `android.util.SizeF` — then the provider
-minimum, then defaults); diagnostics log the resolved size, viewport and chosen
-branch. Glance does not provide `androidx.compose.ui.platform.LocalDensity`, so
-pixels are computed from `context.resources.displayMetrics`. Tap anywhere on the
-card, including blank space, to run its selected action. The
-customization screen opens with a **Widget preview** section that renders the
-live Glance preview, so placeholder text is visible without a widget host. The
-system widget configuration screen — shown when adding a widget or editing one
-from the home screen — uses the same title, top bar and preview section, but no
-back or add actions; its bottom button finishes the system flow. Both screens
-start with a synchronously built preview so the area is never blank while
-Glance composes the live one. Legacy per-widget Material You choices now follow
-the app. New widgets start at 3×2 cells; Android launchers still control final
-widget dimensions, so resize the widget in the launcher to display more content
-at once. A single press anywhere on the widget runs its action on the first tap.
+on Android 12+ — whose `android.util.SizeF` elements are already in dips — then
+the provider minimum, then defaults); diagnostics log the resolved size,
+viewport and chosen branch. Pixels are computed from
+`context.resources.displayMetrics`. Short notes render as static TextViews
+under a single clickable card root (with press feedback over the whole card);
+long notes use a single-row ListView served by `SinglenoteWidgetService`, where
+the note TextView and row root both carry a fill-in tap target (a drag scrolls
+and a tap opens through the collection's pending-intent template). Tap anywhere
+on the card, including blank space or over the note text, to run its selected
+action. The customization screen opens with a **Widget preview** section that
+renders the same RemoteViews look the home screen uses, so placeholder text is
+visible without a widget host. The system widget configuration screen — shown
+when adding a widget or editing one from the home screen — uses the same title,
+top bar and preview section, but no back or add actions; its bottom button
+finishes the system flow. Both screens build their preview synchronously so the
+area is never blank. Legacy per-widget Material You choices now follow the app.
+New widgets start at 3×2 cells; Android launchers still control final widget
+dimensions, so resize the widget in the launcher to display more content at
+once. A single press anywhere on the widget runs its action on the first tap.
 
 The system widget picker is opened from two places: the Add widget row in
 Settings → Appearance and the dashboard-customize button in the customize

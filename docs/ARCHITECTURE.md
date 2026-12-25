@@ -146,10 +146,14 @@ Launcher caching and monochrome themed icons remain under launcher control.
 
 ## External note surfaces
 
-- `widget/`: Glance widget, per-widget configuration in `WidgetStyleStore`,
-  scrollable note content, and update receiver. A launcher controls outer size.
-  The store keeps the settings of every widget and the settings changed last,
-  so a widget that is added again starts with them.
+- `widget/`: direct RemoteViews app widget (`WidgetRenderer` renders static or
+  list-backed views, `SinglenoteWidgetService` serves the long-note row),
+  per-widget configuration in `WidgetStyleStore`, and update receivers. Short
+  notes render under a single clickable root; long notes use a single-row
+  `ListView` whose root and note TextView carry fill-in intents so a tap opens
+  the action while a drag scrolls. A launcher controls outer size. The store
+  keeps the settings of every widget and the settings changed last, so a widget
+  that is added again starts with them.
 - `tile/`: quick-settings service displays a note preview and launches the editor for a new note, archiving the active note first.
 - `notify/`: pinned-note notification, content visibility, actions and boot/update
   restoration. The channel is silent. `PinnedNotificationContent` also decides
