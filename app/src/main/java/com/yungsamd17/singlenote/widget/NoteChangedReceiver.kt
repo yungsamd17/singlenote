@@ -19,8 +19,8 @@ class NoteChangedReceiver : BroadcastReceiver() {
         if (intent.action != ACTION_NOTE_UPDATED) return
         val pendingResult = goAsync()
         val appContext = context.applicationContext
-        // Room + Glance are blocking IO: Default would starve compute work,
-        // and the silent catch-all made dead updates undebuggable.
+        // Room and RemoteViews rendering are blocking IO: Default would starve
+        // compute work, and the silent catch-all made dead updates undebuggable.
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 refreshSinglenoteWidgets(appContext)

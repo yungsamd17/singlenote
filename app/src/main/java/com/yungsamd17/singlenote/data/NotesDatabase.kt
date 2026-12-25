@@ -280,7 +280,7 @@ interface ArchiveStore {
  * @Transaction, and the unique activeSlot index is the cross-process
  * backstop against a duplicated ACTIVE row. Content saves broadcast throttled
  * (leading + trailing, [BROADCAST_THROTTLE_MS]) so every keystroke-save
- * doesn't force a full Glance rebuild; explicit user actions (pin, archive,
+ * doesn't force a full widget rebuild; explicit user actions (pin, archive,
  * restore, swap, replace, clear) broadcast immediately.
  */
 class NoteRepository(
@@ -466,8 +466,8 @@ class NoteRepository(
 
     override suspend fun setFontFamily(value: String) {
         preferences.setFontFamily(value)
-        // Glance renders from the widget's own session: wake it so a font
-        // change shows up without visiting the widget customization screen.
+        // Repaint the widget so a font change shows up without visiting the
+        // widget customization screen.
         notifyNow()
     }
 

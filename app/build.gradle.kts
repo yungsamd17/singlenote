@@ -135,9 +135,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    implementation(libs.androidx.glance.appwidget)
-    // Glance only pulls WorkManager in at runtime, but the widget recovery
-    // needs its API to inspect and clear the stuck "appWidget-<id>" work.
+    // WorkManager schedules automatic backups and runs the local backup worker.
     implementation(libs.androidx.work.runtime)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.datastore.preferences)

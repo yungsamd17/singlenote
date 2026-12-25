@@ -14,11 +14,11 @@ import kotlinx.coroutines.launch
 /**
  * Re-renders widgets when the system switches between light and dark.
  *
- * Glance resolves a "system" theme `ColorProvider` (day/night text colors)
- * into concrete RemoteViews colors at composition time. A theme switch only
- * changes the configuration — it does not re-compose the widget — so the text
- * kept the old color until some unrelated update happened. Watching for a real
- * night-mode transition and re-rendering fixes that.
+ * A widget with the "system" theme bakes its day/night colors into RemoteViews
+ * when it is rendered. A theme switch only changes the configuration — it does
+ * not re-render the widget — so the card and text kept the old colors until
+ * some unrelated update happened. Watching for a real night-mode transition
+ * and re-rendering fixes that.
  */
 object WidgetThemeWatcher {
     @Volatile private var lastNight: Int? = null

@@ -102,16 +102,7 @@ Libraries
    Source: https://github.com/androidx/androidx/tree/androidx-main/room
    Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-10. Glance AppWidget (androidx.glance:glance-appwidget 1.1.1)
-
-   Copyright 2021-2026 The Android Open Source Project.
-   Licensed under the Apache License, Version 2.0. You may obtain a copy
-   of the License at https://www.apache.org/licenses/LICENSE-2.0
-
-   Source: https://github.com/androidx/androidx/tree/androidx-main/glance
-   Full text: app/src/main/assets/licenses/Apache-2.0.txt
-
-11. DataStore Preferences (androidx.datastore:datastore-preferences 1.1.1)
+10. DataStore Preferences (androidx.datastore:datastore-preferences 1.1.1)
 
    Copyright 2020-2026 The Android Open Source Project.
    Licensed under the Apache License, Version 2.0. You may obtain a copy
@@ -120,7 +111,7 @@ Libraries
    Source: https://github.com/androidx/androidx/tree/androidx-main/datastore
    Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-12. Kotlin Coroutines for Android
+11. Kotlin Coroutines for Android
     (org.jetbrains.kotlinx:kotlinx-coroutines-android 1.11.0)
 
     Copyright 2016-2026 JetBrains s.r.o.
@@ -130,7 +121,7 @@ Libraries
     Source: https://github.com/Kotlin/kotlinx.coroutines
     Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-13. AndroidX WorkManager (androidx.work:work-runtime, work-runtime-ktx
+12. AndroidX WorkManager (androidx.work:work-runtime, work-runtime-ktx
     2.7.1) — schedules automatic backups locally.
 
     Copyright 2018-2026 The Android Open Source Project.
@@ -140,7 +131,7 @@ Libraries
     Source: https://github.com/androidx/androidx/tree/androidx-main/work
     Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-14. SQLCipher for Android (net.zetetic:sqlcipher-android 4.21.0) — encrypts
+13. SQLCipher for Android (net.zetetic:sqlcipher-android 4.21.0) — encrypts
     the note database at rest.
 
     Copyright (c) 2008-2023, ZETETIC LLC. All rights reserved.
@@ -152,7 +143,7 @@ Libraries
 
 Icons
 
-15. Material Symbols — "license" and "format_paint" glyphs (About and
+14. Material Symbols — "license" and "format_paint" glyphs (About and
     Settings screens).
 
     Copyright 2014-2026 Google LLC.
@@ -163,7 +154,7 @@ Icons
     Browse: https://fonts.google.com/icons
     Full text: app/src/main/assets/licenses/Apache-2.0.txt
 
-16. Bootstrap Icons — "sticky-fill" glyph used for the launcher icon and the
+15. Bootstrap Icons — "sticky-fill" glyph used for the launcher icon and the
     About header mark (recolored, composed with s17 Labs Icon Maker,
     https://s17labs.github.io/tools/icon-maker/).
 
@@ -175,7 +166,7 @@ Icons
 
 Fonts
 
-17. Google Sans Flex
+16. Google Sans Flex
 
     Copyright 2015 The Google Sans Flex Authors
     (https://github.com/googlefonts/googlesans-flex).
@@ -184,7 +175,7 @@ Fonts
     Bundled font: app/src/main/res/font/google_sans_flex.ttf
     Full text: app/src/main/assets/licenses/GoogleSansFlex-OFL.txt
 
-18. Inter
+17. Inter
 
     Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter).
     Licensed under the SIL Open Font License 1.1.
@@ -192,7 +183,7 @@ Fonts
     Bundled font: app/src/main/res/font/inter.ttf
     Full text: app/src/main/assets/licenses/Inter-OFL.txt
 
-19. Roboto Slab
+18. Roboto Slab
 
     Copyright 2015 The Roboto Slab Project Authors
     (https://github.com/googlefonts/robotoslab).
