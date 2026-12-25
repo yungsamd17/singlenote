@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import com.yungsamd17.singlenote.MainActivity
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.ui.toMonochrome
 import com.yungsamd17.singlenote.util.Diagnostics
@@ -248,8 +249,12 @@ internal fun renderWidget(
             }
         views.setRemoteAdapter(widgetId, R.id.widget_list, adapterIntent)
         if (openIntent != null) {
+            // Fill-in intents are merged into this template, so it must stay
+            // mutable; set the component explicitly and keep the action behind
+            // the same token check as any other widget launch.
             val templateIntent =
-                Intent(openIntent)
+                Intent(context, MainActivity::class.java)
+                    .putExtras(openIntent)
                     .setData(Uri.parse("singlenote://widget/$widgetId/list-action"))
             val template =
                 PendingIntent.getActivity(
