@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Shared styling hook used by Glance 1.1.1 ListView templates on all API levels. -->
-    <style name="Glance.AppWidget.List" parent="">
+    <!-- Scrollable note viewport for long notes: no visible scrollbar or edge glow. -->
+    <style name="Widget.List" parent="">
         <item name="android:scrollbars">none</item>
         <item name="android:scrollIndicators">none</item>
         <item name="android:fastScrollEnabled">false</item>
         <item name="android:overScrollMode">never</item>
+        <item name="android:fadingEdge">none</item>
+        <item name="android:divider">@null</item>
+        <item name="android:dividerHeight">0dp</item>
+        <item name="android:cacheColorHint">@android:color/transparent</item>
+        <item name="android:listSelector">@drawable/widget_list_selector</item>
     </style>
 </resources>

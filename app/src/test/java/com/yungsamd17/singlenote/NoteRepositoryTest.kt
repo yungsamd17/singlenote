@@ -629,7 +629,7 @@ class NoteRepositoryTest {
         assertEquals(listOf("a"), seen)
 
         // Two more saves inside the window collapse into one trailing
-        // broadcast instead of two full Glance rebuilds. No advance here:
+        // broadcast instead of two full widget rebuilds. No advance here:
         // the trailing delay is pending real time, so seen must still be
         // just the leading broadcast.
         now = 10_100L

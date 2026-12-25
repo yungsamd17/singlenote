@@ -85,7 +85,7 @@ class DiagnosticsTest {
 
         val report = Diagnostics.report(context)
 
-        listOf("[BUILD]", "[WIDGET]", "[GLANCE WORK]", "[SETTINGS]", "[STARTUP]", "[EVENTS]", "[LAST CRASH]", "[LOGCAT]")
+        listOf("[BUILD]", "[WIDGET]", "[SETTINGS]", "[STARTUP]", "[EVENTS]", "[LAST CRASH]", "[LOGCAT]")
             .forEach { assertTrue("missing $it", report.contains(it)) }
         assertTrue(report.contains("package: "))
         assertTrue(report.contains("I/widget updated"))

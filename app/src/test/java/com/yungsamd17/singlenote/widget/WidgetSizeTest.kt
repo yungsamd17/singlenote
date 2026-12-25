@@ -12,7 +12,7 @@ class WidgetSizeTest {
         val (w, h) = resolveWidgetSize(
             minWidthDp = 110, maxWidthDp = 250,
             minHeightDp = 40, maxHeightDp = 180,
-            sizesPx = emptyList(), density = 1f, portrait = true,
+            sizesDp = emptyList(), density = 1f, portrait = true,
             providerMinWidthPx = 0, providerMinHeightPx = 0,
         )
         assertEquals(110f, w); assertEquals(180f, h)
@@ -23,29 +23,29 @@ class WidgetSizeTest {
         val (w, h) = resolveWidgetSize(
             minWidthDp = 110, maxWidthDp = 250,
             minHeightDp = 40, maxHeightDp = 180,
-            sizesPx = emptyList(), density = 1f, portrait = false,
+            sizesDp = emptyList(), density = 1f, portrait = false,
             providerMinWidthPx = 0, providerMinHeightPx = 0,
         )
         assertEquals(250f, w); assertEquals(40f, h)
     }
 
     @Test
-    fun prefersApi31SizesMatchingOrientationAndConvertsPixels() {
-        val sizes = listOf(WidgetSizePx(300, 500), WidgetSizePx(500, 300))
+    fun prefersApi31SizesMatchingOrientationAndKeepsDips() {
+        val sizes = listOf(WidgetSizeDip(300, 500), WidgetSizeDip(500, 300))
         val (w, h) = resolveWidgetSize(
             minWidthDp = 0, maxWidthDp = 0, minHeightDp = 0, maxHeightDp = 0,
-            sizesPx = sizes, density = 2f, portrait = true,
+            sizesDp = sizes, density = 2f, portrait = true,
             providerMinWidthPx = 0, providerMinHeightPx = 0,
         )
-        assertEquals(150f, w); assertEquals(250f, h)
+        assertEquals(300f, w); assertEquals(500f, h)
     }
 
     @Test
     fun landscapePrefersWideSize() {
-        val sizes = listOf(WidgetSizePx(300, 500), WidgetSizePx(500, 300))
+        val sizes = listOf(WidgetSizeDip(300, 500), WidgetSizeDip(500, 300))
         val (w, h) = resolveWidgetSize(
             minWidthDp = 0, maxWidthDp = 0, minHeightDp = 0, maxHeightDp = 0,
-            sizesPx = sizes, density = 1f, portrait = false,
+            sizesDp = sizes, density = 1f, portrait = false,
             providerMinWidthPx = 0, providerMinHeightPx = 0,
         )
         assertEquals(500f, w); assertEquals(300f, h)
@@ -55,14 +55,14 @@ class WidgetSizeTest {
     fun missingAndZeroValuesFallBackToProviderThenDefaults() {
         val (w, h) = resolveWidgetSize(
             minWidthDp = 0, maxWidthDp = 0, minHeightDp = 0, maxHeightDp = 0,
-            sizesPx = emptyList(), density = 1f, portrait = true,
+            sizesDp = emptyList(), density = 1f, portrait = true,
             providerMinWidthPx = 0, providerMinHeightPx = 0,
         )
         assertEquals(110f, w); assertEquals(40f, h)
 
         val (pw, ph) = resolveWidgetSize(
             minWidthDp = 0, maxWidthDp = 0, minHeightDp = 0, maxHeightDp = 0,
-            sizesPx = emptyList(), density = 2f, portrait = true,
+            sizesDp = emptyList(), density = 2f, portrait = true,
             providerMinWidthPx = 400, providerMinHeightPx = 300,
         )
         assertEquals(200f, pw); assertEquals(150f, ph)
@@ -74,7 +74,7 @@ class WidgetSizeTest {
         val (w, h) = resolveWidgetSize(
             minWidthDp = 0, maxWidthDp = 250,
             minHeightDp = 40, maxHeightDp = 0,  // height primary MAX_HEIGHT=0 -> MIN_HEIGHT
-            sizesPx = emptyList(), density = 1f, portrait = true,
+            sizesDp = emptyList(), density = 1f, portrait = true,
             providerMinWidthPx = 0, providerMinHeightPx = 0,
         )
         assertEquals(250f, w); assertEquals(40f, h)

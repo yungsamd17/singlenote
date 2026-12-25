@@ -161,16 +161,6 @@ val licenseSections: List<LicenseSection> =
                     copyrightHolder = AOSP_HOLDER,
                 ),
                 LicenseEntry(
-                    id = "glance",
-                    name = "Glance AppWidget",
-                    version = "1.1.1",
-                    kind = LicenseKind.Apache2,
-                    asset = APACHE,
-                    sourceUrl = ANDROIDX_SOURCE,
-                    copyrightYears = "2021-2026",
-                    copyrightHolder = AOSP_HOLDER,
-                ),
-                LicenseEntry(
                     id = "datastore",
                     name = "DataStore Preferences",
                     version = "1.1.1",

@@ -1,6 +1,7 @@
 package com.yungsamd17.singlenote.widget
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class WidgetFontSizeTest {
@@ -17,5 +18,14 @@ class WidgetFontSizeTest {
         assertEquals(10, widgetFontSize("2"))
         assertEquals(36, widgetFontSize("99"))
         assertEquals(16, widgetFontSize("invalid"))
+    }
+
+    @Test
+    fun noteFontsMapToTheirClosestSystemFamily() {
+        assertEquals("monospace", widgetSystemFontFamily("mono", "system"))
+        assertEquals("serif", widgetSystemFontFamily("serif", "system"))
+        assertEquals("serif", widgetSystemFontFamily("app", "slab"))
+        assertEquals("sans-serif", widgetSystemFontFamily("app", "inter"))
+        assertNull(widgetSystemFontFamily("default", "system"))
     }
 }

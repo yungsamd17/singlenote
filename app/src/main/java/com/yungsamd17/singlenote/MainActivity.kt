@@ -150,7 +150,11 @@ class MainActivity : ComponentActivity() {
      */
     private fun receiveExternalAction(intent: Intent?) {
         if (ActionSecurity.valid(this, intent?.getStringExtra(ActionSecurity.EXTRA_TOKEN))) {
-            widgetAction = intent?.getStringExtra(EXTRA_WIDGET_ACTION)?.takeIf {
+            val incomingWidgetAction = intent?.getStringExtra(EXTRA_WIDGET_ACTION)
+            if (incomingWidgetAction != null) {
+                Diagnostics.event("widget", "tap received action=$incomingWidgetAction")
+            }
+            widgetAction = incomingWidgetAction?.takeIf {
                 it in setOf("open", "edit", "archive")
             }
             quickCapture = intent?.getBooleanExtra(EXTRA_QUICK_CAPTURE, false) == true
@@ -811,13 +815,9 @@ class MainActivity : ComponentActivity() {
                 Diagnostics.failure("pin", e)
             }
         }
-        // Glance renders each widget in a WorkManager worker that must find
-        // the in-memory session of the process that enqueued the update. When
-        // the OS reclaims that process first (aggressive background reaping,
-        // e.g. MIUI), the worker sees no session and its retries no-op,
-        // leaving the widget stuck on the loading layout forever. Re-establish
-        // the session from this live foreground process so a stuck widget
-        // heals itself on the next app open (or widget tap, which lands here).
+        // Re-render widgets from the foreground process as a safety net: a
+        // launcher or OEM that dropped a background broadcast catches up on
+        // the next app open (including a tap on the widget itself).
         widgetRefreshJob?.cancel()
         widgetRefreshJob = lifecycleScope.launch(Dispatchers.IO) {
             delay(WIDGET_REFRESH_DEBOUNCE)

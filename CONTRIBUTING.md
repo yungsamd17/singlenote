@@ -45,7 +45,7 @@ app/src/main/java/com/yungsamd17/singlenote/
   data/                 Room entities/DAO, repository and DataStore preferences
   ui/                   Compose screens, ViewModels and shared settings cards
   util/                 Language, launcher icon, release notes and text helpers
-  widget/               Glance widget, configuration and refresh handling
+  widget/               RemoteViews widget, configuration and refresh handling
   tile/                 Quick-settings tile
   notify/               Pinned notification and actions
 app/src/main/res/       Strings, locales, icons and bundled font
@@ -81,8 +81,8 @@ blocked by your environment. Never treat an unrun check as passed.
 inspect English plus every locale you touched, light/dark themes, small screens
 and large system text. For editing, check long notes, typing/pasting at different
 positions, selection, keyboard open/close/reopen, and the Done/Pinned transition.
-For widget changes, check resizing and long-note scrolling in a launcher. Record
-motion changes.
+For widget changes, check resizing, long-note scrolling and tap-anywhere actions
+in a launcher. Record motion changes.
 
 ## Commits and pull requests
 

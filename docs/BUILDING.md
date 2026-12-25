@@ -50,9 +50,9 @@ JVM test can reach:
 | `com.yungsamd17.singlenote.notify.*` | the pinned-notification rules |
 | `ui.NoteViewModel`, `ui.ArchiveViewModel`, `ui.SettingsViewModel`, `ui.BackupViewModel` | the ViewModels |
 
-Outside the scope, and therefore not measured: Compose UI, Android components
-(activity, quick-settings tile, receivers, widget) and the Glance widget
-rendering — those need a device or a rendering tree. Room's generated `_Impl`
+Outside the scope, and therefore not measured: Compose UI and Android
+components (activity, quick-settings tile, receivers, widget RemoteViews) —
+those need a device or a rendering tree. Room's generated `_Impl`
 classes are out too: the DAO tests already exercise them, so counting their
 lines line by line would only measure generated code.
 
@@ -223,8 +223,9 @@ Check the editor with short and long notes, cursor movement, multiline paste,
 keyboard resizing and quick keyboard reopen. Check archive restore/delete/undo, rapid consecutive deletions, full backup and notes-only JSON/text import/export, sorting,
 the settings hub and every sub-screen, the locales you touched, large system text,
 light/dark/AMOLED themes, dynamic colors on Android 12+, notification permission,
-lock-screen privacy, tile behavior, and widget resizing/scrolling. Add a widget
-from the preview app when verifying preview widget behavior.
+lock-screen privacy, tile behavior, and widget resizing/scrolling, including
+tapping directly over long scrolling note text. Add a widget from the preview
+app when verifying preview widget behavior.
 
 A settings page that fits beneath the expanded top bar should stay still when
 swiped. On a smaller viewport or with larger text, overflowing pages scroll under

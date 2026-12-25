@@ -10,50 +10,28 @@ import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.FormatPaint
-import androidx.compose.material.icons.outlined.FormatSize
-import androidx.compose.material.icons.outlined.Opacity
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material.icons.outlined.TouchApp
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
-import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
-import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.lifecycle.lifecycleScope
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.ui.AppTopBar
-import com.yungsamd17.singlenote.ui.SettingsGroup
-import com.yungsamd17.singlenote.ui.SettingsSectionHeader
-import com.yungsamd17.singlenote.ui.ToggleRow
 import com.yungsamd17.singlenote.ui.accentScheme
 import com.yungsamd17.singlenote.ui.toGray
 import com.yungsamd17.singlenote.ui.toMonochrome
-import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalGlanceRemoteViewsApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 class WidgetConfigurationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -162,39 +140,36 @@ class WidgetConfigurationActivity : ComponentActivity() {
             }
             val previewText = stringResource(R.string.widget_preview_note)
             val brand = stringResource(R.string.app_name)
-            val renderer = remember { GlanceRemoteViews() }
-            var previewViews by remember {
-                mutableStateOf<android.widget.RemoteViews?>(
-                    widgetPreviewPlaceholder(this@WidgetConfigurationActivity),
-                )
-            }
-            LaunchedEffect(options, accentKey, dynamicColors, monochromeColors, noteFontKey, appFontKey, previewText, brand, scheme.background) {
-                previewViews =
-                    renderer
-                        .compose(
-                            context = this@WidgetConfigurationActivity,
-                            size = DpSize(320.dp, 120.dp),
-                        ) {
-                            WidgetContent(
-                                openIntent = null,
-                                content = previewText,
-                                fallbackHint = previewText,
-                                style = options,
+            val previewViews =
+                remember(
+                    options,
+                    accentKey,
+                    dynamicColors,
+                    monochromeColors,
+                    noteFontKey,
+                    appFontKey,
+                    previewText,
+                    brand,
+                    scheme.background,
+                ) {
+                    renderWidgetPreview(
+                        context = this@WidgetConfigurationActivity,
+                        options = options,
+                        noteText = previewText,
+                        appearance =
+                            WidgetAppearance(
                                 appAccent = accentKey,
-                                noteFont = noteFontKey,
-                                appFont = appFontKey,
-                                context = this@WidgetConfigurationActivity,
-                                brand = brand,
                                 appDynamicColors = dynamicColors,
                                 appMonochrome = monochromeColors,
-                                scrollable = false,
-                                // The preview sits on the activity background,
-                                // not on the home-screen wallpaper.
-                                backdropColor = scheme.background,
-                            )
-                        }
-                        .remoteViews
-            }
+                                noteFont = noteFontKey,
+                                appFont = appFontKey,
+                            ),
+                        // The preview sits on the activity background, not on
+                        // the home-screen wallpaper.
+                        backdropColor = scheme.background,
+                        brand = brand,
+                    )
+                }
             MaterialTheme(
                 colorScheme = scheme,
                 typography = com.yungsamd17.singlenote.ui.appTypography(appFontKey),

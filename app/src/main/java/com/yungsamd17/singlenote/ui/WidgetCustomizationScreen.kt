@@ -4,10 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.outlined.DashboardCustomize
@@ -19,31 +15,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
-import androidx.glance.appwidget.GlanceRemoteViews
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.widget.SinglenoteWidgetReceiver
-import com.yungsamd17.singlenote.widget.WidgetContent
+import com.yungsamd17.singlenote.widget.WidgetAppearance
 import com.yungsamd17.singlenote.widget.WidgetEditorContent
 import com.yungsamd17.singlenote.widget.WidgetOptions
 import com.yungsamd17.singlenote.widget.WidgetStyleStore
 import com.yungsamd17.singlenote.widget.refreshSinglenoteWidgets
 import com.yungsamd17.singlenote.widget.rememberAddWidgetRequest
-import com.yungsamd17.singlenote.widget.widgetPreviewPlaceholder
+import com.yungsamd17.singlenote.widget.renderWidgetPreview
 import kotlinx.coroutines.launch
 
 /**
@@ -51,7 +40,7 @@ import kotlinx.coroutines.launch
  * this works on the remembered style and applies it to every widget already on
  * the home screen, with a save FAB that only appears after a real change.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalGlanceRemoteViewsApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WidgetCustomizationScreen(onBack: () -> Unit) {
     val context = LocalContext.current
@@ -103,39 +92,37 @@ fun WidgetCustomizationScreen(onBack: () -> Unit) {
     var savedOptions by remember { mutableStateOf(options) }
     val dirty = options != savedOptions
 
-    // Live Glance preview, exactly the renderer used on the home screen.
+    // Live preview built with the same renderer as the home-screen widget.
     val previewText = stringResource(R.string.widget_preview_note)
     val brand = stringResource(R.string.app_name)
-    val renderer = remember { GlanceRemoteViews() }
-    var previewViews by remember {
-        mutableStateOf<android.widget.RemoteViews?>(widgetPreviewPlaceholder(context))
-    }
-    LaunchedEffect(options, appAccent, dynamic, monochrome, noteFont, appFont, previewText, brand, scheme.background) {
-        try {
-            previewViews =
-                renderer
-                    .compose(context = context, size = androidx.compose.ui.unit.DpSize(320.dp, 120.dp)) {
-                        WidgetContent(
-                            openIntent = null,
-                            content = previewText,
-                            fallbackHint = previewText,
-                            style = options,
-                            appAccent = appAccent,
-                            noteFont = noteFont,
-                            appFont = appFont,
-                            context = context,
-                            brand = brand,
-                            appDynamicColors = dynamic,
-                            appMonochrome = monochrome,
-                            scrollable = false,
-                            backdropColor = scheme.background,
-                        )
-                    }
-                    .remoteViews
-        } catch (_: Exception) {
-            // Keep the first-frame placeholder when Glance cannot compose.
+    val previewViews =
+        remember(
+            options,
+            appAccent,
+            dynamic,
+            monochrome,
+            noteFont,
+            appFont,
+            previewText,
+            brand,
+            scheme.background,
+        ) {
+            renderWidgetPreview(
+                context = context,
+                options = options,
+                noteText = previewText,
+                appearance =
+                    WidgetAppearance(
+                        appAccent = appAccent,
+                        appDynamicColors = dynamic,
+                        appMonochrome = monochrome,
+                        noteFont = noteFont,
+                        appFont = appFont,
+                    ),
+                backdropColor = scheme.background,
+                brand = brand,
+            )
         }
-    }
 
     fun save() {
         try {
@@ -185,17 +172,7 @@ fun WidgetCustomizationScreen(onBack: () -> Unit) {
             WidgetEditorContent(
                 options = options,
                 onOptionsChange = { options = it },
-                header = {
-                    SettingsSectionHeader(stringResource(R.string.widget_preview))
-                    AndroidView(
-                        factory = { android.widget.FrameLayout(it) },
-                        modifier = Modifier.fillMaxWidth().height(120.dp),
-                        update = { parent ->
-                            parent.removeAllViews()
-                            previewViews?.apply(parent.context, parent)?.let { parent.addView(it) }
-                        },
-                    )
-                },
+                previewViews = previewViews,
             )
         }
     }

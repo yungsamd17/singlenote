@@ -11,15 +11,13 @@ import kotlinx.coroutines.launch
 
 /**
  * Brings the pinned note and the widget back after a reboot or an app update:
- * notifications don't survive either, and the widget's in-memory Glance render
- * session dies with its process — a still-queued update then runs in a fresh
- * process as a "no session" no-op and the widget is stuck on the loading
- * layout — so without this both stay stale until the app is opened again.
- * Plain BOOT_COMPLETED (not direct-boot aware) is deliberate: it fires after
- * unlock, when credential-encrypted storage (DataStore/Room) is available.
- * MY_PACKAGE_REPLACED is delivered while the app is already unlocked,
- * so the same refresh applies. [PinNotification.refresh] no-ops unless
- * a note is pinned with content.
+ * notifications don't survive a reboot, and an update can leave an app widget
+ * waiting for its next refresh — without this both stay stale until the app is
+ * opened again. Plain BOOT_COMPLETED (not direct-boot aware) is deliberate: it
+ * fires after unlock, when credential-encrypted storage (DataStore/Room) is
+ * available. MY_PACKAGE_REPLACED is delivered while the app is already
+ * unlocked, so the same refresh applies. [PinNotification.refresh] no-ops
+ * unless a note is pinned with content.
  */
 class PinBootReceiver : BroadcastReceiver() {
 
