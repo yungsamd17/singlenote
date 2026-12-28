@@ -28,6 +28,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import java.util.Locale
+import kotlin.coroutines.coroutineContext
 
 sealed interface ArchiveEvent {
     data object Restored : ArchiveEvent
@@ -188,13 +189,23 @@ class ArchiveViewModel(private val archiveStore: ArchiveStore) : ViewModel() {
         if (snapshot.isEmpty()) return
         clearJob?.cancel()
         _pendingClear.value = snapshot.toList()
-        clearJob = viewModelScope.launch {
+        val job = viewModelScope.launch {
             delay(UNDO_WINDOW_MS)
             snapshot.forEach { note ->
-                try { archiveStore.deleteArchived(note.id) } catch (_: Exception) { }
+                try {
+                    archiveStore.deleteArchived(note.id)
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) { }
             }
-            _pendingClear.value = null
+            // A newer clear (or an Undo) owns the pending state now; the
+            // cancelled earlier job must not wipe it.
+            if (clearJob === coroutineContext[Job]) {
+                _pendingClear.value = null
+                clearJob = null
+            }
         }
+        clearJob = job
     }
 
     fun undoClear() {
