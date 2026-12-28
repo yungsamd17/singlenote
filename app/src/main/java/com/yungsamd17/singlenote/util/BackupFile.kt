@@ -2,6 +2,9 @@ package com.yungsamd17.singlenote.util
 
 import com.yungsamd17.singlenote.data.Note
 import com.yungsamd17.singlenote.data.NotePreferences
+import java.io.ByteArrayOutputStream
+import java.io.IOException
+import java.io.InputStream
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -21,6 +24,24 @@ const val BACKUP_MAX_BYTES = 10L * 1024 * 1024
 
 /** Thrown when a file cannot be read as a Singlenote backup. */
 class BackupFormatException(message: String, cause: Throwable? = null) : Exception(message, cause)
+
+/** Thrown when an imported file exceeds [BACKUP_MAX_BYTES]. */
+class BackupTooLargeException : IOException("backup file is too large")
+
+/** Reads a UTF-8 backup file while refusing to buffer more than [maxBytes]. */
+fun readBackupText(input: InputStream, maxBytes: Long = BACKUP_MAX_BYTES): String {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8_192)
+    var total = 0L
+    while (true) {
+        val read = input.read(buffer)
+        if (read < 0) break
+        total += read
+        if (total > maxBytes) throw BackupTooLargeException()
+        out.write(buffer, 0, read)
+    }
+    return out.toString(Charsets.UTF_8.name())
+}
 
 /** What a full backup includes. Every category is optional. */
 data class BackupSelection(
@@ -60,7 +81,6 @@ data class RestoreResult(
     val archivedSkipped: Int = 0,
     val settingsRestored: Boolean = false,
     val widgetStylesRestored: Boolean = false,
-    val languageRestored: Boolean = false,
 )
 
 /** A file is either a full backup or one of the two legacy note archives. */
@@ -79,6 +99,7 @@ private val BOOLEAN_SETTINGS =
         NotePreferences.KEY_PINNED.name,
         NotePreferences.KEY_NOTIFICATIONS.name,
         NotePreferences.KEY_LOCKSCREEN_VISIBLE.name,
+        NotePreferences.KEY_HIDE_ON_LOCKSCREEN.name,
         NotePreferences.KEY_NOTIFICATION_TITLE_FIRST_LINE.name,
         NotePreferences.KEY_UPDATE_CHECKS.name,
         NotePreferences.KEY_DYNAMIC_COLORS.name,
@@ -174,32 +195,12 @@ private object WidgetStyleKeys {
     const val REMEMBERED = "remembered"
 }
 
-private fun noteJson(note: Note): JSONObject =
-    JSONObject()
-        .put("content", note.content)
-        .put("createdAt", note.createdAt)
-        .put("updatedAt", note.updatedAt)
-        .put("editedAt", note.editedAt ?: JSONObject.NULL)
-        .put("archivedAt", note.archivedAt ?: JSONObject.NULL)
-
-private fun noteFrom(json: JSONObject, label: String): Note {
-    if (!json.has("content")) throw BackupFormatException("$label has no content")
-    if (!json.has("createdAt") || !json.has("updatedAt")) {
-        throw BackupFormatException("$label has no timestamps")
+private fun noteFrom(json: JSONObject, label: String): Note =
+    try {
+        noteFromJson(json, label)
+    } catch (e: NoteJsonException) {
+        throw BackupFormatException(e.message ?: "$label is malformed", e.cause)
     }
-    return try {
-        Note(
-            content = json.getString("content"),
-            createdAt = json.getLong("createdAt"),
-            updatedAt = json.getLong("updatedAt"),
-            editedAt = if (json.isNull("editedAt")) null else json.getLong("editedAt"),
-            archivedAt = if (json.isNull("archivedAt")) null else json.getLong("archivedAt"),
-            state = Note.STATE_ARCHIVED,
-        )
-    } catch (e: JSONException) {
-        throw BackupFormatException("$label is malformed", e)
-    }
-}
 
 private fun mapFrom(json: JSONObject): Map<String, Any> {
     val result = mutableMapOf<String, Any>()

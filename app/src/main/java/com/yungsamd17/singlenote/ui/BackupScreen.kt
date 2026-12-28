@@ -69,6 +69,7 @@ import com.yungsamd17.singlenote.util.AUTO_UNIT_WEEKS
 import com.yungsamd17.singlenote.util.BACKUP_MAX_BYTES
 import com.yungsamd17.singlenote.util.BackupSelection
 import com.yungsamd17.singlenote.util.BackupTimeStrings
+import com.yungsamd17.singlenote.util.BackupTooLargeException
 import com.yungsamd17.singlenote.util.ExportMessageStrings
 import com.yungsamd17.singlenote.util.RestoreMessageStrings
 import com.yungsamd17.singlenote.util.RestoreSelection
@@ -78,6 +79,7 @@ import com.yungsamd17.singlenote.util.formatNextBackupTime
 import com.yungsamd17.singlenote.util.isBackupStale
 import com.yungsamd17.singlenote.util.manualBackupFileName
 import com.yungsamd17.singlenote.util.notesExportFileName
+import com.yungsamd17.singlenote.util.readBackupText
 import com.yungsamd17.singlenote.util.restoreResultMessage
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
@@ -276,19 +278,23 @@ fun BackupScreen(
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) scope.launch {
                 val isNotesImport = importMode == "notes"
+                var tooLargeFile = false
                 val raw = withContext(Dispatchers.IO) {
                     try {
                         readDocument(context, uri)
+                    } catch (_: BackupTooLargeException) {
+                        tooLargeFile = true
+                        null
                     } catch (_: Exception) {
                         null
                     }
                 }
                 when {
+                    tooLargeFile -> snackbarHostState.showSnackbar(tooLarge)
                     raw == null ->
                         snackbarHostState.showSnackbar(
                             if (isNotesImport) restoreStrings.importFailed else restoreStrings.restoreFailed,
                         )
-                    raw.length > BACKUP_MAX_BYTES -> snackbarHostState.showSnackbar(tooLarge)
                     else -> {
                         val selection =
                             if (isNotesImport) {
@@ -877,17 +883,8 @@ fun BackupScreen(
     }
 }
 
-/** Reads at most [BACKUP_MAX_BYTES] characters, so a huge file is cheap to reject. */
+/** Reads at most [BACKUP_MAX_BYTES] UTF-8 bytes, so a huge file is cheap to reject. */
 private fun readDocument(context: android.content.Context, uri: android.net.Uri): String {
     val input = context.contentResolver.openInputStream(uri) ?: error("empty document")
-    return input.bufferedReader(Charsets.UTF_8).use { reader ->
-        val buffer = CharArray(8_192)
-        val result = StringBuilder()
-        var read: Int
-        while (reader.read(buffer).also { read = it } != -1) {
-            if (result.length + read > BACKUP_MAX_BYTES) throw IOException("file too large")
-            result.append(buffer, 0, read)
-        }
-        result.toString()
-    }
+    return input.use { readBackupText(it) }
 }

@@ -79,8 +79,10 @@ Open Settings → Backup & restore and choose **Export notes only**:
 
 - **JSON** exports the active note first, then the archived notes, in
   Singlenote's versioned format. Each entry includes the full content, first
-  line as `title`, creation/update times, and nullable edit/archive
-  timestamps. Use this format to import notes back into Singlenote.
+  line as `title`, an explicit `active` flag on the note in the main view,
+  creation/update times, and nullable edit/archive timestamps. Legacy files
+  without the flag fall back to the first entry with no archive time. Use this
+  format to import notes back into Singlenote.
 - **Plain text** exports the active note first, then the archived notes, as
   contents separated by `---`. It does not contain timestamps or structured
   title metadata; on import those notes get the current time as their

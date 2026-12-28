@@ -8,7 +8,11 @@ import org.json.JSONObject
 /** Format marker written into every archive export. */
 const val ARCHIVE_FORMAT = "singlenote-archive"
 
-/** Current archive export version. Bump it when the JSON shape changes. */
+/**
+ * Current archive export version. Bump it only for incompatible changes;
+ * additive optional fields (such as `active`) stay on version 1 so older
+ * files and older app versions keep working.
+ */
 const val ARCHIVE_VERSION = 1
 
 /**
@@ -27,19 +31,17 @@ class ArchiveFormatException(message: String, cause: Throwable? = null) : Except
  *
  * The shape is stable: `format`, `version` and a `notes` array. Each note keeps
  * its content and timestamps; `title` is the first line and exists for
- * readability, the importer ignores it.
+ * readability, the importer ignores it. The entry marked `active` is the note
+ * in the main view — the explicit marker keeps a restored active note (which
+ * keeps its old `archivedAt`) from coming back as an archived one. Older files
+ * without the marker fall back to the first entry with no archive time.
  */
 fun buildArchiveJson(notes: List<Note>): String {
     val items = JSONArray()
     notes.forEach { note ->
         items.put(
-            JSONObject()
+            noteJson(note, active = note.state == Note.STATE_ACTIVE)
                 .put("title", note.content.lineSequence().firstOrNull().orEmpty())
-                .put("content", note.content)
-                .put("createdAt", note.createdAt)
-                .put("updatedAt", note.updatedAt)
-                .put("editedAt", note.editedAt ?: JSONObject.NULL)
-                .put("archivedAt", note.archivedAt ?: JSONObject.NULL)
         )
     }
     return JSONObject()
@@ -55,10 +57,11 @@ fun buildArchiveText(notes: List<Note>): String =
 /**
  * Parses an archive export into notes.
  *
- * The entry without an archive time is the active note; the rest are
- * archived. The importer puts that entry back in the main view, so an
- * export round-trips. Throws [ArchiveFormatException] for malformed JSON,
- * a foreign format, an unsupported version or a note without content.
+ * The entry marked `active` is the active note and the rest are archived; the
+ * importer puts that entry back in the main view, so an export round-trips.
+ * Legacy files without the marker treat the first entry with no archive time
+ * as active. Throws [ArchiveFormatException] for malformed JSON, a foreign
+ * format, an unsupported version or a note without content.
  */
 fun parseArchiveJson(raw: String): List<Note> {
     val root = try {
@@ -79,27 +82,24 @@ fun parseArchiveJson(raw: String): List<Note> {
     val array = root.optJSONArray("notes")
         ?: throw ArchiveFormatException("the archive has no notes array")
     val notes = ArrayList<Note>(array.length())
+    val activeFlags = ArrayList<Boolean?>(array.length())
     for (index in 0 until array.length()) {
         val obj = array.optJSONObject(index)
             ?: throw ArchiveFormatException("note $index is not an object")
-        if (!obj.has("content")) {
-            throw ArchiveFormatException("note $index has no content")
-        }
-        if (!obj.has("createdAt") || !obj.has("updatedAt")) {
-            throw ArchiveFormatException("note $index has no timestamps")
-        }
         notes += try {
-            Note(
-                content = obj.getString("content"),
-                createdAt = obj.getLong("createdAt"),
-                updatedAt = obj.getLong("updatedAt"),
-                editedAt = if (obj.isNull("editedAt")) null else obj.getLong("editedAt"),
-                archivedAt = if (obj.isNull("archivedAt")) null else obj.getLong("archivedAt"),
-                state = Note.STATE_ARCHIVED,
-            )
-        } catch (e: JSONException) {
-            throw ArchiveFormatException("note $index is malformed", e)
+            noteFromJson(obj, "note $index")
+        } catch (e: NoteJsonException) {
+            throw ArchiveFormatException(e.message ?: "note $index is malformed", e.cause)
         }
+        activeFlags += if (obj.has(NOTE_ACTIVE_FIELD)) obj.optBoolean(NOTE_ACTIVE_FIELD, false) else null
+    }
+    val hasExplicitMarkers = activeFlags.any { it != null }
+    val activeIndex =
+        if (hasExplicitMarkers) activeFlags.indexOfFirst { it == true }
+        else notes.indexOfFirst { it.archivedAt == null }
+    if (activeIndex >= 0) {
+        notes[activeIndex] =
+            notes[activeIndex].copy(state = Note.STATE_ACTIVE, activeSlot = Note.ACTIVE_SLOT)
     }
     return notes
 }

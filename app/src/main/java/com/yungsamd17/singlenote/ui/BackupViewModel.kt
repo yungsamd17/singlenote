@@ -244,14 +244,14 @@ class BackupViewModel(
         enabled: Boolean,
     ): RestoreResult {
         if (!enabled) return RestoreResult()
-        // A JSON export carries the active note too: it is the entry
-        // without an archive time, and it goes back to the main view, but
-        // only when the main view is empty — the same rule a full restore
-        // uses. A plain-text export has no such marker, so every block
-        // lands in the archive as before; its content is still preserved.
-        // Only the first such entry is the active note; any further ones
-        // are archived like the rest instead of being dropped.
-        val activeIndex = notes.indexOfFirst { it.archivedAt == null }
+        // A JSON export carries the active note too: the parser marks it
+        // with ACTIVE state (an explicit `active` flag in current exports,
+        // with a legacy fallback to no archive time). It goes back to the
+        // main view only when that view is empty — the same rule a full
+        // restore uses. A plain-text export has no such marker, so every
+        // block lands in the archive as before; its content is still
+        // preserved.
+        val activeIndex = notes.indexOfFirst { it.state == Note.STATE_ACTIVE }
         val active = activeIndex.takeIf { it >= 0 }?.let { notes[it] }
         val archived = notes.filterIndexed { index, _ -> index != activeIndex }
         val filtered = filterDuplicateNotes(archived, store.archivedNotes(), matchContentOnly = plainText)
