@@ -158,10 +158,11 @@ object PinNotification {
         }
         if (!manager.areNotificationsEnabled()) return
 
-        // Both entry points carry a flag so the activity returns to the note
-        // screen instead of whatever page was left in the back stack. The
-        // intents carry a per-install token, not per-refresh state: rebuild
-        // them only after the cache was cleared.
+        // Both app-entry intents carry a flag so the activity returns to the
+        // note screen instead of whatever page was left in the back stack.
+        // The inline-reply PendingIntents carry the per-install action token
+        // (verified by NotificationReplyReceiver); the open ones target the
+        // app's own activity and need none. They stay cached until cleared.
         val intents = cachedIntents ?: NoteIntents(
             open = PendingIntent.getActivity(
                 context,
