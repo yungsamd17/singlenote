@@ -69,7 +69,7 @@
     <string name="widget_note_size">Rozmiar tekstu notatki</string>
     <string name="widget_title_size">Rozmiar nazwy widgetu</string>
     <string name="widget_show_title">Pokaż nazwę widgetu</string>
-    <string name="widget_size_save">Zapisz</string>
+    <string name="widget_size_close">Zamknij</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Dodaj widget</string>
     <string name="widget_config_system">System</string>
@@ -374,6 +374,7 @@ Po włączeniu pełna kopia jest zapisywana według wybranego harmonogramu w wyb
     <string name="widget_save">Zapisz wygląd widżetu</string>
     <string name="widget_added">Dodano widżet</string>
     <string name="widget_saved">Wygląd widżetu zapisany</string>
+    <string name="widget_save_failed">Nie udało się zapisać wyglądu widżetu</string>
     <string name="settings_section_app">Aplikacja</string>
     <string name="diagnostics_clear">Wyczyść dziennik</string>
     <string name="diagnostics_cleared">Dziennik wyczyszczony</string>

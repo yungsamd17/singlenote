@@ -69,7 +69,7 @@
     <string name="widget_note_size">Veľkosť textu poznámky</string>
     <string name="widget_title_size">Veľkosť názvu miniaplikácie</string>
     <string name="widget_show_title">Zobraziť názov miniaplikácie</string>
-    <string name="widget_size_save">Uložiť</string>
+    <string name="widget_size_close">Zavrieť</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Pridať miniaplikáciu</string>
     <string name="widget_config_system">Podľa systému</string>
@@ -374,6 +374,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="widget_save">Uložiť vzhľad widgetu</string>
     <string name="widget_added">Widget pridaný</string>
     <string name="widget_saved">Vzhľad widgetu uložený</string>
+    <string name="widget_save_failed">Vzhľad widgetu sa nepodarilo uložiť</string>
     <string name="settings_section_app">Aplikácia</string>
     <string name="diagnostics_clear">Vymazať záznam</string>
     <string name="diagnostics_cleared">Záznam vymazaný</string>

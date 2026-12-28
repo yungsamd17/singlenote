@@ -69,7 +69,7 @@
     <string name="widget_note_size">Tekstgrootte van de notitie</string>
     <string name="widget_title_size">Grootte van de widgetnaam</string>
     <string name="widget_show_title">Widgetnaam tonen</string>
-    <string name="widget_size_save">Opslaan</string>
+    <string name="widget_size_close">Sluiten</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Widget toevoegen</string>
     <string name="widget_config_system">Systeem</string>
@@ -403,6 +403,7 @@ Volledig privacybeleid: [github.com/…/PRIVACY.md](https://github.com/yungsamd1
     <string name="widget_save">Widget-uiterlijk opslaan</string>
     <string name="widget_added">Widget toegevoegd</string>
     <string name="widget_saved">Widget-uiterlijk opgeslagen</string>
+    <string name="widget_save_failed">Kon widget-uiterlijk niet opslaan</string>
     <string name="settings_section_app">App</string>
     <string name="diagnostics_clear">Logboek wissen</string>
     <string name="diagnostics_cleared">Logboek gewist</string>

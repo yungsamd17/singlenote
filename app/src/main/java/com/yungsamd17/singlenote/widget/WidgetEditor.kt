@@ -30,9 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,6 +109,33 @@ internal fun WidgetChoice(
         )
 }
 
+/** Saves [WidgetOptions] across configuration changes (all fields are primitives). */
+internal val WidgetOptionsSaver: Saver<WidgetOptions, Any> =
+    listSaver(
+        save = {
+            listOf<Any>(
+                it.theme,
+                it.accent,
+                it.size,
+                it.action,
+                it.titleSize,
+                it.showTitle,
+                it.opacity,
+            )
+        },
+        restore = {
+            WidgetOptions(
+                theme = it[0] as String,
+                accent = it[1] as String,
+                size = it[2] as String,
+                action = it[3] as String,
+                titleSize = it[4] as Int,
+                showTitle = it[5] as Boolean,
+                opacity = it[6] as Int,
+            )
+        },
+    )
+
 @Composable
 internal fun WidgetSizeChoice(
     icon: ImageVector,
@@ -115,12 +143,10 @@ internal fun WidgetSizeChoice(
     value: Int,
     range: IntRange,
     format: Int = R.string.widget_size_sp,
-    onSave: (Int) -> Unit,
+    onValueChange: (Int) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    var draft by remember { mutableIntStateOf(value) }
     WidgetSettingRow(icon, title, stringResource(format, value)) {
-        draft = value
         open = true
     }
     if (open)
@@ -129,23 +155,18 @@ internal fun WidgetSizeChoice(
             title = { Text(title) },
             text = {
                 Column {
-                    Text(stringResource(format, draft), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(format, value), style = MaterialTheme.typography.bodyLarge)
                     Slider(
-                        value = draft.toFloat(),
-                        onValueChange = { draft = it.roundToInt() },
+                        value = value.toFloat(),
+                        onValueChange = { onValueChange(it.roundToInt()) },
                         valueRange = range.first.toFloat()..range.last.toFloat(),
                         steps = if (range.last - range.first > 40) 0 else range.last - range.first - 1,
                     )
                 }
             },
             confirmButton = {
-                TextButton(onClick = { onSave(draft); open = false }) {
-                    Text(stringResource(R.string.widget_size_save))
-                }
-            },
-            dismissButton = {
                 TextButton(onClick = { open = false }) {
-                    Text(stringResource(R.string.cancel), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.widget_size_close))
                 }
             },
         )
