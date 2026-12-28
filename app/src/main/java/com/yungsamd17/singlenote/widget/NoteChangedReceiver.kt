@@ -11,6 +11,7 @@ import com.yungsamd17.singlenote.tile.NoteTileService
 import com.yungsamd17.singlenote.util.Diagnostics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
 class NoteChangedReceiver : BroadcastReceiver() {
@@ -21,7 +22,8 @@ class NoteChangedReceiver : BroadcastReceiver() {
         val appContext = context.applicationContext
         // Room and RemoteViews rendering are blocking IO: Default would starve
         // compute work, and the silent catch-all made dead updates undebuggable.
-        CoroutineScope(Dispatchers.IO).launch {
+        // The process-wide supervised scope tracks every in-flight broadcast.
+        scope.launch {
             try {
                 refreshSinglenoteWidgets(appContext)
                 PinNotification.refresh(appContext)
@@ -37,5 +39,6 @@ class NoteChangedReceiver : BroadcastReceiver() {
 
     companion object {
         private const val TAG = "NoteChangedReceiver"
+        private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 }
