@@ -353,9 +353,11 @@ class MainActivity : ComponentActivity() {
                 if (now - maintenance.getLong("update_check_at", 0L) < 24 * 60 * 60 * 1000L) {
                     return@launch
                 }
-                maintenance.edit().putLong("update_check_at", now).apply()
                 delay(2_000)
                 val latest = GithubReleases.fetch(limit = 5).firstOrNull() ?: return@launch
+                // Record the check only after GitHub actually answered, so a
+                // failed/offline attempt stays retryable on the next launch.
+                maintenance.edit().putLong("update_check_at", System.currentTimeMillis()).apply()
                 if (GithubReleases.isNewerTag(latest.tag, BuildConfig.VERSION_NAME)) {
                     withContext(Dispatchers.Main) { updateRelease = latest }
                 }

@@ -51,22 +51,30 @@ fun UpdatesScreen(viewModel: SettingsViewModel, onBack: () -> Unit) {
                 val latest = GithubReleases.fetch(limit = 5).firstOrNull()
                 if (latest == null) {
                     snackbarHostState.showSnackbar(context.getString(R.string.update_check_failed))
-                } else if (GithubReleases.isNewerTag(latest.tag, BuildConfig.VERSION_NAME)) {
-                    val result =
-                        snackbarHostState.showSnackbar(
-                            message = context.getString(R.string.update_available, latest.tag),
-                            actionLabel = context.getString(R.string.action_download),
-                        )
-                    if (result == SnackbarResult.ActionPerformed) {
-                        // Same variant-matched asset as the update dialog; the
-                        // browser downloads it.
-                        openUrl(
-                            context,
-                            latest.downloadUrl(BuildConfig.DEBUG) ?: latest.htmlUrl,
-                        )
-                    }
                 } else {
-                    snackbarHostState.showSnackbar(context.getString(R.string.update_uptodate))
+                    // A manual check starts the same daily cooldown as the
+                    // launch check, so the next launch does not repeat it.
+                    context.getSharedPreferences("maintenance", android.content.Context.MODE_PRIVATE)
+                        .edit()
+                        .putLong("update_check_at", System.currentTimeMillis())
+                        .apply()
+                    if (GithubReleases.isNewerTag(latest.tag, BuildConfig.VERSION_NAME)) {
+                        val result =
+                            snackbarHostState.showSnackbar(
+                                message = context.getString(R.string.update_available, latest.tag),
+                                actionLabel = context.getString(R.string.action_download),
+                            )
+                        if (result == SnackbarResult.ActionPerformed) {
+                            // Same variant-matched asset as the update dialog; the
+                            // browser downloads it.
+                            openUrl(
+                                context,
+                                latest.downloadUrl(BuildConfig.DEBUG) ?: latest.htmlUrl,
+                            )
+                        }
+                    } else {
+                        snackbarHostState.showSnackbar(context.getString(R.string.update_uptodate))
+                    }
                 }
             } catch (_: Exception) {
                 snackbarHostState.showSnackbar(context.getString(R.string.update_check_failed))
