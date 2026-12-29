@@ -166,7 +166,10 @@ internal fun WidgetSizeChoice(
             },
             confirmButton = {
                 TextButton(onClick = { open = false }) {
-                    Text(stringResource(R.string.widget_size_close))
+                    Text(
+                        stringResource(R.string.widget_size_close),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             },
         )
