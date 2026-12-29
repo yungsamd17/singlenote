@@ -91,12 +91,14 @@ broadcast after the restore repaints the widget, tile and notification.
 
 Swap and Replace capture an `ArchiveRestoreUndo` snapshot inside the same Room
 transaction as the state change. The main ViewModel owns the undo snackbar and
-flushes incoming-note edits before reversing it. Undo archives the incoming row
-and restores the original active row, including its ID and timestamps after
-Replace. The transaction refuses to overwrite a different active note. Delayed
-archive deletions also re-check row state, so they cannot delete a note recovered
-to main during an undo window. These snapshots are in memory, like the existing
-editor undo state; they are not a durable history or a database schema change.
+flushes incoming-note edits before reversing it. Archive and delete Undo writes
+also run through the editor's persistence mutex, so a pending flush finishes
+before the restored note is written. The transaction refuses to overwrite a
+different active note. Delayed archive deletions re-check row state, and a
+clear-archive job clears pending state only while it is still the current job,
+so a cancelled cleanup cannot wipe a newer clear or delete recovered notes.
+These snapshots are in memory, like the existing editor undo state; they are not
+a durable history or a database schema change.
 
 ## Preferences and locale
 
@@ -122,7 +124,10 @@ At process start the settings file is warmed on IO and the first frame waits on
 one `StartupAppearance` snapshot (`NotePreferences.startupAppearance`), so the
 no-flash theme gate never pays for a cold disk read. Auto-backup compares a
 stored schedule fingerprint before touching WorkManager, which is initialized
-on demand rather than by a startup provider.
+on demand rather than by a startup provider. Launch update checks and successful
+manual checks in Updates share the 24-hour `update_check_at` cooldown in
+`maintenance` SharedPreferences; a failed fetch does not stamp it, so it stays
+retryable on the next launch.
 
 Debug builds additionally install `StrictModeHarness` from
 `SinglenoteApplication.attachBaseContext`, before any ContentProvider: thread
@@ -153,7 +158,10 @@ Launcher caching and monochrome themed icons remain under launcher control.
   `ListView` whose root and note TextView carry fill-in intents so a tap opens
   the action while a drag scrolls. A launcher controls outer size. The store
   keeps the settings of every widget and the settings changed last, so a widget
-  that is added again starts with them.
+  that is added again starts with them. In-app customization and the system
+  configuration screen keep a saveable draft, update the preview live, and
+  write the remembered/per-widget settings only on explicit Save/confirm; cancel
+  keeps the remembered style and rotation keeps the draft.
 - `tile/`: quick-settings service displays a note preview and launches the editor for a new note, archiving the active note first.
 - `notify/`: pinned-note notification, content visibility, actions and boot/update
   restoration. The channel is silent. `PinnedNotificationContent` also decides
@@ -214,8 +222,12 @@ scrolling and locale transitions additionally need device verification.
 
 Notes live in a SQLCipher-encrypted Room database whose passphrase is wrapped by an Android Keystore key; app settings remain unencrypted and cloud backup is disabled.
 Explicit backups use SAF and are unencrypted files in a location the user picks;
-imports read one chosen file, cap it at `BACKUP_MAX_BYTES` and deduplicate notes
-before writing. There are no accounts, analytics or tracking. `GithubReleases`
+imports read one chosen file through `readBackupText`, cap it at
+`BACKUP_MAX_BYTES` UTF-8 bytes and deduplicate notes before writing. Notes-only
+JSON exports mark the active note with an explicit `active` flag while legacy
+files without it fall back to the first entry with no archive time; both note
+formats share the parsing helpers in `util/NoteJson.kt`. There are no accounts,
+analytics or tracking. `GithubReleases`
 fetches public release notes/update metadata only on demand. The update prompt
 hands the browser the release asset that matches the build — release or debug
 APK — and keeps the release page available for provenance; the app never

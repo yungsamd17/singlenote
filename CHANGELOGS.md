@@ -10,7 +10,17 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Widget customization saves once.** The widget note size, widget name size and opacity sliders now update the preview live inside their dialog, whose only button is a secondary-colored **Close** instead of a Save. Nothing is applied to the home-screen widget or the remembered style until you press the in-app Save button or confirm the system widget screen; cancelling a widget edit leaves the remembered style untouched, edits survive rotation, and a failed save reports an error instead of confirming.
+
 ### Fixed
+
+- **Full backups keep the lock-screen toggle.** **Hide pinned notification** is now included in app-settings backups and restored with them.
+- **Notes-only JSON exports keep the active note active.** Restoring an archived note into the main view keeps its old archive date, so a JSON export could later import it back as archived. Current exports now mark the active note explicitly, and importing into an empty main view puts it back in the main view; older exports without the marker still import.
+- **Failed update checks retry next launch.** A launch update check now starts its 24-hour cooldown only after GitHub answers, so an offline or failed start tries again next time; a successful manual **Check for updates** also starts that cooldown instead of repeating on the next launch.
+- **Undo after archive or delete keeps your latest text.** Pressing Undo while a pending save was still writing could race the write and restore the wrong content; Undo now waits for the save to finish.
+- **Clear archive keeps its pending state.** Replacing or cancelling a clear cleanup no longer lets the older job wipe a newer pending clear or leave notes stuck hidden.
+- **Oversized backup imports show the size limit.** Imported files are now capped by their actual UTF-8 byte size instead of character count, so a file beyond the limit reports the size-limit message rather than being read further first.
+- **Background widget and notification refreshes finish reliably.** Edits made from the notification, widget or quick-settings tile now share one supervised refresh scope instead of untracked background work.
 
 ## [1.3.3] - 2026-12-25
 
