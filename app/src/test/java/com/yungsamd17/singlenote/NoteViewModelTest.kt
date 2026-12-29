@@ -9,13 +9,17 @@ import com.yungsamd17.singlenote.data.NotePreferences.Companion.SIZE_SMALL
 import com.yungsamd17.singlenote.data.NotePreferences.Companion.THEME_SYSTEM
 import com.yungsamd17.singlenote.data.NoteStore
 import com.yungsamd17.singlenote.ui.NoteViewModel
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -52,12 +56,16 @@ class NoteViewModelTest {
         override val accentColor = MutableStateFlow(ACCENT_DEFAULT)
 
         var savedContent: String? = null
+        var saveHook: (suspend (String) -> Unit)? = null
+        val saveLog = mutableListOf<String>()
         var archiveRequested = false
         var deleteRequested = false
 
         override suspend fun getActive(): Note? = activeNote.value
 
         override suspend fun saveActive(content: String) {
+            saveLog += "start:$content"
+            saveHook?.invoke(content)
             savedContent = content
             // Mirrors NoteRepository: the stored row keeps its id and only
             // its content changes, so the active note flow re-emits the same
@@ -72,6 +80,7 @@ class NoteViewModelTest {
                     activeNote.value = existing.copy(content = content, updatedAt = existing.updatedAt + 1)
                 else -> Unit
             }
+            saveLog += "end:$content"
         }
 
         override suspend fun archiveActive() {
@@ -564,6 +573,50 @@ class NoteViewModelTest {
 
         assertEquals("hello", vm.text.value)
         assertEquals("hello", store.savedContent)
+    }
+
+    @Test
+    fun undoWaitsForAnInFlightWriteBeforeRestoringTheNote() = runTest {
+        installMain()
+        for (kind in listOf("archive", "delete")) {
+            val store = FakeNoteStore()
+            val vm = NoteViewModel(store)
+            advanceUntilIdle()
+
+            vm.onTextChange("keep")
+            advanceUntilIdle()
+            if (kind == "archive") vm.archiveCurrent() else vm.deleteCurrent()
+            advanceUntilIdle()
+            assertEquals("keep", vm.pendingUndo.value?.content)
+            store.saveLog.clear()
+
+            val started = CompletableDeferred<Unit>()
+            val gate = CompletableDeferred<Unit>()
+            store.saveHook = { content ->
+                if (content == "typing") {
+                    started.complete(Unit)
+                    withContext(NonCancellable) { gate.await() }
+                }
+            }
+            vm.onTextChange("typing")
+            vm.flushSave()
+            runCurrent()
+            assertTrue(started.isCompleted)
+
+            vm.undoPending()
+            runCurrent()
+            // The flush still holds the persist lock, so the undo has not
+            // overtaken it yet.
+            assertEquals(listOf("start:typing"), store.saveLog)
+
+            gate.complete(Unit)
+            advanceUntilIdle()
+            assertEquals("keep", store.savedContent)
+            assertEquals(
+                listOf("start:typing", "end:typing", "start:keep", "end:keep"),
+                store.saveLog,
+            )
+        }
     }
 
     @Test

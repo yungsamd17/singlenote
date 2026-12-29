@@ -72,6 +72,46 @@ class ArchiveFileTest {
     }
 
     @Test
+    fun jsonExportMarksTheActiveNoteEvenWhenItKeepsAnArchiveTime() {
+        val restoredActive =
+            Note(
+                content = "current",
+                createdAt = 1L,
+                updatedAt = 3L,
+                archivedAt = 2L,
+                state = Note.STATE_ACTIVE,
+            )
+        val json = JSONObject(buildArchiveJson(listOf(restoredActive, notes[0])))
+        val entries = json.getJSONArray("notes")
+        assertTrue(entries.getJSONObject(0).getBoolean("active"))
+        assertFalse(entries.getJSONObject(1).getBoolean("active"))
+
+        val parsed = parseArchiveJson(json.toString())
+
+        assertEquals(Note.STATE_ACTIVE, parsed[0].state)
+        assertEquals(Note.ACTIVE_SLOT, parsed[0].activeSlot)
+        assertEquals(2L, parsed[0].archivedAt)
+        assertEquals(Note.STATE_ARCHIVED, parsed[1].state)
+        assertNull(parsed[1].activeSlot)
+    }
+
+    @Test
+    fun legacyJsonWithoutActiveFlagFallsBackToTheNoteWithoutArchiveTime() {
+        val root = JSONObject(buildArchiveJson(notes))
+        val entries = root.getJSONArray("notes")
+        for (index in 0 until entries.length()) {
+            entries.getJSONObject(index).remove("active")
+        }
+
+        val parsed = parseArchiveJson(root.toString())
+
+        assertEquals(Note.STATE_ARCHIVED, parsed[0].state)
+        assertEquals(Note.STATE_ACTIVE, parsed[1].state)
+        assertEquals(Note.ACTIVE_SLOT, parsed[1].activeSlot)
+        assertNull(parsed[1].archivedAt)
+    }
+
+    @Test
     fun rejectsMalformedJson() {
         assertThrows(ArchiveFormatException::class.java) { parseArchiveJson("{not json") }
     }
@@ -226,6 +266,7 @@ class ArchiveFileTest {
                 mapOf(
                     "theme_mode" to "dark",
                     "pin_current_note" to true,
+                    "hide_on_lockscreen" to true,
                     "text_size" to "huge",
                     "unknown_key" to "value",
                 ),
@@ -253,6 +294,7 @@ class ArchiveFileTest {
         assertEquals(2, parsed.archived.size)
         assertEquals("dark", parsed.settings["theme_mode"])
         assertEquals(true, parsed.settings["pin_current_note"])
+        assertEquals(true, parsed.settings["hide_on_lockscreen"])
         assertFalse(parsed.settings.containsKey("text_size"))
         assertFalse(parsed.settings.containsKey("unknown_key"))
         assertEquals("blue", parsed.widgetStyles["remembered.accent"])
@@ -322,6 +364,19 @@ class ArchiveFileTest {
         assertEquals("comfortable", clean["line_spacing"])
         assertFalse(clean.containsKey("font_family_bogus"))
         assertFalse(clean.containsKey("line_spacing_bogus"))
+    }
+
+    @Test
+    fun backupReaderCountsUtf8BytesAndRejectsOversizedFiles() {
+        // Four characters but six UTF-8 bytes: the cap must count bytes, not
+        // UTF-16 characters.
+        val whole = "abc€"
+        val exact = whole.byteInputStream().use { readBackupText(it, maxBytes = 6) }
+        assertEquals(whole, exact)
+
+        assertThrows(BackupTooLargeException::class.java) {
+            whole.byteInputStream().use { readBackupText(it, maxBytes = 5) }
+        }
     }
 
     @Test

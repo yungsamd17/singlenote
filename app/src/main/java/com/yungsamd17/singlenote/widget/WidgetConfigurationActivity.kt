@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
@@ -131,12 +132,11 @@ class WidgetConfigurationActivity : ComponentActivity() {
                 }
                 window.setBackgroundDrawable(ColorDrawable(scheme.background.toArgb()))
             }
-            var options by remember { mutableStateOf(WidgetStyleStore.get(this, widgetId)) }
-            // The settings are remembered while they change, so a widget that
-            // is added later starts with them instead of the defaults. The
-            // settings of this widget itself are stored when it is confirmed.
-            LaunchedEffect(options) {
-                WidgetStyleStore.remember(this@WidgetConfigurationActivity, options)
+            // Configuration changes (rotation) must not discard the edits in
+            // progress, and cancelling this screen must not rewrite the
+            // remembered style: only the explicit confirm below stores it.
+            var options by rememberSaveable(stateSaver = WidgetOptionsSaver) {
+                mutableStateOf(WidgetStyleStore.get(this@WidgetConfigurationActivity, widgetId))
             }
             val previewText = stringResource(R.string.widget_preview_note)
             val brand = stringResource(R.string.app_name)

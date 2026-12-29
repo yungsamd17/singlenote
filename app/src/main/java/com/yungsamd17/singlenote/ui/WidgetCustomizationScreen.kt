@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,6 +30,7 @@ import com.yungsamd17.singlenote.widget.SinglenoteWidgetReceiver
 import com.yungsamd17.singlenote.widget.WidgetAppearance
 import com.yungsamd17.singlenote.widget.WidgetEditorContent
 import com.yungsamd17.singlenote.widget.WidgetOptions
+import com.yungsamd17.singlenote.widget.WidgetOptionsSaver
 import com.yungsamd17.singlenote.widget.WidgetStyleStore
 import com.yungsamd17.singlenote.widget.refreshSinglenoteWidgets
 import com.yungsamd17.singlenote.widget.rememberAddWidgetRequest
@@ -80,16 +82,20 @@ fun WidgetCustomizationScreen(onBack: () -> Unit) {
         } else {
             colored
         }
-    var options by remember {
-        mutableStateOf(
+    val initialOptions =
+        remember {
             try {
                 WidgetStyleStore.remembered(context) ?: WidgetOptions()
             } catch (_: Exception) {
                 WidgetOptions()
-            },
-        )
+            }
+        }
+    var options by rememberSaveable(stateSaver = WidgetOptionsSaver) {
+        mutableStateOf(initialOptions)
     }
-    var savedOptions by remember { mutableStateOf(options) }
+    var savedOptions by rememberSaveable(stateSaver = WidgetOptionsSaver) {
+        mutableStateOf(initialOptions)
+    }
     val dirty = options != savedOptions
 
     // Live preview built with the same renderer as the home-screen widget.
@@ -125,14 +131,29 @@ fun WidgetCustomizationScreen(onBack: () -> Unit) {
         }
 
     fun save() {
-        try {
-            WidgetStyleStore.remember(context, options)
-            val ids = AppWidgetManager.getInstance(context)
-                .getAppWidgetIds(ComponentName(context, SinglenoteWidgetReceiver::class.java))
-            ids.forEach { WidgetStyleStore.set(context, it, options) }
-        } catch (_: Exception) {
-            // The remembered style is enough for the next widget even when
-            // the launcher refuses to enumerate the current ones.
+        val persisted =
+            try {
+                WidgetStyleStore.remember(context, options)
+                val ids =
+                    try {
+                        AppWidgetManager.getInstance(context)
+                            .getAppWidgetIds(ComponentName(context, SinglenoteWidgetReceiver::class.java))
+                    } catch (_: Exception) {
+                        // The remembered style is enough for the next widget
+                        // even when the launcher refuses to enumerate the
+                        // current ones.
+                        IntArray(0)
+                    }
+                ids.forEach { WidgetStyleStore.set(context, it, options) }
+                true
+            } catch (_: Exception) {
+                false
+            }
+        if (!persisted) {
+            scope.launch {
+                snackbarHostState.showSnackbar(context.getString(R.string.widget_save_failed))
+            }
+            return
         }
         savedOptions = options
         scope.launch {

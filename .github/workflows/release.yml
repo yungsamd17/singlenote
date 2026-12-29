@@ -127,7 +127,7 @@ jobs:
 
       - name: Build, test, lint
         if: steps.signing.outputs.has-signing == 'true'
-        run: ./gradlew --no-daemon clean assembleDebug assembleRelease testDebugUnitTest lintDebug lintRelease
+        run: ./gradlew --no-daemon clean assembleDebug assembleRelease testDebugUnitTest koverVerifyDebug lintRelease
 
       # No checksum files: releases ship exactly debug + release APKs.
       - name: Name APKs for release job

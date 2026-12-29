@@ -69,7 +69,7 @@
     <string name="widget_note_size">Tamanho do texto da nota</string>
     <string name="widget_title_size">Tamanho do nome do widget</string>
     <string name="widget_show_title">Mostrar nome do widget</string>
-    <string name="widget_size_save">Salvar</string>
+    <string name="widget_size_close">Fechar</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Adicionar widget</string>
     <string name="widget_config_system">Sistema</string>
@@ -403,6 +403,7 @@ Política completa: [github.com/…/PRIVACY.md](https://github.com/yungsamd17/si
     <string name="widget_save">Salvar aparência do widget</string>
     <string name="widget_added">Widget adicionado</string>
     <string name="widget_saved">Aparência do widget salva</string>
+    <string name="widget_save_failed">Não foi possível salvar a aparência do widget</string>
     <string name="settings_section_app">App</string>
     <string name="diagnostics_clear">Limpar registro</string>
     <string name="diagnostics_cleared">Registro limpo</string>

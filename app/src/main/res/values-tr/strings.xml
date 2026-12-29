@@ -69,7 +69,7 @@
     <string name="widget_note_size">Not metni boyutu</string>
     <string name="widget_title_size">Araç takımı adı boyutu</string>
     <string name="widget_show_title">Araç takımı adını göster</string>
-    <string name="widget_size_save">Kaydet</string>
+    <string name="widget_size_close">Kapat</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Araç takımı ekle</string>
     <string name="widget_config_system">Sistem</string>
@@ -403,6 +403,7 @@ Tam gizlilik politikası: [github.com/…/PRIVACY.md](https://github.com/yungsam
     <string name="widget_save">Widget görünümünü kaydet</string>
     <string name="widget_added">Widget eklendi</string>
     <string name="widget_saved">Widget görünümü kaydedildi</string>
+    <string name="widget_save_failed">Widget görünümü kaydedilemedi</string>
     <string name="settings_section_app">Uygulama</string>
     <string name="diagnostics_clear">Günlüğü temizle</string>
     <string name="diagnostics_cleared">Günlük temizlendi</string>

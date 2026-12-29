@@ -14,6 +14,7 @@ import com.yungsamd17.singlenote.ui.archivedCardPreview
 import com.yungsamd17.singlenote.ui.filterArchivedNotes
 import com.yungsamd17.singlenote.ui.groupedArchivedNotes
 import com.yungsamd17.singlenote.ui.searchMatchRanges
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +50,7 @@ class ArchiveViewModelTest {
         var swappedWith: Long? = null
         var replacedWith: Long? = null
         var cleared = false
+        var onDelete: (suspend (Long) -> Unit)? = null
 
         override suspend fun getActiveNote(): Note? = active
 
@@ -61,6 +63,7 @@ class ArchiveViewModelTest {
         }
 
         override suspend fun deleteArchived(noteId: Long) {
+            onDelete?.invoke(noteId)
             archivedNotes.value = archivedNotes.value.filterNot { it.id == noteId }
         }
 
@@ -205,6 +208,33 @@ class ArchiveViewModelTest {
         runCurrent()
         assertTrue(store.archivedNotes.value.isEmpty())
         assertTrue(vm.pendingDeleteIds.value.isEmpty())
+    }
+
+    @Test
+    fun startingANewClearKeepsItsPendingSnapshotWhenTheOldJobIsCancelled() = runTest {
+        installMain()
+        val first = archived(1, "first")
+        val second = archived(2, "second")
+        val release = CompletableDeferred<Unit>()
+        val store = FakeArchiveStore().apply {
+            archivedNotes.value = listOf(first, second)
+            onDelete = { id -> if (id == 1L) release.await() }
+        }
+        val vm = ArchiveViewModel(store)
+
+        vm.clearWithUndo(listOf(first))
+        advanceTimeBy(ArchiveViewModel.UNDO_WINDOW_MS + 1)
+        runCurrent()
+        // The first clear is now suspended inside deleteArchived; replacing it
+        // must cancel that job without its cleanup wiping the new snapshot.
+        vm.clearWithUndo(listOf(second))
+        runCurrent()
+        assertEquals(listOf(second), vm.pendingClear.value)
+
+        release.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(first), store.archivedNotes.value)
+        assertNull(vm.pendingClear.value)
     }
 
     @Test

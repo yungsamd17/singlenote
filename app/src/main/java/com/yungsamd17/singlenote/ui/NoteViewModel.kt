@@ -347,26 +347,28 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
         viewModelScope.launch {
             when (pending.kind) {
                 UndoKind.ARCHIVE -> {
-                    // Production store implements both: move the archived row
-                    // back instead of duplicating it. Fakes/tests fall back
-                    // to re-saving the cached text.
-                    val archiveStore = store as? ArchiveStore
-                    val restored = if (archiveStore != null && pending.noteId != null) {
-                        try { archiveStore.restore(pending.noteId) } catch (_: Exception) { false }
-                    } else false
-                    if (!restored) {
-                        store.saveActive(pending.content)
-                        currentNoteId = store.getActive()?.id
-                        _text.value = pending.content
-                    } else {
-                        // Optimistic: show the text at once; the DB flow
-                        // re-adopts the same content a moment later.
-                        currentNoteId = pending.noteId
-                        _text.value = pending.content
-                        refreshFromDatabase()
-                    }
-                    if (pending.wasPinned) {
-                        try { store.setPinned(true) } catch (_: Exception) { }
+                    persistMutex.withLock {
+                        // Production store implements both: move the archived
+                        // row back instead of duplicating it. Fakes/tests
+                        // fall back to re-saving the cached text.
+                        val archiveStore = store as? ArchiveStore
+                        val restored = if (archiveStore != null && pending.noteId != null) {
+                            try { archiveStore.restore(pending.noteId) } catch (_: Exception) { false }
+                        } else false
+                        if (!restored) {
+                            store.saveActive(pending.content)
+                            currentNoteId = store.getActive()?.id
+                            _text.value = pending.content
+                        } else {
+                            // Optimistic: show the text at once; the DB flow
+                            // re-adopts the same content a moment later.
+                            currentNoteId = pending.noteId
+                            _text.value = pending.content
+                            refreshFromDatabase()
+                        }
+                        if (pending.wasPinned) {
+                            try { store.setPinned(true) } catch (_: Exception) { }
+                        }
                     }
                 }
                 UndoKind.SWAP, UndoKind.REPLACE -> {
@@ -380,11 +382,13 @@ class NoteViewModel(private val store: NoteStore) : ViewModel() {
                     }
                 }
                 UndoKind.DELETE -> {
-                    store.saveActive(pending.content)
-                    currentNoteId = store.getActive()?.id
-                    _text.value = pending.content
-                    if (pending.wasPinned) {
-                        try { store.setPinned(true) } catch (_: Exception) { }
+                    persistMutex.withLock {
+                        store.saveActive(pending.content)
+                        currentNoteId = store.getActive()?.id
+                        _text.value = pending.content
+                        if (pending.wasPinned) {
+                            try { store.setPinned(true) } catch (_: Exception) { }
+                        }
                     }
                 }
             }

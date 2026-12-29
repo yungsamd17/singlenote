@@ -190,8 +190,12 @@ renders the same RemoteViews look the home screen uses, so placeholder text is
 visible without a widget host. The system widget configuration screen — shown
 when adding a widget or editing one from the home screen — uses the same title,
 top bar and preview section, but no back or add actions; its bottom button
-finishes the system flow. Both screens build their preview synchronously so the
-area is never blank. Legacy per-widget Material You choices now follow the app.
+finishes the system flow. Size, title-size and opacity sliders update the
+preview live inside their dialog, whose only confirm button just closes it; no
+choice is persisted until the screen's save FAB (or the configuration screen's
+confirm button) runs. Cancelling the configuration screen therefore leaves the
+remembered style untouched, and rotation keeps the edits in progress. Both
+screens build their preview synchronously so the area is never blank. Legacy per-widget Material You choices now follow the app.
 New widgets start at 3×2 cells; Android launchers still control final widget
 dimensions, so resize the widget in the launcher to display more content at
 once. A single press anywhere on the widget runs its action on the first tap.

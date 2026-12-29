@@ -371,6 +371,30 @@ class BackupViewModelTest {
     }
 
     @Test
+    fun notesExportRestoresARestoredActiveNoteThatKeepsItsOldArchiveTime() = runTest {
+        installMain()
+        val source = FakeStore().apply {
+            active =
+                Note(
+                    content = "current",
+                    createdAt = 1L,
+                    updatedAt = 2L,
+                    archivedAt = 3L,
+                    state = Note.STATE_ACTIVE,
+                )
+            archived += note("one", createdAt = 4L)
+        }
+        val raw = BackupViewModel(source).createNotesExport(json = true)
+
+        val target = FakeStore().apply { active = Note(content = "", createdAt = 0L, updatedAt = 0L) }
+        val result = BackupViewModel(target).restore(raw, RestoreSelection())
+
+        assertTrue(result.activeRestored)
+        assertEquals("current", target.active?.content)
+        assertEquals(listOf("one"), target.archived.map { it.content })
+    }
+
+    @Test
     fun notesImportKeepsAnExistingActiveNote() = runTest {
         installMain()
         val store = FakeStore().apply {

@@ -69,7 +69,7 @@
     <string name="widget_note_size">Tamaño de texto de la nota</string>
     <string name="widget_title_size">Tamaño del nombre del widget</string>
     <string name="widget_show_title">Mostrar nombre del widget</string>
-    <string name="widget_size_save">Guardar</string>
+    <string name="widget_size_close">Cerrar</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Añadir widget</string>
     <string name="widget_config_system">Sistema</string>
@@ -374,6 +374,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="widget_save">Guardar apariencia del widget</string>
     <string name="widget_added">Widget añadido</string>
     <string name="widget_saved">Apariencia del widget guardada</string>
+    <string name="widget_save_failed">No se pudo guardar la apariencia del widget</string>
     <string name="settings_section_app">App</string>
     <string name="diagnostics_clear">Borrar registro</string>
     <string name="diagnostics_cleared">Registro borrado</string>

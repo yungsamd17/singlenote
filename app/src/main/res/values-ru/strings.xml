@@ -69,7 +69,7 @@
     <string name="widget_note_size">Размер текста заметки</string>
     <string name="widget_title_size">Размер названия виджета</string>
     <string name="widget_show_title">Показать название виджета</string>
-    <string name="widget_size_save">Сохранить</string>
+    <string name="widget_size_close">Закрыть</string>
     <string name="widget_size_sp">%1$d sp</string>
     <string name="widget_config_add">Добавить виджет</string>
     <string name="widget_config_system">Система</string>
@@ -374,6 +374,7 @@
     <string name="widget_save">Сохранить вид виджета</string>
     <string name="widget_added">Виджет добавлен</string>
     <string name="widget_saved">Вид виджета сохранён</string>
+    <string name="widget_save_failed">Не удалось сохранить вид виджета</string>
     <string name="settings_section_app">Приложение</string>
     <string name="diagnostics_clear">Очистить журнал</string>
     <string name="diagnostics_cleared">Журнал очищен</string>
