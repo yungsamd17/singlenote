@@ -460,18 +460,23 @@ fun NoteScreen(
     // period to come back, because ON_RESUME fires before the insets do.
     var appResumed by remember { mutableStateOf(true) }
     var resumeGracePending by remember { mutableStateOf(false) }
+    var resumeHold by remember { mutableStateOf(false) }
+    var resumeKeyboardWasClosed by remember { mutableStateOf(false) }
     var resumeGraceUntil by remember { mutableLongStateOf(0L) }
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
                     appResumed = false
-                    if (isEditing) resumeGracePending = true
+                    resumeGracePending = true
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
                     if (resumeGracePending) {
                         resumeGracePending = false
-                        resumeGraceUntil = SystemClock.elapsedRealtime() + RESUME_KEYBOARD_GRACE_MS
+                        resumeKeyboardWasClosed = false
+                        resumeHold = true
+                        resumeGraceUntil =
+                            SystemClock.elapsedRealtime() + RESUME_KEYBOARD_GRACE_MS
                     }
                     appResumed = true
                 }
@@ -484,22 +489,41 @@ fun NoteScreen(
     LaunchedEffect(isKeyboardOpen, keyboardTargetOpen, keyboardHasInsets, isEditing, appResumed) {
         if (isKeyboardOpen || keyboardTargetOpen || keyboardHasInsets) {
             keyboardWasOpen = true
-            resumeGraceUntil = 0L
+            if (resumeHold) {
+                if (resumeKeyboardWasClosed) {
+                    // The keyboard really came back after the resume gap.
+                    resumeHold = false
+                    resumeGraceUntil = 0L
+                } else {
+                    // Insets can still hold the pre-background keyboard state on
+                    // resume: don't trust an open state that never closed. Hold
+                    // until it closes or the grace deadline passes.
+                    val remaining = resumeGraceUntil - SystemClock.elapsedRealtime()
+                    if (remaining > 0) delay(remaining)
+                    resumeHold = false
+                    resumeGraceUntil = 0L
+                }
+            }
         } else if (isEditing && keyboardWasOpen && appResumed) {
-            val graceRemaining = resumeGraceUntil - SystemClock.elapsedRealtime()
-            if (graceRemaining > 0) {
-                // Returning from the background: wait for the IME insets to
-                // reappear (which cancels this effect through its keys).
-                delay(graceRemaining)
+            if (resumeHold) {
+                resumeKeyboardWasClosed = true
+                val remaining = resumeGraceUntil - SystemClock.elapsedRealtime()
+                if (remaining > 0) {
+                    // Wait for the IME to come back after resume; keyboard insets
+                    // cancel this effect through its keys.
+                    delay(remaining)
+                }
+                resumeHold = false
+                resumeGraceUntil = 0L
             }
             delay(LANDING_SETTLE_MS)
             finishEditing()
             keyboardWasOpen = false
-            resumeGraceUntil = 0L
         } else if (isEditing && keyboardWasOpen) {
             // App switched away; keep focus and composition intact.
         } else if (!isEditing) {
             keyboardWasOpen = false
+            resumeHold = false
             resumeGraceUntil = 0L
         }
     }
@@ -514,6 +538,8 @@ fun NoteScreen(
     // observer above clears focus only after the dismissal finishes, shared
     // by Done and system back. Do not send a second hide after focus changes.
     fun requestFinishEditing() {
+        resumeHold = false
+        resumeGraceUntil = 0L
         viewModel.flushSave()
         if (isKeyboardOpen || keyboardTargetOpen || keyboardHasInsets) {
             keyboard?.hide()
