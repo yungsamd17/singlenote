@@ -845,6 +845,7 @@ internal val languageEntries =
         // the name and the app following the device language underneath.
         LanguageEntry("", R.string.theme_system, R.string.settings_device_language),
         LanguageEntry("en-US", R.string.language_english_english, R.string.language_english),
+        LanguageEntry("cs-CZ", R.string.language_czech_english, R.string.language_czech),
         LanguageEntry("nl-NL", R.string.language_dutch_english, R.string.language_dutch),
         LanguageEntry("fr-FR", R.string.language_french_english, R.string.language_french),
         LanguageEntry("de-DE", R.string.language_german_english, R.string.language_german),

@@ -84,6 +84,7 @@
     <string name="settings_language_system">Sistema (%1$s)</string>
     <string name="language_english">English</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_czech">Čeština</string>
     <string name="language_spanish_english">Spanish</string>
     <string name="language_spanish">Español</string>
     <string name="language_russian_english">Russian</string>
@@ -235,6 +236,7 @@ Si las activas, se escribe una copia completa según la programación elegida en
     <string name="settings_legal">Legal</string>
     <string name="settings_support">Proyecto y soporte</string>
     <string name="language_slovak_english">Slovak</string>
+    <string name="language_czech_english">Czech</string>
     <string name="notes_swapped">Notas intercambiadas</string>
     <string name="note_replaced">Nota reemplazada</string>
     <string name="notification_settings_title">Activar notificaciones</string>

@@ -13,6 +13,7 @@ class LanguageEntriesTest {
         val expected = mapOf(
             "" to R.string.theme_system,
             "en-US" to R.string.language_english_english,
+            "cs-CZ" to R.string.language_czech_english,
             "de-DE" to R.string.language_german_english,
             "es-ES" to R.string.language_spanish_english,
             "fr-FR" to R.string.language_french_english,
@@ -34,6 +35,7 @@ class LanguageEntriesTest {
         val expected = mapOf(
             "" to R.string.settings_device_language,
             "en-US" to R.string.language_english,
+            "cs-CZ" to R.string.language_czech,
             "de-DE" to R.string.language_german,
             "es-ES" to R.string.language_spanish,
             "fr-FR" to R.string.language_french,
@@ -58,7 +60,7 @@ class LanguageEntriesTest {
         // variant last, the way other apps group the regional variants.
         assertEquals(
             listOf(
-                "en-US", "nl-NL", "fr-FR", "de-DE", "it-IT", "pl-PL",
+                "en-US", "cs-CZ", "nl-NL", "fr-FR", "de-DE", "it-IT", "pl-PL",
                 "pt-BR", "ru-RU", "sk-SK", "es-ES", "tr-TR", "zh-CN",
             ),
             languageEntries.drop(1).map { it.code },

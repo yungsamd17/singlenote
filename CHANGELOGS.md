@@ -8,6 +8,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- **Czech translation.** Čeština is now available in Settings → Language and in Android's per-app language picker, covering the editor, archive, settings, widget setup, onboarding, About, legal text and diagnostics.
+
 ### Changed
 
 - **Widget customization saves once.** The widget note size, widget name size and opacity sliders now update the preview live inside their dialog, whose only button is a secondary-colored **Close** instead of a Save. Nothing is applied to the home-screen widget or the remembered style until you press the in-app Save button or confirm the system widget screen; cancelling a widget edit leaves the remembered style untouched, edits survive rotation, and a failed save reports an error instead of confirming.
