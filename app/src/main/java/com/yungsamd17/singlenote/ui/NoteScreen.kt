@@ -165,10 +165,10 @@ private const val LIMIT_HINT_COOLDOWN_MS = 3000L
 private const val LANDING_SETTLE_MS = 75L
 
 // After returning from the background while editing, ON_RESUME can land
-// several frames before the IME insets come back. Holding the closed-state
-// observer for this long lets the keyboard reappear instead of finishing
-// editing in the gap; if it really stays closed, editing still ends.
-private const val RESUME_KEYBOARD_GRACE_MS = 800L
+// well before the IME insets come back. Holding the closed-state observer
+// for this long lets the keyboard reappear instead of finishing editing in
+// the gap; if it really stays closed, editing still ends.
+private const val RESUME_KEYBOARD_GRACE_MS = 3000L
 
 // The character counter only shows up once the note is long enough to
 // need it - half of the smallest font budget.
