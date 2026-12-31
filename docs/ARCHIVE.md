@@ -18,8 +18,10 @@ read-only preview sheet with the full note, its date and time at the end of
 the text, and pill Restore/Delete buttons in the primary and vibrant error
 fills. With at least two archived notes a persistent pill
 search bar sits under the title: it filters live (case- and
-diacritic-insensitive, with matches highlighted), clearing it keeps focus and
-the keyboard open, and Back clears it before leaving the archive. The bar
+diacritic-insensitive, with matches highlighted), clearing it with the clear
+button keeps focus and the keyboard open, closing the keyboard clears the
+field's focus, and Back with the keyboard closed leaves the archive in one
+press (clearing the query on the way out). The bar
 stays while a query is typed or the field is focused even if the archive
 drops to one note, and when it does leave it shrinks and fades out smoothly
 (after a swipe's exit has finished) instead of shifting the list. The more
