@@ -468,7 +468,7 @@ fun NoteScreen(
             when (event) {
                 androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
                     appResumed = false
-                    resumeGracePending = true
+                    if (isEditing || keyboardWasOpen) resumeGracePending = true
                 }
                 androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
                     if (resumeGracePending) {
@@ -820,10 +820,13 @@ fun NoteScreen(
                 // Begin the visual swap during the final 64dp of dismissal.
                 // Focus remains intact until the separate closed-state observer
                 // clears it safely; a reopen immediately keeps Done visible.
-                val barDone = if (keyboardWasOpen && !keyboardTargetOpen) {
-                    !keyboardNearClosed
-                } else {
-                    isEditing || keyboardHasInsets || keyboardTargetOpen
+                // While returning from the background, hold Done through the
+                // resume gap: the IME insets are still closed for a moment and
+                // must not flash the not-editing bar before they come back.
+                val barDone = when {
+                    resumeGracePending || resumeHold -> true
+                    keyboardWasOpen && !keyboardTargetOpen -> !keyboardNearClosed
+                    else -> isEditing || keyboardHasInsets || keyboardTargetOpen
                 }
                 AnimatedContent(
                     targetState = barDone,
