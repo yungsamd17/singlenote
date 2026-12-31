@@ -84,6 +84,7 @@
     <string name="settings_language_system">Systém (%1$s)</string>
     <string name="language_english">English</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_czech">Čeština</string>
     <string name="settings_accent">Farba zvýraznenia</string>
     <string name="accent_default">Predvolená</string>
     <string name="accent_blue">Modrá</string>
@@ -214,6 +215,7 @@ Po zapnutí sa úplná záloha zapisuje podľa zvoleného plánu do vybraného p
     <string name="settings_legal">Právne informácie</string>
     <string name="settings_support">Projekt a podpora</string>
     <string name="language_slovak_english">Slovak</string>
+    <string name="language_czech_english">Czech</string>
     <string name="language_german_english">German</string>
     <string name="language_german">Deutsch</string>
     <string name="language_spanish_english">Spanish</string>

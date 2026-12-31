@@ -84,6 +84,7 @@
     <string name="settings_language_system">Systeem (%1$s)</string>
     <string name="language_english">English</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_czech">Čeština</string>
     <string name="settings_accent">Accentkleur</string>
     <string name="accent_default">Standaard</string>
     <string name="accent_blue">Blauw</string>
@@ -240,6 +241,7 @@ Indien ingeschakeld wordt een volledige back-up volgens het gekozen schema naar 
     <string name="settings_legal">Juridisch</string>
     <string name="settings_support">Project en ondersteuning</string>
     <string name="language_slovak_english">Slovak</string>
+    <string name="language_czech_english">Czech</string>
     <string name="language_spanish_english">Spanish</string>
     <string name="language_spanish">Español</string>
     <string name="language_russian_english">Russian</string>

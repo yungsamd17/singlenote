@@ -84,6 +84,7 @@
     <string name="settings_language_system">Système (%1$s)</string>
     <string name="language_english">English</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_czech">Čeština</string>
     <string name="language_spanish_english">Spanish</string>
     <string name="language_spanish">Español</string>
     <string name="language_russian_english">Russian</string>
@@ -235,6 +236,7 @@ Si vous les activez, une sauvegarde complète est écrite selon la fréquence ch
     <string name="settings_legal">Mentions légales</string>
     <string name="settings_support">Projet et support</string>
     <string name="language_slovak_english">Slovak</string>
+    <string name="language_czech_english">Czech</string>
     <string name="notes_swapped">Notes échangées</string>
     <string name="note_replaced">Note remplacée</string>
     <string name="notification_settings_title">Activer les notifications</string>

@@ -84,6 +84,7 @@
     <string name="settings_language_system">Sistema (%1$s)</string>
     <string name="language_english">English</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_czech">Čeština</string>
     <string name="settings_accent">Colore d\'accento</string>
     <string name="accent_default">Predefinito</string>
     <string name="accent_blue">Blu</string>
@@ -240,6 +241,7 @@ Se attivati, un backup completo viene scritto secondo la frequenza scelta nella 
     <string name="settings_legal">Note legali</string>
     <string name="settings_support">Progetto e supporto</string>
     <string name="language_slovak_english">Slovak</string>
+    <string name="language_czech_english">Czech</string>
     <string name="language_spanish_english">Spanish</string>
     <string name="language_spanish">Español</string>
     <string name="language_russian_english">Russian</string>

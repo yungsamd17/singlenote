@@ -84,6 +84,7 @@
     <string name="settings_language_system">跟随系统 (%1$s)</string>
     <string name="language_english">English</string>
     <string name="language_slovak">Slovenčina</string>
+    <string name="language_czech">Čeština</string>
     <string name="language_spanish_english">Spanish</string>
     <string name="language_spanish">Español</string>
     <string name="language_russian_english">Russian</string>
@@ -235,6 +236,7 @@
     <string name="settings_legal">法律信息</string>
     <string name="settings_support">项目与支持</string>
     <string name="language_slovak_english">Slovak</string>
+    <string name="language_czech_english">Czech</string>
     <string name="notes_swapped">笔记已交换</string>
     <string name="note_replaced">笔记已替换</string>
     <string name="notification_settings_title">启用通知</string>
