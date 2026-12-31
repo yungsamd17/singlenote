@@ -17,6 +17,8 @@ import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.util.ActionSecurity
 import com.yungsamd17.singlenote.util.Diagnostics
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 object PinNotification {
 
@@ -58,6 +60,12 @@ object PinNotification {
     // The app being on screen, unlocked, is itself proof the user can see the
     // note — e.g. pinning it right after a stale background conceal.
     @Volatile private var appInForeground: Boolean = false
+
+    // Refreshes arrive from the activity, broadcasts, the service and the lock
+    // screen at the same time (e.g. the permission result broadcast racing the
+    // activity resume). Serialize them so a refresh that read pinned=false
+    // cannot clear/stop a service another refresh just posted/started.
+    private val refreshMutex = Mutex()
 
     fun setAppInForeground(value: Boolean) {
         appInForeground = value
@@ -127,6 +135,10 @@ object PinNotification {
      * the note stays hidden until USER_PRESENT arrives.
      */
     suspend fun refresh(context: Context, forceConcealed: Boolean = false) {
+        refreshMutex.withLock { refreshLocked(context, forceConcealed) }
+    }
+
+    private suspend fun refreshLocked(context: Context, forceConcealed: Boolean) {
         ensureChannel(context)
         val manager = NotificationManagerCompat.from(context)
         val prefs = NotePreferences.get(context)
@@ -203,9 +215,10 @@ object PinNotification {
         // API is logged for diagnosis but never trusted to reveal the note.
         val keyguardLocked = context.getSystemService(KeyguardManager::class.java)
             ?.isKeyguardLocked ?: false
+        val foreground = appInForeground && !keyguardLocked
         // A background conceal queued before the app came back must not land
         // after a foreground refresh and leave the placeholder showing.
-        val staleBackgroundConceal = forceConcealed && appInForeground && !keyguardLocked
+        val staleBackgroundConceal = forceConcealed && foreground
         val effectiveForceConcealed = forceConcealed && !staleBackgroundConceal
         val content = pinnedNotificationContent(
             note = note,
@@ -214,7 +227,7 @@ object PinNotification {
             titleFirstLine = titleFirstLine,
             lockscreenVisible = lockscreenVisible,
             hideOnLockscreen = hideOnLockscreen,
-            noteRevealed = noteRevealed || (appInForeground && !keyguardLocked),
+            noteRevealed = noteRevealed || foreground,
             forceConcealed = effectiveForceConcealed,
             defaultTitle = context.getString(R.string.notification_pinned_title),
             hiddenBody = context.getString(R.string.notification_hidden_body),
@@ -273,6 +286,10 @@ object PinNotification {
             PinnedNoteService.updateNotification(notification)
         } catch (_: SecurityException) {
         }
+        // One owner for the service lifecycle: only a foreground (unlocked)
+        // refresh starts it, after the notification is actually posted. The
+        // service itself tolerates a stop racing an in-flight start.
+        if (foreground) PinnedNoteService.start(context)
     }
 
     /**

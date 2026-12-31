@@ -171,7 +171,13 @@ Launcher caching and monochrome themed icons remain under launcher control.
   Edit action's inline reply in the background, so the app never opens; Edit
   appends to the note, while the New note action archives the note on screen
   when it has content and starts the reply as a new note. Turning off
-  notifications also clears the pinned preference.
+  notifications also clears the pinned preference. `PinNotification.refresh`
+  is serialized and owns the pinned service lifetime: it starts
+  `PinnedNoteService` only after posting while the app is foreground and
+  unlocked, and stops it when nothing is shown. `PinnedServiceGate` defers a
+  stop requested while a foreground-service start is still pending until
+  `onStartCommand()` has called `startForeground()`, because bringing a
+  pending foreground service down crashes the app.
 - `util/AppShortcuts.kt`: dynamic launcher shortcuts (New note, Archive,
   Settings). They are published at runtime and republished only when their
   labels or the locale change, and their intents carry the same action token as
