@@ -6,6 +6,8 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-01
+
 ### Added
 
 - **Czech translation.** Čeština is now available in Settings → Language and in Android's per-app language picker, covering the editor, archive, settings, widget setup, onboarding, About, legal text and diagnostics.
@@ -26,6 +28,8 @@ project follows [Semantic Versioning](https://semver.org/).
 - **Clear archive keeps its pending state.** Replacing or cancelling a clear cleanup no longer lets the older job wipe a newer pending clear or leave notes stuck hidden.
 - **Oversized backup imports show the size limit.** Imported files are now capped by their actual UTF-8 byte size instead of character count, so a file beyond the limit reports the size-limit message rather than being read further first.
 - **Background widget and notification refreshes finish reliably.** Edits made from the notification, widget or quick-settings tile now share one supervised refresh scope instead of untracked background work.
+
+[Release notes](https://github.com/yungsamd17/singlenote/releases/tag/v1.4.0) · [Changes since v1.3.3](https://github.com/yungsamd17/singlenote/compare/v1.3.3...v1.4.0)
 
 ## [1.3.3] - 2026-12-25
 
