@@ -31,11 +31,19 @@ class PinnedNoteService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         // startForegroundService() gives us ~5s before Android kills the app.
-        // Post a generic notification immediately, then let the refresh replace
-        // it — the old order crashed with ForegroundServiceDidNotStartInTime.
+        // Post a generic notification immediately, before anything else that
+        // could stop the service: AMS brings down a service that is still
+        // waiting for startForeground() with an immediate crash.
         PinNotification.ensureChannel(this)
-        instance = this
         promote(buildInitialNotification())
+        instance = this
+        val stopNow = gate.onForeground()
+        if (stopNow) {
+            // A stop arrived between startForegroundService() and the
+            // promotion above; now that the foreground start is valid, stop.
+            stopSelf()
+            return START_NOT_STICKY
+        }
         scope.launch {
             try {
                 PinNotification.refresh(applicationContext)
@@ -79,13 +87,17 @@ class PinnedNoteService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        instance = null
+        if (instance === this || instance == null) {
+            instance = null
+            gate.onDestroyed()
+        }
         scope.cancel()
         super.onDestroy()
     }
 
     companion object {
         @Volatile private var instance: PinnedNoteService? = null
+        private val gate = PinnedServiceGate()
 
         /**
          * Forces the system to replace the foreground service notification,
@@ -97,17 +109,24 @@ class PinnedNoteService : Service() {
         }
 
         fun start(context: Context) {
+            if (!gate.requestStart()) return
             try {
                 context.startForegroundService(Intent(context, PinnedNoteService::class.java))
             } catch (e: Exception) {
                 // Background start limits on some ROMs; the live receiver still
                 // works while the process happens to be around.
+                gate.startFailed()
                 Diagnostics.failure("pin", e)
             }
         }
 
         fun stop(context: Context) {
-            context.stopService(Intent(context, PinnedNoteService::class.java))
+            if (!gate.requestStop()) return
+            try {
+                context.stopService(Intent(context, PinnedNoteService::class.java))
+            } catch (e: Exception) {
+                Diagnostics.failure("pin", e)
+            }
         }
     }
 }

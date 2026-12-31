@@ -14,6 +14,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Pin Note no longer crashes after granting notifications.** On a fresh install, allowing the notification permission could race a refresh that still saw the note as unpinned with the activity resume that started the pinned foreground service, so Android brought the service down before it reached the foreground. Pinned refreshes are now serialized, the service starts only after the note is actually posted, and a stop that arrives during an in-flight start is deferred until the service has called `startForeground()`, so the note pins and its notification appears.
 - **Archive search Back returns in one press.** Closing the search keyboard now clears the field's focus too, so once the keyboard is closed Back leaves the archive immediately and clears the query instead of spending a press only unfocusing the search field.
 - **Editing survives Home and Recents.** Coming back to a note you were editing no longer clears focus in the gap before the keyboard returns, so Gboard keeps its word suggestions instead of flipping to a number row or bare strip, or closing and ending editing. The bottom bar also stays on **Done** through the return instead of flashing the Pin Note and archive/delete bar before the keyboard comes back.
 - **Full backups keep the lock-screen toggle.** **Hide pinned notification** is now included in app-settings backups and restored with them.

@@ -52,7 +52,6 @@ import com.yungsamd17.singlenote.backup.AutoBackupManager
 import com.yungsamd17.singlenote.data.BackupRepository
 import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.notify.PinNotification
-import com.yungsamd17.singlenote.notify.PinnedNoteService
 import com.yungsamd17.singlenote.ui.AboutScreen
 import com.yungsamd17.singlenote.ui.AppMotion
 import com.yungsamd17.singlenote.ui.ArchiveScreen
@@ -807,11 +806,11 @@ class MainActivity : ComponentActivity() {
         if (locked) PinNotification.markConcealed(applicationContext)
         lifecycleScope.launch(Dispatchers.IO) {
             try {
+                // refresh() owns the service lifecycle: when the note is
+                // actually posted and the app is foreground (unlocked), it
+                // starts the pinned service itself. Doing it here separately
+                // could race a broadcast refresh that still saw pinned=false.
                 PinNotification.refresh(applicationContext, forceConcealed = locked)
-                val prefs = NotePreferences.get(applicationContext)
-                if (prefs.pinned.first() && prefs.notificationsEnabled.first()) {
-                    PinnedNoteService.start(applicationContext)
-                }
                 Diagnostics.event("lifecycle", "onResume locked=$locked")
             } catch (e: Exception) {
                 Diagnostics.failure("pin", e)
