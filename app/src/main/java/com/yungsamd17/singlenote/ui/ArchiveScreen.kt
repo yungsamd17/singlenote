@@ -32,7 +32,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imeAnimationTarget
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -88,6 +91,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -162,6 +166,15 @@ fun ArchiveScreen(
     var searchFocused by remember { mutableStateOf(false) }
     val keyboard = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
+    val density = LocalDensity.current
+    val imeVisible = WindowInsets.isImeVisible
+    val imeTargetOpen = WindowInsets.imeAnimationTarget.getBottom(density) > 0
+    val imeInsets = WindowInsets.ime
+    val imeHasInsets by remember(imeInsets, density) {
+        derivedStateOf { imeInsets.getBottom(density) > 0 }
+    }
+    val keyboardOpen = imeVisible || imeTargetOpen || imeHasInsets
+    var keyboardWasOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val preferences = remember { NotePreferences.get(context.applicationContext) }
     // Start as null, not with a made-up default: rendering the list before the
@@ -204,11 +217,26 @@ fun ArchiveScreen(
         keyboard?.hide()
     }
 
-    // Back clears an active search first and only leaves the archive on the
-    // next press: the field dismisses, not the whole screen. While the
-    // preview sheet is open it owns Back (dismissing itself) instead.
-    BackHandler(enabled = previewNote == null && (query.isNotEmpty() || searchFocused)) {
+    // Closing the keyboard ends the search focus too, so a later Back is not
+    // spent only unfocusing the field. A quick reopen keeps focus.
+    LaunchedEffect(keyboardOpen, searchFocused) {
+        if (keyboardOpen) {
+            keyboardWasOpen = true
+        } else if (keyboardWasOpen) {
+            keyboardWasOpen = false
+            if (searchFocused) focusManager.clearFocus()
+        } else if (!searchFocused) {
+            keyboardWasOpen = false
+        }
+    }
+
+    // While the keyboard is open the IME consumes Back to close it. Once it is
+    // closed, Back leaves the archive immediately (clearing any query or focus
+    // on the way out) instead of only blurring the field. While the preview
+    // sheet is open it owns Back (dismissing itself) instead.
+    BackHandler(enabled = previewNote == null && !keyboardOpen && (query.isNotEmpty() || searchFocused)) {
         clearSearchAndBlur()
+        onBack()
     }
 
     val pendingDelete by viewModel.pendingDelete.collectAsStateWithLifecycle()
@@ -316,7 +344,12 @@ fun ArchiveScreen(
                 navigationIcon = {
                     TooltipIconButton(
                         onClick = {
-                            if (query.isNotEmpty() || searchFocused) clearSearchAndBlur() else onBack()
+                            if (keyboardOpen && (query.isNotEmpty() || searchFocused)) {
+                                clearSearchAndBlur()
+                            } else {
+                                clearSearchAndBlur()
+                                onBack()
+                            }
                         },
                         tooltip = stringResource(R.string.cd_back),
                     ) {
