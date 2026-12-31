@@ -164,6 +164,12 @@ private const val LIMIT_HINT_COOLDOWN_MS = 3000L
 // good, so this margin keeps reopens alive without a visible lag.
 private const val LANDING_SETTLE_MS = 75L
 
+// After returning from the background while editing, ON_RESUME can land
+// several frames before the IME insets come back. Holding the closed-state
+// observer for this long lets the keyboard reappear instead of finishing
+// editing in the gap; if it really stays closed, editing still ends.
+private const val RESUME_KEYBOARD_GRACE_MS = 800L
+
 // The character counter only shows up once the note is long enough to
 // need it - half of the smallest font budget.
 private const val LIMIT_INDICATOR_THRESHOLD = 500
@@ -449,13 +455,26 @@ fun NoteScreen(
     // A keyboard that closes because the app was backgrounded must NOT clear
     // focus: clearing it restarts the IME and loses the composition, so
     // Gboard drops word suggestions and falls back to a bare strip + number
-    // row. Only a keyboard closed while the app is resumed ends editing.
+    // row. Only a keyboard closed while the app is resumed ends editing —
+    // and on return from the background, only after the IME has had a grace
+    // period to come back, because ON_RESUME fires before the insets do.
     var appResumed by remember { mutableStateOf(true) }
+    var resumeGracePending by remember { mutableStateOf(false) }
+    var resumeGraceUntil by remember { mutableLongStateOf(0L) }
     DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             when (event) {
-                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> appResumed = false
-                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> appResumed = true
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> {
+                    appResumed = false
+                    if (isEditing) resumeGracePending = true
+                }
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                    if (resumeGracePending) {
+                        resumeGracePending = false
+                        resumeGraceUntil = SystemClock.elapsedRealtime() + RESUME_KEYBOARD_GRACE_MS
+                    }
+                    appResumed = true
+                }
                 else -> Unit
             }
         }
@@ -465,14 +484,23 @@ fun NoteScreen(
     LaunchedEffect(isKeyboardOpen, keyboardTargetOpen, keyboardHasInsets, isEditing, appResumed) {
         if (isKeyboardOpen || keyboardTargetOpen || keyboardHasInsets) {
             keyboardWasOpen = true
+            resumeGraceUntil = 0L
         } else if (isEditing && keyboardWasOpen && appResumed) {
+            val graceRemaining = resumeGraceUntil - SystemClock.elapsedRealtime()
+            if (graceRemaining > 0) {
+                // Returning from the background: wait for the IME insets to
+                // reappear (which cancels this effect through its keys).
+                delay(graceRemaining)
+            }
             delay(LANDING_SETTLE_MS)
             finishEditing()
             keyboardWasOpen = false
+            resumeGraceUntil = 0L
         } else if (isEditing && keyboardWasOpen) {
             // App switched away; keep focus and composition intact.
         } else if (!isEditing) {
             keyboardWasOpen = false
+            resumeGraceUntil = 0L
         }
     }
 
