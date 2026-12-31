@@ -1,29 +1,37 @@
 # Code of Conduct
 
-## Our pledge
-
-We want Singlenote to be a welcoming project. Everyone who participates
-here, in issues, pull requests, and discussions, deserves a respectful
-experience, regardless of age, background, disability, experience level,
-gender, nationality, or any other personal characteristic.
+Singlenote is maintained by one person. Treat other participants with
+respect in issues and pull requests, regardless of age, background,
+disability, experience level, gender, nationality, or any other personal
+characteristic.
 
 ## Expected behavior
 
-- Be kind and constructive. Critique ideas and code, not people.
-- Assume good faith and ask clarifying questions before judging.
-- Accept feedback gracefully and give it the same way.
-- Keep discussions on topic and helpful for other users.
+- Be kind and constructive. Disagree with the proposal, not the person.
+- Ask a clarifying question before assuming bad intent, where reasonable.
+- Keep discussions on topic.
 
 ## Unacceptable behavior
 
 - Harassment, insults, or personal attacks.
-- Discriminatory language or imagery.
+- Discriminatory or sexualized language or imagery, and unwelcome
+  sexual attention.
 - Publishing someone else's private information without permission.
 - Spam, trolling, or deliberately derailing discussions.
 
+## Scope
+
+This code applies in all project spaces, and when someone represents
+Singlenote in public spaces.
+
 ## Enforcement
 
-Project maintainers may edit, hide, or remove comments, issues, and pull
-requests that do not follow this code, and may block repeat offenders.
-Report a problem by opening an issue or contacting the maintainer through
-GitHub. Reports are handled as discreetly as practical.
+The maintainer may hide comments, close or lock issues and pull requests,
+and block accounts that break these rules. Consequences depend on severity
+and repetition, from a warning to a permanent block. The maintainer's
+decision is final.
+
+Report a problem privately to the maintainer through the contact on the
+GitHub profile, not in a public issue, especially if it involves another
+person. Private reports will not be quoted publicly without permission,
+except where needed to act on them.
