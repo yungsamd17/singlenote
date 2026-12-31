@@ -27,6 +27,12 @@ The bottom action follows keyboard insets. Keyboard dismissal keeps the input
 connection focused until the keyboard is fully closed and settled. A quick
 reopen cancels pending focus clearing. Preserve the Done/Pinned fade timing when
 changing layout; early focus clearing can change the keyboard layout mid-dismissal.
+A keyboard that closes because the app was backgrounded must not end editing:
+on return from Home or Recents, the closed-state observer waits through a resume
+grace (ignoring stale pre-background open insets) until the keyboard has really
+come back or the grace expires. The bottom bar stays on **Done** through that
+same resume hold so returning never flashes the not-editing Pin Note/FAB bar;
+Done and system Back still dismiss immediately.
 The editor more menu shares its design with the archive menu (see Archive
 below) and measures its width from the longest label in the current language
 and font scale — 208dp minimum, capped at 280dp and three quarters of the

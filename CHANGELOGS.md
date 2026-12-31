@@ -14,6 +14,7 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- **Editing survives Home and Recents.** Coming back to a note you were editing no longer clears focus in the gap before the keyboard returns, so Gboard keeps its word suggestions instead of flipping to a number row or bare strip, or closing and ending editing. The bottom bar also stays on **Done** through the return instead of flashing the Pin Note and archive/delete bar before the keyboard comes back.
 - **Full backups keep the lock-screen toggle.** **Hide pinned notification** is now included in app-settings backups and restored with them.
 - **Notes-only JSON exports keep the active note active.** Restoring an archived note into the main view keeps its old archive date, so a JSON export could later import it back as archived. Current exports now mark the active note explicitly, and importing into an empty main view puts it back in the main view; older exports without the marker still import.
 - **Failed update checks retry next launch.** A launch update check now starts its 24-hour cooldown only after GitHub answers, so an offline or failed start tries again next time; a successful manual **Check for updates** also starts that cooldown instead of repeating on the next launch.
