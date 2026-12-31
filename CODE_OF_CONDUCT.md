@@ -1,37 +1,19 @@
 # Code of Conduct
 
-Singlenote is maintained by one person. Treat other participants with
-respect in issues and pull requests, regardless of age, background,
-disability, experience level, gender, nationality, or any other personal
-characteristic.
+Singlenote is a small project maintained by one person. Contributions,
+bug reports, and questions are welcome. Just be decent to each other.
 
-## Expected behavior
-
-- Be kind and constructive. Disagree with the proposal, not the person.
-- Ask a clarifying question before assuming bad intent, where reasonable.
+- Be kind and constructive. Disagree with ideas, not people.
+- Ask a clarifying question before assuming bad intent.
 - Keep discussions on topic.
 
-## Unacceptable behavior
+Not okay: harassment, insults, personal attacks, discriminatory or
+sexualized language, publishing someone else's private information, spam,
+or deliberately derailing discussions.
 
-- Harassment, insults, or personal attacks.
-- Discriminatory or sexualized language or imagery, and unwelcome
-  sexual attention.
-- Publishing someone else's private information without permission.
-- Spam, trolling, or deliberately derailing discussions.
+If something goes wrong, the maintainer may hide comments, close or lock
+issues and pull requests, or block accounts. Serious or repeated problems
+get stronger consequences. The maintainer's decision is final.
 
-## Scope
-
-This code applies in all project spaces, and when someone represents
-Singlenote in public spaces.
-
-## Enforcement
-
-The maintainer may hide comments, close or lock issues and pull requests,
-and block accounts that break these rules. Consequences depend on severity
-and repetition, from a warning to a permanent block. The maintainer's
-decision is final.
-
-Report a problem privately to the maintainer through the contact on the
-GitHub profile, not in a public issue, especially if it involves another
-person. Private reports will not be quoted publicly without permission,
-except where needed to act on them.
+Report a problem privately through the contact on the GitHub profile,
+not in a public issue, especially if it involves another person.

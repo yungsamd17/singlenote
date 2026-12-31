@@ -1,33 +1,25 @@
 # Security Policy
 
-## Supported versions
+Only the latest Singlenote release on GitHub receives security fixes, so
+please update first and check if the issue is still there.
 
-Only the latest Singlenote release on GitHub receives security fixes.
-Please update to the newest version before reporting an issue.
+Found a security problem? Please report it privately instead of opening
+a public issue: use GitHub's private vulnerability reporting (Security
+tab, "Report a vulnerability"), or contact the maintainer through the
+GitHub profile if that button is missing.
 
-## Reporting a vulnerability
+Helpful to include, as much as you have:
 
-Please do not open a public issue for security problems.
+- What the issue is and where it happens.
+- Steps to reproduce, with app and Android versions.
+- What someone could see, change, or break with it.
 
-Use GitHub's private vulnerability reporting for this repository
-(Security tab, "Report a vulnerability"). If that button is missing,
-contact the maintainer privately through the contact on the GitHub
-profile instead. Include:
+Please use dummy notes, not real notes or backup files, in reports.
 
-- What the issue is and where it happens in the app.
-- Steps to reproduce it, with the app version and Android version.
-- What someone could see, change, or break by using it.
+This is a spare-time project, so replies may take a while. Confirmed
+issues get fixed or explained. Please give it up to 30 days before
+disclosing publicly.
 
-Do not attach real notes or backup files. Use dummy data.
-
-This is a spare-time project, so there is no guaranteed response time.
-The maintainer will try to acknowledge reports and will fix confirmed
-issues or explain why not. Please allow up to 30 days before disclosing
-an issue publicly.
-
-## Scope
-
-Singlenote is a local notes app. Reports about local data exposure,
-malformed or malicious backup/import files, widget display, share/copy
-actions, and unintended network or sharing behavior are in scope. Issues
-in third-party keyboards, Android itself, or other apps are out of scope.
+In scope: local data exposure, malformed or malicious backup/import
+files, widget display, share/copy actions, unintended network or sharing
+behavior. Out of scope: third-party keyboards, Android itself, other apps.
