@@ -109,6 +109,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -131,9 +132,11 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
@@ -149,6 +152,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -892,8 +896,9 @@ private fun ArchivedNoteRow(
     // with the fling velocity and still catchable mid-flight. In RTL the
     // two directions mirror, like the platform pattern.
     val density = LocalDensity.current
-    val maxSlidePx = with(density) { ARCHIVE_SWIPE_MAX.dp.toPx() }
-    val commitPx = with(density) { ARCHIVE_SWIPE_COMMIT.dp.toPx() }
+    val baseCommitPx = with(density) { ARCHIVE_SWIPE_COMMIT.dp.toPx() }
+    val baseMaxSlidePx = with(density) { ARCHIVE_SWIPE_MAX.dp.toPx() }
+    val overDragPx = with(density) { ARCHIVE_SWIPE_OVERDRAG.dp.toPx() }
     val tickStepPx = with(density) { ARCHIVE_SWIPE_TICK.dp.toPx() }
     val dirSign = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1f else 1f
     val haptics = LocalHapticFeedback.current
@@ -906,6 +911,36 @@ private fun ArchivedNoteRow(
         } catch (_: Exception) {
             false
         }
+    }
+    val restoreLabel = stringResource(R.string.action_restore)
+    val deleteLabel = stringResource(R.string.action_delete)
+    val actionTextStyle = MaterialTheme.typography.labelLarge
+    val textMeasurer = rememberTextMeasurer()
+    val actionGapPx = with(density) { ARCHIVE_SWIPE_ACTION_GAP.dp.toPx() }
+    val actionIconPx = with(density) { ARCHIVE_SWIPE_ACTION_ICON.dp.toPx() }
+    val actionMarginPx = with(density) { ARCHIVE_SWIPE_ACTION_MARGIN.dp.toPx() }
+    // The commit point has to fit the whole action inside the revealed
+    // strip so the icon and label are fully readable the moment the buzz
+    // says a release will act. Measure the translated label rather than
+    // assuming a fixed distance that clips longer words (or large font
+    // scales); the base distance remains the floor for very short labels.
+    fun commitForLabel(label: String): Float {
+        val labelWidth = textMeasurer
+            .measure(AnnotatedString(label), actionTextStyle, maxLines = 1, softWrap = false)
+            .size.width
+        return maxOf(baseCommitPx, actionIconPx + actionGapPx + labelWidth + actionMarginPx * 2)
+    }
+    val restoreCommitPx = remember(restoreLabel, actionTextStyle, density, textMeasurer) {
+        commitForLabel(restoreLabel)
+    }
+    val deleteCommitPx = remember(deleteLabel, actionTextStyle, density, textMeasurer) {
+        commitForLabel(deleteLabel)
+    }
+    fun maxSlideFor(commit: Float): Float = maxOf(baseMaxSlidePx, commit + overDragPx)
+    fun commitDirectionFor(logical: Float): Int = when {
+        logical >= restoreCommitPx -> 1
+        logical <= -deleteCommitPx -> -1
+        else -> 0
     }
     val offset = remember(note.id) { Animatable(0f) }
     var rawOffset by remember(note.id) { mutableFloatStateOf(0f) }
@@ -928,11 +963,12 @@ private fun ArchivedNoteRow(
     var exiting by remember(note.id) { mutableStateOf(false) }
     val swipeScope = rememberCoroutineScope()
     fun rubberBand(raw: Float): Float {
+        val commit = if (raw * dirSign < 0f) deleteCommitPx else restoreCommitPx
         val magnitude = abs(raw)
-        val display = if (magnitude <= commitPx) {
+        val display = if (magnitude <= commit) {
             magnitude
         } else {
-            min(commitPx + (magnitude - commitPx) * ARCHIVE_SWIPE_RESISTANCE, maxSlidePx)
+            min(commit + (magnitude - commit) * ARCHIVE_SWIPE_RESISTANCE, maxSlideFor(commit))
         }
         return if (raw < 0f) -display else display
     }
@@ -941,11 +977,7 @@ private fun ArchivedNoteRow(
         val display = rubberBand(rawOffset)
         swipeScope.launch { offset.snapTo(display) }
         val logicalDisplay = display * dirSign
-        val newCommitDirection = when {
-            logicalDisplay >= commitPx -> 1
-            logicalDisplay <= -commitPx -> -1
-            else -> 0
-        }
+        val newCommitDirection = commitDirectionFor(logicalDisplay)
         if (newCommitDirection != commitDirection) {
             // Crossing the commit point is the one moment that must be
             // felt, not just seen: a heavier LongPress buzz as the card
@@ -967,8 +999,6 @@ private fun ArchivedNoteRow(
             }
         }
     }
-    val restoreLabel = stringResource(R.string.action_restore)
-    val deleteLabel = stringResource(R.string.action_delete)
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -995,12 +1025,13 @@ private fun ArchivedNoteRow(
         // matchParentSize, not fillMaxSize: the row height is unbounded
         // (LazyColumn), so fillMaxSize would collapse the background to the
         // label's height — the floating pill this replaced. Matching the
-        // card's measured size restores the full card-shaped surface, with
-        // the label vertically centred at the revealed edge.
+        // card's measured size restores the full card-shaped surface behind
+        // every note height, short and long alike.
         ArchivedSwipeBackground(
             offsetPx = offset.value,
             dirSign = dirSign,
-            commitPx = commitPx,
+            restoreCommitPx = restoreCommitPx,
+            deleteCommitPx = deleteCommitPx,
             backgroundAlpha = collapse.value,
             modifier = Modifier.matchParentSize(),
         )
@@ -1030,19 +1061,14 @@ private fun ArchivedNoteRow(
                     // Re-grabbing a card still past the commit point (caught
                     // mid-spring) starts already committed, so no fresh
                     // buzz fires until it actually crosses again.
-                    val logicalStart = offset.value * dirSign
-                    commitDirection = when {
-                        logicalStart >= commitPx -> 1
-                        logicalStart <= -commitPx -> -1
-                        else -> 0
-                    }
+                    commitDirection = commitDirectionFor(offset.value * dirSign)
                 },
                 onDragStopped = { velocity ->
                     val logical = offset.value * dirSign
                     val logicalVelocity = velocity * dirSign
                     val flicked = abs(logical) >= tickStepPx && abs(logicalVelocity) > ARCHIVE_SWIPE_FLICK_PX_PER_SEC
-                    val restore = logical >= commitPx || (flicked && logicalVelocity > 0f)
-                    val delete = logical <= -commitPx || (flicked && logicalVelocity < 0f)
+                    val restore = logical >= restoreCommitPx || (flicked && logicalVelocity > 0f)
+                    val delete = logical <= -deleteCommitPx || (flicked && logicalVelocity < 0f)
                     if (restore || delete) {
                         // Already buzzed on crossing into the commit zone,
                         // so only a flick that commits without ever
@@ -1156,11 +1182,26 @@ private fun ArchivedNoteRow(
     }
 }
 
-/** Hard cap on how far a card can slide, however far the finger travels. */
+/** Minimum hard cap on how far a card can slide, however far the finger travels. */
 private const val ARCHIVE_SWIPE_MAX = 112
 
-/** Display distance at which releasing the swipe commits the action. */
+/**
+ * Minimum display distance at which releasing the swipe commits the action.
+ * The real commit point is at least this far, and expands to fit the action's
+ * icon and label inside the revealed strip so the buzz never lands on clipped
+ * or half-faded text.
+ */
 private const val ARCHIVE_SWIPE_COMMIT = 64
+
+/** Extra rubber-band travel past the commit point before the slide hard-caps. */
+private const val ARCHIVE_SWIPE_OVERDRAG = 40
+
+/** Space kept between the action content and both edges of the revealed strip. */
+private const val ARCHIVE_SWIPE_ACTION_MARGIN = 16
+
+/** Icon-to-label gap and icon size of the revealed swipe action. */
+private const val ARCHIVE_SWIPE_ACTION_GAP = 8
+private const val ARCHIVE_SWIPE_ACTION_ICON = 24
 
 /** Haptic tick spacing while sliding, in dp of displayed travel. */
 private const val ARCHIVE_SWIPE_TICK = 24
@@ -1189,12 +1230,15 @@ private const val ARCHIVE_SWIPE_RETURN_DELAY_MS = 600L
 /**
  * What a swipe reveals on an archived card: the primary surface with the
  * Restore action when swiping toward the start side, the vibrant error
- * surface with Delete toward the end side, each labelled and fading in
- * with the drag. The icon sits on the outermost edge-facing side (before
- * the label for Restore, after it for Delete), so it is the first part
- * revealed as the card slides away. [backgroundAlpha] fades the whole
- * surface out while the row height collapses after the card has left, so
- * no coloured bar lingers in the shrinking slot. Decorative only —
+ * surface with Delete toward the end side. The surface, icon and label all
+ * fade in together from the drag fraction, so the start of a swipe shows
+ * nothing yet and the full action only reaches 100% at the commit point.
+ * The action row is centred in the exposed strip (not pinned to the outer
+ * edge), clipped with the card shape, and the commit distance is measured
+ * to fit it, so it is fully readable at the haptic threshold and never
+ * clipped by the card or the rounded corners. [backgroundAlpha] fades the
+ * whole surface out while the row height collapses after the card has left,
+ * so no coloured bar lingers in the shrinking slot. Decorative only —
  * hidden from accessibility services, since the card carries the real
  * actions as custom actions.
  */
@@ -1202,15 +1246,17 @@ private const val ARCHIVE_SWIPE_RETURN_DELAY_MS = 600L
 private fun ArchivedSwipeBackground(
     offsetPx: Float,
     dirSign: Float,
-    commitPx: Float,
+    restoreCommitPx: Float,
+    deleteCommitPx: Float,
     backgroundAlpha: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val logical = offsetPx * dirSign
     val restoring = logical > 0f
+    val commitPx = if (logical < 0f) deleteCommitPx else restoreCommitPx
     val progress = (abs(logical) / commitPx).coerceIn(0f, 1f)
     val container = when {
-        logical > 0f -> MaterialTheme.colorScheme.primary
+        restoring -> MaterialTheme.colorScheme.primary
         logical < 0f -> MaterialTheme.colorScheme.error
         else -> Color.Transparent
     }
@@ -1219,43 +1265,64 @@ private fun ArchivedSwipeBackground(
         modifier = modifier
             .graphicsLayer { alpha = backgroundAlpha }
             .clip(AppCardShape)
-            .background(container)
+            .background(container.copy(alpha = progress))
             .clearAndSetSemantics { },
     ) {
         if (logical != 0f) {
-            Row(
-                modifier = Modifier
-                    .align(if (restoring) Alignment.CenterStart else Alignment.CenterEnd)
-                    .padding(horizontal = 20.dp)
-                    .graphicsLayer { alpha = progress },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (restoring) {
-                    Icon(
-                        imageVector = Icons.Outlined.Unarchive,
-                        contentDescription = null,
-                        tint = contentColor,
-                    )
-                    Text(
-                        text = stringResource(R.string.action_restore),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = contentColor,
-                    )
-                } else {
-                    // Delete first, icon after it: anchored at CenterEnd,
-                    // the icon is then the outermost (rightmost in LTR)
-                    // element, so it appears first as the card swipes left
-                    // instead of trailing the end of the label.
-                    Text(
-                        text = stringResource(R.string.action_delete),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = contentColor,
-                    )
-                    Icon(
-                        imageVector = Icons.Outlined.Delete,
-                        contentDescription = null,
-                        tint = contentColor,
+            Layout(
+                content = {
+                    Row(
+                        modifier = Modifier.graphicsLayer { alpha = progress },
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(ARCHIVE_SWIPE_ACTION_GAP.dp),
+                    ) {
+                        if (restoring) {
+                            Icon(
+                                imageVector = Icons.Outlined.Unarchive,
+                                contentDescription = null,
+                                tint = contentColor,
+                                modifier = Modifier.size(ARCHIVE_SWIPE_ACTION_ICON.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.action_restore),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = contentColor,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                        } else {
+                            // Delete first, icon after it: the icon stays on
+                            // the outermost side, so it still leads as the
+                            // card slides away, while the whole row is centred
+                            // in the strip rather than pinned to the edge.
+                            Text(
+                                text = stringResource(R.string.action_delete),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = contentColor,
+                                maxLines = 1,
+                                softWrap = false,
+                            )
+                            Icon(
+                                imageVector = Icons.Outlined.Delete,
+                                contentDescription = null,
+                                tint = contentColor,
+                                modifier = Modifier.size(ARCHIVE_SWIPE_ACTION_ICON.dp),
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier.matchParentSize(),
+            ) { measurables, constraints ->
+                val placeable = measurables.first().measure(
+                    Constraints(maxWidth = constraints.maxWidth),
+                )
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    val rowWidth = constraints.maxWidth.toFloat()
+                    val revealed = min(abs(offsetPx), rowWidth)
+                    val centerX = if (offsetPx < 0f) rowWidth - revealed / 2f else revealed / 2f
+                    placeable.place(
+                        x = (centerX - placeable.width / 2f).roundToInt(),
+                        y = ((constraints.maxHeight - placeable.height) / 2f).roundToInt(),
                     )
                 }
             }
