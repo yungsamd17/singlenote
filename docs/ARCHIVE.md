@@ -21,10 +21,13 @@ The action row is centred in the strip the swipe reveals, clipped to the card
 shape, with the commit point measured to fit both its present and past-tense
 labels so nothing clips at the threshold in any locale. As the card slides
 away, the row moves into the centre of the full action-colored card for the
-completion state.
+completion state. With system animations off, the completion exit snaps
+directly instead of sliding and holding; once the Deleted/Restored state is
+shown, the action still commits if the row leaves the screen mid-exit.
 Undoing a delete brings the card back at its original place with a clean
 fade and height expansion, without overlapping or ghosting the next note.
-TalkBack users get the same two actions on the card itself.
+TalkBack users get the same two actions on the card itself, disabled while
+the card is exiting.
 Tapping a card opens a
 read-only preview sheet with the full note, its date and time at the end of
 the text, and pill Restore/Delete buttons in the primary and vibrant error

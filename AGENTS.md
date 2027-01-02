@@ -43,6 +43,7 @@ app/src/main/java/com/yungsamd17/singlenote/
     NoteScreen.kt / NoteViewModel.kt       # editor + top bar (archive, pin, menu)
     OnboardingScreen.kt                    # four-page first-launch intro with live note visuals, as the first screen
     ArchiveScreen.kt / ArchiveViewModel.kt # restore/delete archived notes
+    ArchiveSwipe.kt       # pure archive swipe gesture state machine
     SettingsScreen.kt / SettingsViewModel.kt
     AboutScreen.kt     # about card, changelog sheet
     LegalScreen.kt     # Terms/Privacy: selectable card with accent headings
