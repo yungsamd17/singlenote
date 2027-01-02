@@ -11,6 +11,8 @@
     <string name="cd_delete">Trvale odstranit</string>
     <string name="action_restore">Obnovit</string>
     <string name="action_delete">Odstranit</string>
+    <string name="action_deleted">Smazáno</string>
+    <string name="action_restored">Obnoveno</string>
     <string name="action_swap">Prohodit</string>
     <string name="action_replace">Nahradit</string>
     <string name="archive_empty">Zatím tu nic není archivováno.</string>

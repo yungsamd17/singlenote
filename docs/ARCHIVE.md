@@ -5,13 +5,23 @@ archive button. Each card is a compact preview — a strong first line, up to
 three lines of body, and its time — with no buttons of its own: swiping a card
 right restores it or left deletes it. Travel is capped with a rubber-band
 resistance, with haptic ticks while sliding and a heavier buzz the moment
-the card crosses the commit point, which only arms the action: releasing
-past the point animates the card the rest of the way off screen by itself
-and collapses its height away (the notes below slide up following the
-shrink) before restore or delete actually happens and the Undo snackbar
-shows, while releasing short of it springs the card back. The action icon
-sits at the edge the swipe reveals from — after the **Delete** label on
-the delete side — so it is the first thing seen as the card slides away.
+the card crosses a side's commit point, which latches that side for the rest
+of the gesture. Before that point the swipe is free: reversing across the
+centre follows the finger smoothly into the opposite side, with the Restore
+and Delete colors fading with the offset, instead of snapping back to
+neutral; after the latch, swiping back past the threshold or through the
+centre cancels for that gesture and can never arm the opposite action.
+Releasing past the point (or flicking on that side) switches the label to
+**Deleted**/**Restored** and finishes sliding the card off the row while
+the full action-colored card holds its centered icon and label briefly;
+then the row height collapses and fades away (the notes below close the gap
+following the shrink) before restore or delete actually happens and the
+Undo snackbar shows. Releasing short of the point springs the card back.
+The action icon sits at the edge the swipe reveals from — after the
+**Delete** label on the delete side — so it is the first thing seen as the
+card slides away, then slides into the centre for the completion state.
+Undoing a delete brings the card back at its original place with a clean
+fade and height expansion, without overlapping or ghosting the next note.
 TalkBack users get the same two actions on the card itself.
 Tapping a card opens a
 read-only preview sheet with the full note, its date and time at the end of
@@ -67,13 +77,14 @@ and Swap show an Undo snackbar on the main screen. Undo brings back the previous
 main note and returns the incoming note to the archive, including edits made
 during the Undo window.
 
-Deleting a single note needs no confirmation: the card animates off screen
-and collapses away, the Undo snackbar is the safety net (Clear archive
-still asks first). Delete
+Deleting a single note needs no confirmation: the card plays its Deleted
+completion state, animates off screen and collapses away, the Undo snackbar
+is the safety net (Clear archive still asks first). Delete
 and Clear archive also offer a short Undo window. Pending archive deletions
 are hidden while the app waits and the latest deletion can be undone; confirming
-another deletion does not cancel an earlier one. Undo is temporary and in memory;
-it is not a backup or durable history.
+another deletion does not cancel an earlier one. Undoing brings the card back
+at its original position with a clean re-entry fade/expansion. Undo is
+temporary and in memory; it is not a backup or durable history.
 
 ## Export and import
 

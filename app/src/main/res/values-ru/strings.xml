@@ -11,6 +11,8 @@
     <string name="cd_delete">Удалить навсегда</string>
     <string name="action_restore">Восстановить</string>
     <string name="action_delete">Удалить</string>
+    <string name="action_deleted">Удалено</string>
+    <string name="action_restored">Восстановлено</string>
     <string name="action_swap">Обменять</string>
     <string name="action_replace">Заменить</string>
     <string name="archive_empty">Пока ничего не архивировано.</string>

@@ -11,6 +11,8 @@
     <string name="cd_delete">Kalıcı olarak sil</string>
     <string name="action_restore">Geri yükle</string>
     <string name="action_delete">Sil</string>
+    <string name="action_deleted">Silindi</string>
+    <string name="action_restored">Geri yüklendi</string>
     <string name="action_swap">Yer değiştir</string>
     <string name="action_replace">Değiştir</string>
     <string name="archive_empty">Henüz arşivlenmiş not yok.</string>
