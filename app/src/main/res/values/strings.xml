@@ -11,6 +11,8 @@
     <string name="cd_delete">Delete permanently</string>
     <string name="action_restore">Restore</string>
     <string name="action_delete">Delete</string>
+    <string name="action_deleted">Deleted</string>
+    <string name="action_restored">Restored</string>
     <string name="action_swap">Swap</string>
     <string name="action_replace">Replace</string>
     <string name="archive_empty">Nothing archived yet.</string>

@@ -11,6 +11,8 @@
     <string name="cd_delete">Endgültig löschen</string>
     <string name="action_restore">Wiederherstellen</string>
     <string name="action_delete">Löschen</string>
+    <string name="action_deleted">Gelöscht</string>
+    <string name="action_restored">Wiederhergestellt</string>
     <string name="action_swap">Tauschen</string>
     <string name="action_replace">Ersetzen</string>
     <string name="archive_empty">Noch nichts archiviert.</string>

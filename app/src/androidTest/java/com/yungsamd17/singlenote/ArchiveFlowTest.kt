@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.yungsamd17.singlenote.data.NotePreferences
@@ -124,6 +126,33 @@ class ArchiveFlowTest {
         composeRule.onNodeWithText(undoLabel).performClick()
         composeRule.onNodeWithText(noteText, substring = true).assertIsDisplayed()
         step("undo done")
+    }
+
+    @Test(timeout = 240_000)
+    fun swipeDeleteAndUndoFromArchiveRow() {
+        val noteText = "Archive swipe ${System.currentTimeMillis()}"
+
+        step("swipe test launched")
+        waitUntilExists { composeRule.onAllNodesWithContentDescription(editorHint) }
+        composeRule.onNodeWithContentDescription(editorHint).performTextReplacement(noteText)
+        composeRule.waitForIdle()
+        step("swipe note written")
+        if (composeRule.onAllNodesWithText(doneLabel).fetchSemanticsNodes().isNotEmpty()) {
+            composeRule.onNodeWithText(doneLabel).performClick()
+        }
+        waitUntilExists { composeRule.onAllNodesWithContentDescription(archiveLabel) }
+        composeRule.onNodeWithContentDescription(archiveLabel).performClick()
+        step("swipe note archived")
+        openArchive()
+        waitUntilExists { composeRule.onAllNodesWithText(noteText, substring = true) }
+        step("swipe card visible")
+
+        composeRule.onNodeWithText(noteText, substring = true).performTouchInput { swipeLeft() }
+        waitUntilExists { composeRule.onAllNodesWithText(undoLabel) }
+        step("swipe delete snackbar visible")
+        composeRule.onNodeWithText(undoLabel).performClick()
+        composeRule.onNodeWithText(noteText, substring = true).assertIsDisplayed()
+        step("swipe undo done")
     }
 
     private fun step(name: String) {

@@ -11,6 +11,8 @@
     <string name="cd_delete">Permanent verwijderen</string>
     <string name="action_restore">Herstellen</string>
     <string name="action_delete">Verwijderen</string>
+    <string name="action_deleted">Verwijderd</string>
+    <string name="action_restored">Hersteld</string>
     <string name="action_swap">Wisselen</string>
     <string name="action_replace">Vervangen</string>
     <string name="archive_empty">Nog niets gearchiveerd.</string>

@@ -158,8 +158,10 @@ Themed monochrome icons are controlled by Android/the launcher.
 
 ## Archive
 
-The complete archived note is shown in each archive card. Archive and settings
-lists leave 32 dp after their final item. Restore conflicts offer **Cancel**,
+Archive cards show a compact preview; tapping one opens a read-only sheet with
+the complete note, date and time. Swipe a card right to restore it or left to
+delete it — see [ARCHIVE.md](ARCHIVE.md) for the gesture, completion and Undo
+behavior. Archive and settings lists leave 32 dp after their final item. Restore conflicts offer **Cancel**,
 **Swap**, then **Replace**, in that order; the actions wrap on narrow/large-text
 screens. Replace and Swap return to main with an Undo snackbar. Undo restores the
 previous active note and returns the incoming note to the archive, retaining any

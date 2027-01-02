@@ -11,6 +11,8 @@
     <string name="cd_delete">Usuń na zawsze</string>
     <string name="action_restore">Przywróć</string>
     <string name="action_delete">Usuń</string>
+    <string name="action_deleted">Usunięto</string>
+    <string name="action_restored">Przywrócono</string>
     <string name="action_swap">Zamień</string>
     <string name="action_replace">Zastąp</string>
     <string name="archive_empty">Nic jeszcze nie zarchiwizowano.</string>
