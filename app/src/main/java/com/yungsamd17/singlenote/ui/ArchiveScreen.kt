@@ -14,7 +14,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -107,6 +106,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -154,7 +154,6 @@ import com.yungsamd17.singlenote.R
 import com.yungsamd17.singlenote.data.Note
 import com.yungsamd17.singlenote.data.NotePreferences
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -955,7 +954,9 @@ private fun ArchivedNoteRow(
         }
     }
     val restoreLabel = stringResource(R.string.action_restore)
+    val restoredLabel = stringResource(R.string.action_restored)
     val deleteLabel = stringResource(R.string.action_delete)
+    val deletedLabel = stringResource(R.string.action_deleted)
     val actionTextStyle = MaterialTheme.typography.labelLarge
     val textMeasurer = rememberTextMeasurer()
     val actionGapPx = with(density) { ARCHIVE_SWIPE_ACTION_GAP.dp.toPx() }
@@ -963,42 +964,44 @@ private fun ArchivedNoteRow(
     val actionMarginPx = with(density) { ARCHIVE_SWIPE_ACTION_MARGIN.dp.toPx() }
     // The commit point has to fit the whole action inside the revealed
     // strip so the icon and label are fully readable the moment the buzz
-    // says a release will act. Measure the translated label rather than
-    // assuming a fixed distance that clips longer words (or large font
-    // scales); the base distance remains the floor for very short labels.
+    // says a release will act. Measure both the present and past-tense labels
+    // rather than assuming the shorter one fits: the label switches to
+    // Deleted/Restored right at the trigger, while the revealed strip is still
+    // only as wide as the commit point. The base distance remains the floor
+    // for very short labels.
     fun commitForLabel(label: String): Float {
         val labelWidth = textMeasurer
             .measure(AnnotatedString(label), actionTextStyle, maxLines = 1, softWrap = false)
             .size.width
         return maxOf(baseCommitPx, actionIconPx + actionGapPx + labelWidth + actionMarginPx * 2)
     }
-    val restoreCommitPx = remember(restoreLabel, actionTextStyle, density, textMeasurer) {
-        commitForLabel(restoreLabel)
+    val restoreCommitPx = remember(restoreLabel, restoredLabel, actionTextStyle, density, textMeasurer) {
+        maxOf(commitForLabel(restoreLabel), commitForLabel(restoredLabel))
     }
-    val deleteCommitPx = remember(deleteLabel, actionTextStyle, density, textMeasurer) {
-        commitForLabel(deleteLabel)
+    val deleteCommitPx = remember(deleteLabel, deletedLabel, actionTextStyle, density, textMeasurer) {
+        maxOf(commitForLabel(deleteLabel), commitForLabel(deletedLabel))
     }
-    fun maxSlideFor(commit: Float): Float = maxOf(baseMaxSlidePx, commit + overDragPx)
-    fun rubberBandMagnitude(magnitude: Float, commit: Float): Float =
-        if (magnitude <= commit) {
-            magnitude
-        } else {
-            min(commit + (magnitude - commit) * ARCHIVE_SWIPE_RESISTANCE, maxSlideFor(commit))
-        }
-    // Haptic tick positions are signed by direction so reversing across the
-    // centre still ticks smoothly for the side under the finger.
-    fun tickZone(direction: Int, magnitude: Float): Int =
-        if (direction == 0) 0 else (magnitude / tickStepPx).toInt() * direction
+    val swipeMetrics = remember(
+        baseMaxSlidePx,
+        overDragPx,
+        tickStepPx,
+        restoreCommitPx,
+        deleteCommitPx,
+    ) {
+        ArchiveSwipeMetrics(
+            baseMaxSlidePx = baseMaxSlidePx,
+            overDragPx = overDragPx,
+            tickStepPx = tickStepPx,
+            restoreCommitPx = restoreCommitPx,
+            deleteCommitPx = deleteCommitPx,
+        )
+    }
     val offset = remember { Animatable(0f) }
     var rawOffset by remember { mutableFloatStateOf(0f) }
-    var lastTickZone by remember { mutableIntStateOf(0) }
-    // Before the threshold a swipe is free to reverse across the centre;
+    // Before the threshold the swipe is free to reverse across the centre;
     // reaching the threshold latches one direction, and dragging back out of
     // it moves to Cancelled for the rest of the gesture.
-    var swipeState by remember { mutableStateOf<ArchiveSwipeState>(ArchiveSwipeState.Idle) }
-    // Once cancelled, the reveal may only retract toward neutral — dragging
-    // back out on the original side never re-extends it or re-arms the action.
-    var cancelMaxMagnitude by remember { mutableFloatStateOf(0f) }
+    var swipeMachine by remember { mutableStateOf(ArchiveSwipeMachine()) }
     // Measured row width while idle: the exit phase animates the card just
     // past the row width.
     var rowWidthPx by remember { mutableFloatStateOf(0f) }
@@ -1024,109 +1027,37 @@ private fun ArchivedNoteRow(
     }
     val draggableState = rememberDraggableState { delta ->
         rawOffset += delta
-        val logicalRaw = rawOffset * dirSign
-        val currentDirection = when {
-            logicalRaw > 0f -> 1
-            logicalRaw < 0f -> -1
-            else -> 0
+        val step = swipeMachine.onDrag(
+            logicalRaw = archiveSwipeLogicalOffset(rawOffset, dirSign),
+            metrics = swipeMetrics,
+        )
+        swipeMachine = step.machine
+        swipeScope.launch {
+            offset.snapTo(
+                archiveSwipePhysicalOffset(step.offsetDirection, step.displayMagnitude, dirSign)
+            )
         }
-        var state = swipeState
-        if (state is ArchiveSwipeState.Idle && currentDirection != 0) {
-            state = ArchiveSwipeState.Swiping(currentDirection)
+        when (step.haptic) {
+            ArchiveSwipeHaptic.Tick -> haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            ArchiveSwipeHaptic.Commit -> haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            null -> Unit
         }
-        var nextState: ArchiveSwipeState = state
-        var displayMagnitude = 0f
-        var offsetDirection = currentDirection
-        var feedback: HapticFeedbackType? = null
-        when (state) {
-            is ArchiveSwipeState.Swiping -> {
-                if (currentDirection == 0) {
-                    // Passing through centre stays neutral for an instant;
-                    // the next delta continues smoothly on the opposite side.
-                    nextState = ArchiveSwipeState.Swiping(0)
-                    offsetDirection = 0
-                    lastTickZone = 0
-                } else {
-                    val commit = if (currentDirection > 0) restoreCommitPx else deleteCommitPx
-                    val projected = rubberBandMagnitude(abs(logicalRaw), commit)
-                    val zone = tickZone(currentDirection, projected)
-                    if (projected >= commit) {
-                        nextState = ArchiveSwipeState.ThresholdHit(currentDirection)
-                        displayMagnitude = projected
-                        lastTickZone = zone
-                        feedback = HapticFeedbackType.LongPress
-                    } else {
-                        nextState = ArchiveSwipeState.Swiping(currentDirection)
-                        displayMagnitude = projected
-                        if (zone != lastTickZone) {
-                            lastTickZone = zone
-                            feedback = HapticFeedbackType.TextHandleMove
-                        }
-                    }
-                }
-            }
-            is ArchiveSwipeState.ThresholdHit -> {
-                val direction = state.direction
-                val alongRaw = logicalRaw * direction
-                offsetDirection = direction
-                if (alongRaw <= 0f) {
-                    // Swiped back through the center: cancel for the rest
-                    // of this gesture, whichever side the finger is on.
-                    nextState = ArchiveSwipeState.Cancelled(direction)
-                    cancelMaxMagnitude = 0f
-                    displayMagnitude = 0f
-                    lastTickZone = 0
-                } else {
-                    val commit = if (direction > 0) restoreCommitPx else deleteCommitPx
-                    val projected = rubberBandMagnitude(alongRaw, commit)
-                    if (projected < commit) {
-                        // Dropped back inside the threshold: the gesture is
-                        // cancelled for good even if it is pushed out again.
-                        nextState = ArchiveSwipeState.Cancelled(direction)
-                        cancelMaxMagnitude = projected
-                        displayMagnitude = projected
-                        lastTickZone = tickZone(direction, projected)
-                    } else {
-                        displayMagnitude = projected
-                        val zone = tickZone(direction, projected)
-                        if (zone != lastTickZone) {
-                            lastTickZone = zone
-                            feedback = HapticFeedbackType.TextHandleMove
-                        }
-                    }
-                }
-            }
-            is ArchiveSwipeState.Cancelled -> {
-                val direction = state.direction
-                val alongRaw = logicalRaw * direction
-                val projected = if (alongRaw > 0f) {
-                    val commit = if (direction > 0) restoreCommitPx else deleteCommitPx
-                    rubberBandMagnitude(alongRaw, commit)
-                } else {
-                    0f
-                }
-                val limited = min(projected, cancelMaxMagnitude)
-                cancelMaxMagnitude = limited
-                displayMagnitude = limited
-                offsetDirection = direction
-            }
-            ArchiveSwipeState.Idle -> Unit
-        }
-        swipeState = nextState
-        swipeScope.launch { offset.snapTo(offsetDirection * displayMagnitude * dirSign) }
-        feedback?.let { haptics.performHapticFeedback(it) }
     }
+    // Read the animated values only in layout/draw/layer blocks so a drag frame
+    // moves the card instead of recomposing the whole row.
+    val offsetProvider = remember(offset) { { offset.value } }
+    val collapseProvider = remember(collapse) { { collapse.value } }
     CollapsibleSwipeRow(
-        collapse = { collapse.value },
+        collapse = collapseProvider,
         onRowWidthChanged = { rowWidthPx = it },
         modifier = modifier,
         background = { backgroundModifier ->
             ArchivedSwipeBackground(
-                offsetPx = offset.value,
+                offsetPx = offsetProvider,
                 dirSign = dirSign,
                 restoreCommitPx = restoreCommitPx,
                 deleteCommitPx = deleteCommitPx,
-                backgroundAlpha = collapse.value,
+                backgroundAlpha = collapseProvider,
                 completedAction = completedAction,
                 modifier = backgroundModifier,
             )
@@ -1140,11 +1071,17 @@ private fun ArchivedNoteRow(
                 .semantics(mergeDescendants = true) {
                     // A swipe is invisible to switch/TalkBack users, so the
                     // same two actions ride along as custom accessibility
-                    // actions on the card itself.
-                    customActions = listOf(
-                        CustomAccessibilityAction(restoreLabel) { onRestore(); true },
-                        CustomAccessibilityAction(deleteLabel) { onDelete(); true },
-                    )
+                    // actions on the card itself. Drop them while the row is
+                    // exiting so a second invoke cannot race the animation's
+                    // committed action.
+                    customActions = if (exiting) {
+                        emptyList()
+                    } else {
+                        listOf(
+                            CustomAccessibilityAction(restoreLabel) { onRestore(); true },
+                            CustomAccessibilityAction(deleteLabel) { onDelete(); true },
+                        )
+                    }
                 }
                 .clip(AppCardShape)
                 .draggable(
@@ -1154,73 +1091,65 @@ private fun ArchivedNoteRow(
                     onDragStarted = {
                         swipeScope.launch { offset.stop() }
                         rawOffset = offset.value
-                        val logicalOffset = offset.value * dirSign
-                        lastTickZone = tickZone(
-                            if (logicalOffset > 0f) 1 else if (logicalOffset < 0f) -1 else 0,
-                            abs(offset.value),
-                        )
                         // A new touch starts a fresh gesture: nothing is
                         // latched or cancelled from the previous one.
-                        swipeState = ArchiveSwipeState.Idle
-                        cancelMaxMagnitude = 0f
+                        swipeMachine = swipeMachine.startTouch(
+                            displayOffsetPx = offset.value,
+                            dirSign = dirSign,
+                            tickStepPx = tickStepPx,
+                        )
                     },
                     onDragStopped = { velocity ->
-                        val state = swipeState
-                        val logical = offset.value * dirSign
+                        val machine = swipeMachine
+                        // Use the raw finger offset, not offset.value: the
+                        // visual Animatable is snapped by launched coroutines
+                        // and can trail the last delta by a frame.
+                        val logicalRaw = archiveSwipeLogicalOffset(rawOffset, dirSign)
                         val logicalVelocity = velocity * dirSign
-                        // Past the threshold only the latched direction can
-                        // commit. Below it the swipe is still free, so a
-                        // same-side flick from Swiping commits the side the
-                        // finger ended on. Cancelled never commits.
-                        val restore = when {
-                            state is ArchiveSwipeState.ThresholdHit && state.direction == 1 ->
-                                logical >= restoreCommitPx
-                            state is ArchiveSwipeState.Swiping && logical > 0f ->
-                                abs(logical) >= tickStepPx && logicalVelocity > ARCHIVE_SWIPE_FLICK_PX_PER_SEC
-                            else -> false
-                        }
-                        val delete = when {
-                            state is ArchiveSwipeState.ThresholdHit && state.direction == -1 ->
-                                logical <= -deleteCommitPx
-                            state is ArchiveSwipeState.Swiping && logical < 0f ->
-                                abs(logical) >= tickStepPx && logicalVelocity < -ARCHIVE_SWIPE_FLICK_PX_PER_SEC
-                            else -> false
-                        }
+                        val commit = machine.settle(logicalRaw, logicalVelocity, tickStepPx)
                         // Gesture over: reset the latch before the
                         // spring/completion so the next touch starts clean.
-                        swipeState = ArchiveSwipeState.Idle
-                        cancelMaxMagnitude = 0f
-                        if (restore || delete) {
+                        swipeMachine = ArchiveSwipeMachine()
+                        if (commit != null) {
+                            val restore = commit == ArchiveSwipeCommit.Restore
                             // Already buzzed on crossing into the commit
                             // zone, so only a flick that commits without ever
                             // crossing it (velocity-only) buzzes here.
-                            if (state !is ArchiveSwipeState.ThresholdHit) {
+                            if (machine.state !is ArchiveSwipeState.ThresholdHit) {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                             }
                             val exitDirection = if (restore) 1 else -1
                             exiting = true
                             completedAction = exitDirection
+                            val runCommittedAction = { if (restore) onRestore() else onDelete() }
                             swipeScope.launch {
+                                val exitDistancePx = rowWidthPx + with(density) { ARCHIVE_SWIPE_EXIT_MARGIN.dp.toPx() }
+                                val exitOffset = exitDirection * dirSign * exitDistancePx
                                 try {
-                                    val exitDistancePx = rowWidthPx + with(density) { ARCHIVE_SWIPE_EXIT_MARGIN.dp.toPx() }
-                                    offset.animateTo(
-                                        exitDirection * dirSign * exitDistancePx,
-                                        tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
-                                    )
-                                    // Hold briefly as the full action card
-                                    // with the completed label centred; the
-                                    // action row slides into centre as the
-                                    // card leaves the strip.
-                                    if (!reducedMotion) delay(ARCHIVE_SWIPE_COMPLETE_HOLD_MS)
-                                    val collapseMs = if (reducedMotion) AppMotion.FAST_MS else AppMotion.MEDIUM_MS
-                                    collapse.animateTo(0f, tween(collapseMs, easing = FastOutSlowInEasing))
+                                    if (reducedMotion) {
+                                        offset.snapTo(exitOffset)
+                                        collapse.snapTo(0f)
+                                    } else {
+                                        offset.animateTo(
+                                            exitOffset,
+                                            tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
+                                        )
+                                        // Hold briefly as the full action card
+                                        // with the completed label centred; the
+                                        // action row slides into centre as the
+                                        // card leaves the strip.
+                                        delay(ARCHIVE_SWIPE_COMPLETE_HOLD_MS)
+                                        collapse.animateTo(0f, tween(AppMotion.MEDIUM_MS, easing = FastOutSlowInEasing))
+                                    }
                                 } catch (_: CancellationException) {
-                                    // Row left the composition mid-exit
-                                    // (scrolled away / screen gone): nothing
-                                    // is committed.
+                                    // The Deleted/Restored state was already
+                                    // shown, so leaving composition mid-exit
+                                    // (scrolled away / screen gone) must not
+                                    // drop the committed action.
+                                    runCommittedAction()
                                     return@launch
                                 }
-                                if (restore) onRestore() else onDelete()
+                                runCommittedAction()
                                 // A successful delete/restore removes this row
                                 // from the list, which cancels this scope and
                                 // ends the coroutine here. If the row is still
@@ -1232,17 +1161,18 @@ private fun ArchivedNoteRow(
                                 // collapsed row behind the dialog.
                                 try {
                                     delay(ARCHIVE_SWIPE_RETURN_DELAY_MS)
+                                    // Neutralise the off-screen offset first so
+                                    // clearing completedAction cannot flash a
+                                    // full-width action-colour bar while the
+                                    // card springs back.
+                                    offset.snapTo(0f)
                                     completedAction = 0
-                                    coroutineScope {
-                                        launch {
-                                            collapse.animateTo(1f, tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing))
-                                        }
-                                        offset.animateTo(
-                                            0f,
-                                            spring(
-                                                dampingRatio = ARCHIVE_SWIPE_SPRING_DAMPING,
-                                                stiffness = Spring.StiffnessMediumLow,
-                                            ),
+                                    if (reducedMotion) {
+                                        collapse.snapTo(1f)
+                                    } else {
+                                        collapse.animateTo(
+                                            1f,
+                                            tween(AppMotion.FAST_MS, easing = FastOutSlowInEasing),
                                         )
                                     }
                                 } catch (_: CancellationException) {
@@ -1250,18 +1180,14 @@ private fun ArchivedNoteRow(
                                 }
                                 exiting = false
                                 rawOffset = 0f
-                                lastTickZone = 0
-                                swipeState = ArchiveSwipeState.Idle
-                                cancelMaxMagnitude = 0f
+                                swipeMachine = ArchiveSwipeMachine()
                             }
                         } else {
                             rawOffset = 0f
-                            lastTickZone = 0
-                            swipeState = ArchiveSwipeState.Idle
-                            cancelMaxMagnitude = 0f
+                            swipeMachine = ArchiveSwipeMachine()
                             swipeScope.launch {
                                 if (reducedMotion) {
-                                    offset.animateTo(0f, tween(AppMotion.FAST_MS))
+                                    offset.snapTo(0f)
                                 } else {
                                     offset.animateTo(
                                         0f,
@@ -1390,14 +1316,8 @@ private const val ARCHIVE_SWIPE_ACTION_ICON = 24
 /** Haptic tick spacing while sliding, in dp of displayed travel. */
 private const val ARCHIVE_SWIPE_TICK = 24
 
-/** Fraction of finger travel past the commit point that still moves the card. */
-private const val ARCHIVE_SWIPE_RESISTANCE = 0.3f
-
 /** Release springiness: below 1 overshoots a touch on the way back. */
 private const val ARCHIVE_SWIPE_SPRING_DAMPING = 0.75f
-
-/** A short, fast flick past this speed also commits, like a fling. */
-private const val ARCHIVE_SWIPE_FLICK_PX_PER_SEC = 900f
 
 /** Extra travel past the row width so the exiting card clears the row entirely. */
 private const val ARCHIVE_SWIPE_EXIT_MARGIN = 32
@@ -1426,30 +1346,6 @@ private const val ARCHIVE_REENTRY_SETTLE_MS = 80L
 private const val ARCHIVE_SWIPE_RETURN_DELAY_MS = 600L
 
 /**
- * A swipe stays in [Swiping] below the threshold, following the finger freely
- * across the centre so the side under the finger (Restore or Delete) fades in
- * and out with the offset. Reaching that side's commit point moves into
- * [ThresholdHit], which latches [ArchiveSwipeState.direction] for the rest of
- * the gesture. Dragging back inside the threshold or through the centre then
- * moves into [Cancelled], which keeps revealing only the original side while
- * it retracts and can never arm the opposite action. [direction] is +1 for
- * Restore and -1 for Delete.
- */
-private sealed interface ArchiveSwipeState {
-    val direction: Int
-
-    data object Idle : ArchiveSwipeState {
-        override val direction: Int get() = 0
-    }
-
-    data class Swiping(override val direction: Int) : ArchiveSwipeState
-
-    data class ThresholdHit(override val direction: Int) : ArchiveSwipeState
-
-    data class Cancelled(override val direction: Int) : ArchiveSwipeState
-}
-
-/**
  * What a swipe reveals on an archived card: the primary surface with the
  * Restore action when swiping toward the start side, the vibrant error
  * surface with Delete toward the end side. The surface, icon and label all
@@ -1468,19 +1364,36 @@ private sealed interface ArchiveSwipeState {
  */
 @Composable
 private fun ArchivedSwipeBackground(
-    offsetPx: Float,
+    offsetPx: () -> Float,
     dirSign: Float,
     restoreCommitPx: Float,
     deleteCommitPx: Float,
-    backgroundAlpha: Float = 1f,
+    backgroundAlpha: () -> Float = { 1f },
     completedAction: Int = 0,
     modifier: Modifier = Modifier,
 ) {
-    val logical = offsetPx * dirSign
-    val restoring = completedAction == 1 || (completedAction == 0 && logical > 0f)
-    val deleting = completedAction == -1 || (completedAction == 0 && logical < 0f)
+    // Only the side is read in composition (via derivedStateOf), so changing
+    // drag magnitude updates draw/layout without recomposing the row. The
+    // offset itself is read lazily by progress/draw/measure lambdas.
+    val side by remember(completedAction, dirSign) {
+        derivedStateOf {
+            when {
+                completedAction == 1 -> 1
+                completedAction == -1 -> -1
+                else -> archiveSwipeDirection(offsetPx() * dirSign)
+            }
+        }
+    }
+    val restoring = side > 0
+    val deleting = side < 0
     val commitPx = if (deleting) deleteCommitPx else restoreCommitPx
-    val progress = if (completedAction != 0) 1f else (abs(logical) / commitPx).coerceIn(0f, 1f)
+    val progress = {
+        if (completedAction != 0) {
+            1f
+        } else {
+            (abs(offsetPx() * dirSign) / commitPx).coerceIn(0f, 1f)
+        }
+    }
     val container = when {
         restoring -> MaterialTheme.colorScheme.primary
         deleting -> MaterialTheme.colorScheme.error
@@ -1489,16 +1402,19 @@ private fun ArchivedSwipeBackground(
     val contentColor = if (restoring) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onError
     Box(
         modifier = modifier
-            .graphicsLayer { alpha = backgroundAlpha }
+            .graphicsLayer { alpha = backgroundAlpha() }
             .clip(AppCardShape)
-            .background(container.copy(alpha = progress))
+            .drawBehind {
+                val fraction = progress()
+                if (fraction > 0f) drawRect(container.copy(alpha = fraction))
+            }
             .clearAndSetSemantics { },
     ) {
-        if (completedAction != 0 || logical != 0f) {
+        if (completedAction != 0 || side != 0) {
             Layout(
                 content = {
                     Row(
-                        modifier = Modifier.graphicsLayer { alpha = progress },
+                        modifier = Modifier.graphicsLayer { alpha = progress() },
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(ARCHIVE_SWIPE_ACTION_GAP.dp),
                     ) {
@@ -1543,6 +1459,7 @@ private fun ArchivedSwipeBackground(
                 },
                 modifier = Modifier.matchParentSize(),
             ) { measurables, constraints ->
+                val currentOffset = offsetPx()
                 val placeable = measurables.first().measure(
                     Constraints(maxWidth = constraints.maxWidth),
                 )
@@ -1552,8 +1469,8 @@ private fun ArchivedSwipeBackground(
                     // completion exit the action row slides from the revealed
                     // strip into the centre of the full card as the card
                     // leaves, instead of jumping there at the trigger.
-                    val revealed = min(abs(offsetPx), rowWidth)
-                    val centerX = if (offsetPx < 0f) rowWidth - revealed / 2f else revealed / 2f
+                    val revealed = min(abs(currentOffset), rowWidth)
+                    val centerX = if (currentOffset < 0f) rowWidth - revealed / 2f else revealed / 2f
                     placeable.place(
                         x = (centerX - placeable.width / 2f).roundToInt(),
                         y = ((constraints.maxHeight - placeable.height) / 2f).roundToInt(),

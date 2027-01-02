@@ -17,9 +17,11 @@ the full action-colored card holds its centered icon and label briefly;
 then the row height collapses and fades away (the notes below close the gap
 following the shrink) before restore or delete actually happens and the
 Undo snackbar shows. Releasing short of the point springs the card back.
-The action icon sits at the edge the swipe reveals from — after the
-**Delete** label on the delete side — so it is the first thing seen as the
-card slides away, then slides into the centre for the completion state.
+The action row is centred in the strip the swipe reveals, clipped to the card
+shape, with the commit point measured to fit both its present and past-tense
+labels so nothing clips at the threshold in any locale. As the card slides
+away, the row moves into the centre of the full action-colored card for the
+completion state.
 Undoing a delete brings the card back at its original place with a clean
 fade and height expansion, without overlapping or ghosting the next note.
 TalkBack users get the same two actions on the card itself.
