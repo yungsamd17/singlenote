@@ -3,6 +3,8 @@ package com.yungsamd17.singlenote.ui
 import android.app.Activity
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.os.Build
+import android.util.DisplayMetrics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -62,11 +64,27 @@ fun shouldLockPortrait(smallestScreenWidthDp: Int): Boolean =
 
 fun Activity.applySinglenoteOrientation() {
     requestedOrientation =
-        if (shouldLockPortrait(resources.configuration.smallestScreenWidthDp)) {
+        if (shouldLockPortrait(displaySmallestWidthDp())) {
             ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         } else {
             ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
+}
+
+/** Smallest width of the physical display, ignoring a letterboxed activity window. */
+fun Activity.displaySmallestWidthDp(): Int {
+    val density = resources.displayMetrics.density.coerceAtLeast(0.1f)
+    val (widthPx, heightPx) =
+        if (Build.VERSION.SDK_INT >= 30) {
+            val bounds = windowManager.maximumWindowMetrics.bounds
+            bounds.width() to bounds.height()
+        } else {
+            val metrics = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getRealMetrics(metrics)
+            metrics.widthPixels to metrics.heightPixels
+        }
+    return (minOf(widthPx, heightPx) / density).toInt()
 }
 
 @Composable

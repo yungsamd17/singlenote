@@ -314,6 +314,9 @@ class MainActivity : ComponentActivity() {
                 removeOnce()
             }
         }
+        // Apply before the window is shown so a large screen is not
+        // letterboxed into a portrait phone frame on Android 10–15.
+        applySinglenoteOrientation()
         super.onCreate(savedInstanceState)
         applySinglenoteOrientation()
         // Launcher shortcuts are published at runtime so their intents can
