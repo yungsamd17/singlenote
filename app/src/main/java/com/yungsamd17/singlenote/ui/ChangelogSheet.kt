@@ -81,7 +81,7 @@ fun ChangelogSheet(
     val sheetTopInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.windowInsetsPadding(sheetTopInsets),
+        modifier = Modifier.windowInsetsPadding(sheetTopInsets).sheetMaxWidth(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(

@@ -15,7 +15,8 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
 - [ ] **Manual QA matrix** — Android 10, 15 and 16, small phone and large system
   text, TalkBack, type → background → foreground, archive → undo, archive export
   → clear → import, and theme/language/accent surviving restart and process
-  death. Large-screen checks travel with the layout item below.
+  death. Large-screen device checks: tablet and foldable portrait/landscape,
+  fold/unfold while editing, and freeform resize.
 - [ ] **Accessibility** — manual TalkBack pass on Android 16. The automated
   fixes (disabled empty-note FABs, 48 dp radio rows with `Role.RadioButton`,
   editor hint semantics, tooltips) have landed; only the device pass is left.
@@ -43,9 +44,12 @@ checklist is kept as history in [`V1.0.0-PLAN.md`](V1.0.0-PLAN.md).
 
 ## Post-stable features
 
-- [ ] **Landscape / tablets / foldables** — full layouts for 600 dp and wider;
-  Android 16 already ignores the portrait lock there. Revisit the lock after the
-  layouts pass the QA matrix.
+- [x] **Landscape / tablets / foldables** — layouts for 600 dp and wider
+  (constrained editor, archive list-detail, two-pane settings on expanded
+  widths). Portrait stays locked on phones; large screens may rotate.
+  Remaining: real-device QA on a tablet, a foldable (folded, unfolded and
+  fold/unfold while editing) and a freeform/multi-window resize. Emulator
+  coverage is recorded in the implementing PR.
 
 ## Decisions to keep
 
@@ -65,9 +69,9 @@ trade-off:
   JSON/text written through SAF, because they must stay restorable on a new
   install where the old Keystore key no longer exists. Encryption at rest
   covers the app's own database instead.
-- **Portrait lock stays on phones** — a deliberate scope decision; Android 16
-  ignores the lock on screens 600 dp and wider, and large-screen layouts are
-  tracked above.
+- **Portrait lock stays on phones** — a deliberate scope decision. Screens
+  whose smallest width is 600 dp or more may rotate into the large-screen
+  layouts; phones stay portrait.
 
 ## Closed (historical)
 

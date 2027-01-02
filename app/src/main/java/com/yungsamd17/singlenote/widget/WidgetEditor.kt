@@ -183,22 +183,49 @@ internal fun WidgetEditorContent(
     previewViews: RemoteViews? = null,
     modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier.fillMaxWidth(),
-    ) {
-        // Reserve space only when a RemoteViews preview is passed in.
+    val expanded = com.yungsamd17.singlenote.ui.isExpandedScreen()
+    val previewBlock: @Composable () -> Unit = {
         if (previewViews != null) {
             SettingsSectionHeader(stringResource(R.string.widget_preview))
             Spacer(Modifier.height(12.dp))
             AndroidView(
                 factory = { android.widget.FrameLayout(it) },
-                modifier = Modifier.fillMaxWidth().height(120.dp),
+                modifier = Modifier.fillMaxWidth().height(if (expanded) 180.dp else 120.dp),
                 update = { parent ->
                     parent.removeAllViews()
                     previewViews.apply(parent.context, parent)?.let { parent.addView(it) }
                 },
             )
         }
+    }
+    val controls: @Composable () -> Unit = {
+        WidgetEditorControls(options, onOptionsChange)
+    }
+    if (expanded && previewViews != null) {
+        Row(modifier.fillMaxWidth()) {
+            Column(Modifier.weight(0.42f).padding(end = 16.dp)) {
+                previewBlock()
+            }
+            Column(Modifier.weight(0.58f)) {
+                controls()
+            }
+        }
+    } else {
+        Column(
+            modifier.fillMaxWidth(),
+        ) {
+            previewBlock()
+            controls()
+        }
+    }
+}
+
+@Composable
+private fun WidgetEditorControls(
+    options: WidgetOptions,
+    onOptionsChange: (WidgetOptions) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
         SettingsSectionHeader(stringResource(R.string.settings_section_appearance))
         SettingsGroup(
             buildList<@Composable () -> Unit> {

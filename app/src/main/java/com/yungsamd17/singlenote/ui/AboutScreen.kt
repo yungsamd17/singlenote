@@ -101,10 +101,13 @@ fun AboutScreen(
             )
         },
     ) { innerPadding ->
+        LargeScreenContent(
+            modifier = Modifier.padding(innerPadding),
+            maxWidth = SettingsContentMaxWidth,
+        ) {
         Column(
             modifier =
                 Modifier.fillMaxSize()
-                    .padding(innerPadding)
                     .onSizeChanged { scroll.viewportHeight = it.height }
                     .verticalScroll(scroll.content, enabled = scroll.overflows)
                     .wrapContentHeight(align = Alignment.Top)
@@ -239,6 +242,7 @@ fun AboutScreen(
                     },
                 )
             )
+        }
         }
     }
 

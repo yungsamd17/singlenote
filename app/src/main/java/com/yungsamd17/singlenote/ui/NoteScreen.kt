@@ -127,6 +127,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalTextToolbar
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.zIndex
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
@@ -703,7 +704,8 @@ fun NoteScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            Column(modifier = Modifier.fillMaxSize()) {
+            LargeScreenContent(maxWidth = ReadingContentMaxWidth) {
+            Column(modifier = Modifier.fillMaxSize().testTag("editor_content")) {
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
                 val measuredNoteHeight = with(density) {
                     noteMeasurer.measure(
@@ -935,8 +937,9 @@ fun NoteScreen(
                         }
                     }
                 }
+                }
             }
-        }
+            }
         }
     }
 
@@ -996,6 +999,7 @@ private fun SharedTextSheet(
 ) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
+        modifier = Modifier.sheetMaxWidth(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(

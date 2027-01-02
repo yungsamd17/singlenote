@@ -17,6 +17,8 @@
     <string name="archive_search">Поиск в архиве</string>
     <string name="archive_search_empty">Нет заметок, соответствующих запросу.</string>
     <string name="archive_empty_body">Архивированные заметки будут появляться здесь.</string>
+    <string name="archive_select_note">Выберите заметку</string>
+    <string name="archive_select_note_body">Выберите заметку в списке, чтобы посмотреть её здесь.</string>
     <string name="archive_search_empty_body">Попробуйте другие слова или очистите поиск, чтобы увидеть всё.</string>
     <string name="archive_clear_search">Очистить поиск</string>
     <string name="archive_group_today">Сегодня</string>

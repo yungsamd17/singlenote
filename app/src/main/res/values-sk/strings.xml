@@ -17,6 +17,8 @@
     <string name="archive_search">Hľadať v archíve</string>
     <string name="archive_search_empty">Žiadna poznámka nezodpovedá hľadaniu.</string>
     <string name="archive_empty_body">Archivované poznámky sa zobrazia tu.</string>
+    <string name="archive_select_note">Vyberte poznámku</string>
+    <string name="archive_select_note_body">Vyberte poznámku zo zoznamu a zobrazí sa tu náhľad.</string>
     <string name="archive_search_empty_body">Skúste iné slová alebo vymažte hľadanie, aby ste videli všetko.</string>
     <string name="archive_clear_search">Vymazať hľadanie</string>
     <string name="archive_group_today">Dnes</string>

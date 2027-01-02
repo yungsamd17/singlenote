@@ -49,8 +49,8 @@ Section headers fade and slide smoothly as sections appear or lose their
 last note, and the empty-archive message crossfades in once the list
 settles. Opening
 the archive or changing sort/order returns the list to the top. Phones stay in
-portrait; Android 16 ignores the lock on screens 600 dp and wider, so
-tablet/foldable rotation is not supported yet.
+portrait. On windows 600 dp and wider the archive is a list beside a read-only
+preview of the selected note; phones keep the preview sheet.
 
 Existing archived notes migrated from the previous database use their old
 `updatedAt` as the best available archive time and have no recorded edit time.

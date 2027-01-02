@@ -17,6 +17,8 @@
     <string name="archive_search">Arşivde ara</string>
     <string name="archive_search_empty">Aramanızla eşleşen not yok.</string>
     <string name="archive_empty_body">Arşivlenmiş notlar burada görünür.</string>
+    <string name="archive_select_note">Bir not seçin</string>
+    <string name="archive_select_note_body">Önizlemek için listeden bir not seçin.</string>
     <string name="archive_search_empty_body">Farklı sözcükler deneyin veya her şeyi görmek için aramayı temizleyin.</string>
     <string name="archive_clear_search">Aramayı temizle</string>
     <string name="archive_group_today">Bugün</string>

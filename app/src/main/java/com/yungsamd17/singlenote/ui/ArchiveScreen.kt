@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -98,6 +99,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -116,6 +118,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -193,7 +196,8 @@ fun ArchiveScreen(
     val listState = rememberLazyListState()
     var showSort by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
-    var previewNote by remember { mutableStateOf<Note?>(null) }
+    var previewNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val twoPane = isLargeScreen()
     var now by remember { androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis()) }
     val owner = LocalLifecycleOwner.current
     DisposableEffect(owner) {
@@ -234,7 +238,7 @@ fun ArchiveScreen(
     // closed, Back leaves the archive immediately (clearing any query or focus
     // on the way out) instead of only blurring the field. While the preview
     // sheet is open it owns Back (dismissing itself) instead.
-    BackHandler(enabled = previewNote == null && !keyboardOpen && (query.isNotEmpty() || searchFocused)) {
+    BackHandler(enabled = (twoPane || previewNoteId == null) && !keyboardOpen && (query.isNotEmpty() || searchFocused)) {
         clearSearchAndBlur()
         onBack()
     }
@@ -277,6 +281,17 @@ fun ArchiveScreen(
     // the search filters the already-sorted list instead of re-sorting it.
     val visibleNotes = remember(sortedNotes, searchQuery) {
         filterArchivedNotes(sortedNotes, searchQuery)
+    }
+    val previewNote = previewNoteId?.let { id -> notes.firstOrNull { it.id == id } }
+    // Large windows keep a selection so the detail pane is never a blank
+    // slab next to a non-empty list. Compact windows keep the sheet closed
+    // until the user opens a card.
+    LaunchedEffect(twoPane, visibleNotes, previewNoteId) {
+        if (!twoPane) return@LaunchedEffect
+        val selectedVisible = previewNoteId != null && visibleNotes.any { it.id == previewNoteId }
+        if (!selectedVisible) {
+            previewNoteId = visibleNotes.firstOrNull()?.id
+        }
     }
     // Date sorts group under Today/Yesterday/This week/Earlier; title sort
     // stays one flat alphabetical list.
@@ -328,12 +343,12 @@ fun ArchiveScreen(
     }
 
     fun restoreNote(note: Note) {
-        previewNote = null
+        previewNoteId = null
         viewModel.restore(note)
     }
 
     fun deleteNote(note: Note) {
-        previewNote = null
+        previewNoteId = null
         viewModel.deleteWithUndo(note)
     }
 
@@ -484,9 +499,10 @@ fun ArchiveScreen(
                 // A list that is created at the very moment the search is
                 // cleared has no previous state to animate from, so the notes
                 // would pop in instead of fading back.
+                val archiveList: @Composable (Modifier) -> Unit = { listModifier ->
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = listModifier,
                     contentPadding = PaddingValues(start = NoteCardHorizontalPadding, top = NoteCardTopPadding, end = NoteCardHorizontalPadding, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -532,7 +548,8 @@ fun ArchiveScreen(
                                 lineHeight = archivedLineHeight,
                                 onRestore = { restoreNote(note) },
                                 onDelete = { deleteNote(note) },
-                                onPreview = { previewNote = note },
+                                onPreview = { previewNoteId = note.id },
+                                selected = twoPane && previewNoteId == note.id,
                             )
                         }
                     } else {
@@ -572,28 +589,58 @@ fun ArchiveScreen(
                                     lineHeight = archivedLineHeight,
                                     onRestore = { restoreNote(note) },
                                     onDelete = { deleteNote(note) },
-                                    onPreview = { previewNote = note },
+                                    onPreview = { previewNoteId = note.id },
+                                    selected = twoPane && previewNoteId == note.id,
                                 )
                             }
                         }
                     }
                 }
+                }
+                if (twoPane) {
+                    Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        archiveList(
+                            Modifier
+                                .weight(0.42f)
+                                .fillMaxHeight()
+                                .testTag("archive_list_pane"),
+                        )
+                        ArchivedNotePreviewPane(
+                            note = previewNote,
+                            date = previewNote?.let { archiveAbsoluteHeader(context, it, sort ?: "changed") }.orEmpty(),
+                            searchQuery = searchQuery,
+                            fontFamily = archivedFont,
+                            fontSize = archivedFontSize,
+                            lineHeight = archivedLineHeight,
+                            onRestore = { previewNote?.let(::restoreNote) },
+                            onDelete = { previewNote?.let(::deleteNote) },
+                            modifier = Modifier
+                                .weight(0.58f)
+                                .fillMaxHeight()
+                                .testTag("archive_detail_pane"),
+                        )
+                    }
+                } else {
+                    archiveList(Modifier.fillMaxSize())
+                }
             }
         }
     }
 
-    previewNote?.let { note ->
-        ArchivedNotePreviewSheet(
-            note = note,
-            date = archiveAbsoluteHeader(context, note, sort ?: "changed"),
-            searchQuery = searchQuery,
-            fontFamily = archivedFont,
-            fontSize = archivedFontSize,
-            lineHeight = archivedLineHeight,
-            onDismiss = { previewNote = null },
-            onRestore = { restoreNote(note) },
-            onDelete = { deleteNote(note) },
-        )
+    if (!twoPane) {
+        previewNote?.let { note ->
+            ArchivedNotePreviewSheet(
+                note = note,
+                date = archiveAbsoluteHeader(context, note, sort ?: "changed"),
+                searchQuery = searchQuery,
+                fontFamily = archivedFont,
+                fontSize = archivedFontSize,
+                lineHeight = archivedLineHeight,
+                onDismiss = { previewNoteId = null },
+                onRestore = { restoreNote(note) },
+                onDelete = { deleteNote(note) },
+            )
+        }
     }
 
     if (showSort) {
@@ -866,6 +913,7 @@ private fun ArchivedNoteRow(
     onDelete: () -> Unit,
     onPreview: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
 ) {
     androidx.compose.animation.AnimatedContent(
         targetState = date,
@@ -1008,6 +1056,13 @@ private fun ArchivedNoteRow(
         shape = AppCardShape,
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (selected) {
+                    Modifier.border(2.dp, MaterialTheme.colorScheme.primary, AppCardShape)
+                } else {
+                    Modifier
+                },
+            )
             .graphicsLayer { translationX = offset.value }
             .semantics(mergeDescendants = true) {
                 // A swipe is invisible to switch/TalkBack users, so the
@@ -1284,7 +1339,7 @@ private fun ArchivedNotePreviewSheet(
     val sheetTopInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        modifier = Modifier.windowInsetsPadding(sheetTopInsets),
+        modifier = Modifier.windowInsetsPadding(sheetTopInsets).sheetMaxWidth(),
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     ) {
         Column(
@@ -1342,6 +1397,106 @@ private fun ArchivedNotePreviewSheet(
                 // Delete is the same vibrant error fill as the swipe
                 // surface behind the card: one loud, unmistakable red for
                 // "this deletes", in the list and in the sheet alike.
+                Button(
+                    onClick = onDelete,
+                    shape = CircleShape,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        contentColor = MaterialTheme.colorScheme.onError,
+                    ),
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Delete,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.action_delete))
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Large-screen archive detail: the same read-only preview as the phone
+ * sheet, parked beside the list so a tablet or unfolded foldable does not
+ * stretch a single card across the window.
+ */
+@Composable
+private fun ArchivedNotePreviewPane(
+    note: Note?,
+    date: String,
+    searchQuery: String,
+    fontFamily: FontFamily,
+    fontSize: TextUnit,
+    lineHeight: TextUnit,
+    onRestore: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        if (note == null) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = stringResource(R.string.archive_select_note),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.archive_select_note_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 8.dp),
+                    )
+                }
+            }
+        } else {
+            SelectionContainer(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = highlightedText(
+                        note.content.ifBlank { stringResource(R.string.empty_note_placeholder) },
+                        searchQuery,
+                    ),
+                    style = TextStyle(fontFamily = fontFamily, fontSize = fontSize, lineHeight = lineHeight),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                )
+            }
+            Text(
+                text = date,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+            )
+            Spacer(Modifier.height(16.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Button(
+                    onClick = onRestore,
+                    shape = CircleShape,
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+                ) {
+                    Icon(
+                        Icons.Outlined.Unarchive,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(ButtonDefaults.IconSpacing))
+                    Text(stringResource(R.string.action_restore))
+                }
                 Button(
                     onClick = onDelete,
                     shape = CircleShape,

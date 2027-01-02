@@ -19,6 +19,12 @@ archive and legal screens (`terms`, `privacy`, `license` and `license/{id}`)
 retain their own routes. Widget actions arrive through
 validated intents and return to the note screen.
 
+Windows 600 dp and wider use large-screen layouts: the editor and long-form
+pages sit in a readable column, the archive is list-detail, and Settings
+uses a hub-plus-detail pair from 840 dp. Compact windows keep the phone
+layouts. `MainActivity` handles orientation, fold and resize in place so
+the note being edited survives those changes.
+
 On a fresh install, `MainActivity` opens on the first-launch onboarding screen
 as its navigation start destination. Actions that start the app from outside
 (widget, tile, notification, share sheet or launcher shortcut) bypass it and
