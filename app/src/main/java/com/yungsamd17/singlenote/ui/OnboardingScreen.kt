@@ -257,9 +257,10 @@ fun OnboardingScreen(
     ) {
         // A full screen on the theme background, not a card over the editor:
         // the intro is the first thing the user sees, and there is nothing
-        // behind it to peek at or tap. The content uses the full phone
-        // width with standard padding, capped only so it stays readable on
-        // large screens and tablets.
+        // behind it to peek at or tap. Portrait keeps a readable 560 dp
+        // column. Landscape on a large screen widens that column so the
+        // two-pane pages can use the extra width.
+        val landscapeLayout = useOnboardingLandscapeLayout()
         Surface(
             modifier = Modifier.fillMaxSize(),
             color = MaterialTheme.colorScheme.background,
@@ -273,8 +274,11 @@ fun OnboardingScreen(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .widthIn(max = 560.dp)
-                        .padding(horizontal = 24.dp, vertical = 16.dp)
+                        .widthIn(max = if (landscapeLayout) 1120.dp else 560.dp)
+                        .padding(
+                            horizontal = if (landscapeLayout) 32.dp else 24.dp,
+                            vertical = 16.dp,
+                        )
                         // While the logo rests/reveals the intro underneath
                         // is not actionable yet: no semantics either.
                         .then(if (splashVisible) Modifier.clearAndSetSemantics { } else Modifier),
@@ -589,6 +593,42 @@ private fun OnboardingFooter(
     }
 }
 
+/**
+ * Landscape large-screen pages: two independently scrolling columns, with
+ * the pager footer still pinned underneath. Short heights scroll instead
+ * of clipping.
+ */
+@Composable
+private fun OnboardingLandscapeSplit(
+    start: @Composable () -> Unit,
+    end: @Composable () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxSize(),
+        horizontalArrangement = Arrangement.spacedBy(32.dp),
+    ) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            start()
+        }
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        ) {
+            end()
+        }
+    }
+}
+
 // A page fills the pager area with one even rhythm between its sections.
 // An optional bottom slot stays pinned under the scrolling content (just
 // above the footer) instead of scrolling with it.
@@ -756,16 +796,7 @@ private fun WelcomePage(
     reveal: Animatable<Float, AnimationVector1D>,
     onHeroBounds: (Rect) -> Unit,
 ) {
-    OnboardingPage(
-        minHeight,
-        bottom = {
-            LanguageCard(
-                selectedTag = languageTag,
-                onSelect = onLanguageSelected,
-                modifier = Modifier.splashReveal(reveal, 0.8f, 1f),
-            )
-        },
-    ) {
+    val brand: @Composable () -> Unit = {
         Box(
             Modifier.fillMaxWidth(),
             contentAlignment = Alignment.Center,
@@ -802,6 +833,8 @@ private fun WelcomePage(
                 modifier = Modifier.splashReveal(reveal, 0.56f, 0.9f),
             )
         }
+    }
+    val features: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
             FeatureRow(
                 Icons.Outlined.PushPin,
@@ -818,6 +851,31 @@ private fun WelcomePage(
                 stringResource(R.string.onboarding_bullet_offline),
                 modifier = Modifier.splashReveal(reveal, 0.74f, 1f),
             )
+        }
+    }
+    val language: @Composable () -> Unit = {
+        LanguageCard(
+            selectedTag = languageTag,
+            onSelect = onLanguageSelected,
+            modifier = Modifier.splashReveal(reveal, 0.8f, 1f),
+        )
+    }
+    if (useOnboardingLandscapeLayout()) {
+        OnboardingLandscapeSplit(
+            start = { brand() },
+            end = {
+                features()
+                Spacer(Modifier.height(20.dp))
+                language()
+            },
+        )
+    } else {
+        OnboardingPage(
+            minHeight,
+            bottom = { language() },
+        ) {
+            brand()
+            features()
         }
     }
 }
@@ -1080,60 +1138,7 @@ private fun CustomizePage(
     minHeight: Dp,
     look: OnboardingLook,
 ) {
-    OnboardingPage(
-        minHeight,
-        topAligned = true,
-        bottom = {
-            Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Column(Modifier.fillMaxWidth()) {
-            ControlLabel(stringResource(R.string.settings_theme))
-            Spacer(Modifier.height(6.dp))
-            SegmentedOptions(
-                options = THEMES,
-                selected = look.theme,
-                label = { themeOptionLabel(it) },
-                onSelect = viewModel::setThemeMode,
-            )
-        }
-        Column(Modifier.fillMaxWidth()) {
-            ControlLabel(stringResource(R.string.settings_accent))
-            Spacer(Modifier.height(8.dp))
-            AccentSwatches(selected = look.accent, onSelect = viewModel::setAccentColor)
-        }
-        AmoledCard(
-            checked = look.amoled,
-            onCheckedChange = { enabled ->
-                viewModel.setAmoled(enabled)
-                // AMOLED only paints a pure black background in dark mode,
-                // so switching it on from Light moves the app to Dark.
-                if (enabled && look.theme == NotePreferences.THEME_LIGHT) {
-                    viewModel.setThemeMode(NotePreferences.THEME_DARK)
-                }
-            },
-        )
-        Column(Modifier.fillMaxWidth()) {
-            ControlLabel(stringResource(R.string.settings_font))
-            Spacer(Modifier.height(6.dp))
-            SegmentedOptions(
-                options = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF),
-                selected = look.font,
-                label = { fontOptionLabel(it) },
-                onSelect = viewModel::setFontFamily,
-            )
-        }
-        Column(Modifier.fillMaxWidth()) {
-            ControlLabel(stringResource(R.string.settings_text_size))
-            Spacer(Modifier.height(6.dp))
-            SegmentedOptions(
-                options = SIZES,
-                selected = look.size,
-                label = { sizeOptionLabel(it) },
-                onSelect = viewModel::setTextSize,
-            )
-        }
-            }
-        },
-    ) {
+    val header: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_customize_title))
             Spacer(Modifier.height(8.dp))
@@ -1144,6 +1149,70 @@ private fun CustomizePage(
             )
         }
         WidgetPreviewCard(look.style, R.string.typography_preview)
+    }
+    val controls: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Column(Modifier.fillMaxWidth()) {
+                ControlLabel(stringResource(R.string.settings_theme))
+                Spacer(Modifier.height(6.dp))
+                SegmentedOptions(
+                    options = THEMES,
+                    selected = look.theme,
+                    label = { themeOptionLabel(it) },
+                    onSelect = viewModel::setThemeMode,
+                )
+            }
+            Column(Modifier.fillMaxWidth()) {
+                ControlLabel(stringResource(R.string.settings_accent))
+                Spacer(Modifier.height(8.dp))
+                AccentSwatches(selected = look.accent, onSelect = viewModel::setAccentColor)
+            }
+            AmoledCard(
+                checked = look.amoled,
+                onCheckedChange = { enabled ->
+                    viewModel.setAmoled(enabled)
+                    // AMOLED only paints a pure black background in dark mode,
+                    // so switching it on from Light moves the app to Dark.
+                    if (enabled && look.theme == NotePreferences.THEME_LIGHT) {
+                        viewModel.setThemeMode(NotePreferences.THEME_DARK)
+                    }
+                },
+            )
+            Column(Modifier.fillMaxWidth()) {
+                ControlLabel(stringResource(R.string.settings_font))
+                Spacer(Modifier.height(6.dp))
+                SegmentedOptions(
+                    options = listOf(FONT_DEFAULT, FONT_MONO, FONT_SERIF),
+                    selected = look.font,
+                    label = { fontOptionLabel(it) },
+                    onSelect = viewModel::setFontFamily,
+                )
+            }
+            Column(Modifier.fillMaxWidth()) {
+                ControlLabel(stringResource(R.string.settings_text_size))
+                Spacer(Modifier.height(6.dp))
+                SegmentedOptions(
+                    options = SIZES,
+                    selected = look.size,
+                    label = { sizeOptionLabel(it) },
+                    onSelect = viewModel::setTextSize,
+                )
+            }
+        }
+    }
+    if (useOnboardingLandscapeLayout()) {
+        OnboardingLandscapeSplit(
+            start = { header() },
+            end = { controls() },
+        )
+    } else {
+        OnboardingPage(
+            minHeight,
+            topAligned = true,
+            bottom = { controls() },
+        ) {
+            header()
+        }
     }
 }
 
@@ -1335,44 +1404,7 @@ private fun PinnedPage(
     }
     val allowed = permissionGranted && look.notificationsEnabled
 
-    OnboardingPage(
-        minHeight,
-        topAligned = true,
-        bottom = {
-            Column {
-                ControlLabel(stringResource(R.string.settings_section_notifications))
-                Spacer(Modifier.height(6.dp))
-        OnboardingToggleCard(
-            title = stringResource(R.string.onboarding_pin_permission_title),
-            subtitle = stringResource(
-                if (allowed) {
-                    R.string.onboarding_pin_permission_granted
-                } else {
-                    R.string.onboarding_pin_permission_summary
-                }
-            ),
-            checked = allowed,
-            onCheckedChange = { enabled ->
-                if (!enabled) {
-                    viewModel.setNotificationsEnabled(false)
-                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionGranted) {
-                    permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    viewModel.setNotificationsEnabled(true)
-                }
-            },
-        )
-                Spacer(Modifier.height(20.dp))
-        OnboardingToggleCard(
-            title = stringResource(R.string.onboarding_lockscreen_title),
-            subtitle = stringResource(R.string.onboarding_lockscreen_summary),
-            checked = look.lockscreenVisible,
-            enabled = allowed,
-            onCheckedChange = viewModel::setLockscreenVisible,
-        )
-            }
-        },
-    ) {
+    val header: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth()) {
             PageHeadline(stringResource(R.string.onboarding_pin_title))
             Spacer(Modifier.height(8.dp))
@@ -1383,6 +1415,54 @@ private fun PinnedPage(
             )
         }
         NotificationPreviewCard()
+    }
+    val controls: @Composable () -> Unit = {
+        Column {
+            ControlLabel(stringResource(R.string.settings_section_notifications))
+            Spacer(Modifier.height(6.dp))
+            OnboardingToggleCard(
+                title = stringResource(R.string.onboarding_pin_permission_title),
+                subtitle = stringResource(
+                    if (allowed) {
+                        R.string.onboarding_pin_permission_granted
+                    } else {
+                        R.string.onboarding_pin_permission_summary
+                    }
+                ),
+                checked = allowed,
+                onCheckedChange = { enabled ->
+                    if (!enabled) {
+                        viewModel.setNotificationsEnabled(false)
+                    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionGranted) {
+                        permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.setNotificationsEnabled(true)
+                    }
+                },
+            )
+            Spacer(Modifier.height(20.dp))
+            OnboardingToggleCard(
+                title = stringResource(R.string.onboarding_lockscreen_title),
+                subtitle = stringResource(R.string.onboarding_lockscreen_summary),
+                checked = look.lockscreenVisible,
+                enabled = allowed,
+                onCheckedChange = viewModel::setLockscreenVisible,
+            )
+        }
+    }
+    if (useOnboardingLandscapeLayout()) {
+        OnboardingLandscapeSplit(
+            start = { header() },
+            end = { controls() },
+        )
+    } else {
+        OnboardingPage(
+            minHeight,
+            topAligned = true,
+            bottom = { controls() },
+        ) {
+            header()
+        }
     }
 }
 
@@ -1486,10 +1566,19 @@ private fun DonePage(
 ) {
     val context = LocalContext.current
 
-    OnboardingPage(
-        minHeight,
-        topAligned = true,
-        bottom = {
+    val header: @Composable () -> Unit = {
+        Column(Modifier.fillMaxWidth()) {
+            PageHeadline(stringResource(R.string.onboarding_done_title), trailingCheck = true)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.onboarding_done_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        WidgetPreviewCard(look.style, R.string.typography_preview)
+    }
+    val summary: @Composable () -> Unit = {
         // The five overview tiles form one grid with a single gap in both
         // directions, so the spacing between tiles is the same horizontally
         // and vertically instead of 8dp across and 20dp down.
@@ -1538,18 +1627,20 @@ private fun DonePage(
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        },
-    ) {
-        Column(Modifier.fillMaxWidth()) {
-            PageHeadline(stringResource(R.string.onboarding_done_title), trailingCheck = true)
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.onboarding_done_body),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+    }
+    if (useOnboardingLandscapeLayout()) {
+        OnboardingLandscapeSplit(
+            start = { header() },
+            end = { summary() },
+        )
+    } else {
+        OnboardingPage(
+            minHeight,
+            topAligned = true,
+            bottom = { summary() },
+        ) {
+            header()
         }
-        WidgetPreviewCard(look.style, R.string.typography_preview)
     }
 }
 

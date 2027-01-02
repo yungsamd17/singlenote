@@ -45,22 +45,24 @@
                 tools:node="remove" />
         </provider>
 
-        <!-- Portrait on phones for 1.0.0. Android 16 (targetSdk 36) ignores
-            orientation and resizability restrictions on screens 600dp and
-            wider, so tablets and unfolded foldables rotate regardless; full
-            landscape/large-screen layouts stay post-1.0.0. Edge-to-edge
-            adjustResize supplies animated keyboard insets to the editor's
-            imePadding. http:// links still render: LinkedText only
-            displays them, never fetches. -->
+        <!-- Orientation is applied at runtime: phones stay portrait, and
+            screens whose smallest width is 600dp or more may rotate into
+            the large-screen layouts. A manifest portrait lock letterboxes
+            the activity on pre-Android-16 tablets instead of filling the
+            display. configChanges keeps the activity alive across
+            rotation, fold and freeform resize so the note being edited is
+            not dropped. Edge-to-edge adjustResize supplies animated
+            keyboard insets to the editor's imePadding. http:// links still
+            render: LinkedText only displays them, never fetches. -->
         <!-- Starting theme: MainActivity installs the splash screen and
              swaps to Theme.Singlenote as its postSplashScreenTheme. -->
         <activity
-            android:configChanges="locale|layoutDirection"
+            android:configChanges="locale|layoutDirection|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden"
             android:name=".MainActivity"
             android:theme="@style/Theme.Singlenote.Starting"
             android:exported="true"
             android:launchMode="singleTask"
-            android:screenOrientation="portrait"
+            android:screenOrientation="unspecified"
             android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize">
 

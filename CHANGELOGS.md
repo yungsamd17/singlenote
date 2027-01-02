@@ -6,6 +6,11 @@ project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- **Large-screen layouts.** Tablets, unfolded foldables and other windows 600 dp and wider now use layouts meant for that space: the editor keeps a readable column, the archive shows the list beside a note preview, and Settings opens as a hub plus detail on expanded widths. Phones stay portrait-locked; large screens may rotate, and fold, unfold and freeform resize keep the note being edited.
+- **Landscape onboarding.** On a large screen in landscape the first-launch intro uses two columns instead of a narrow centered strip, so the brand, features and controls stay reachable and each column scrolls if the height is short.
+
 ### Changed
 
 - **Archive swipes follow your finger.** Restore and Delete colors and labels now fade and centre with the revealed strip, and reversing across the centre before the commit point follows smoothly into the opposite side instead of snapping back. A side locks only after crossing its commit point, and releasing past it plays a brief full-card **Deleted** / **Restored** completion state before the row collapses and the action with its Undo snackbar runs. With system animations off, the completion exit snaps directly to the action.

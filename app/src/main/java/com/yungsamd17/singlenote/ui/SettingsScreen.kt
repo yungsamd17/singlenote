@@ -172,17 +172,21 @@ fun SettingsPage(
             )
         },
     ) { padding ->
-        Column(
-            Modifier.fillMaxSize()
-                .padding(padding)
-                .onSizeChanged { scroll.viewportHeight = it.height }
-                .verticalScroll(scroll.content, enabled = scroll.overflows)
-                .wrapContentHeight(align = Alignment.Top)
-                .onSizeChanged { scroll.contentHeight = it.height }
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 32.dp)
+        LargeScreenContent(
+            modifier = Modifier.padding(padding),
+            maxWidth = SettingsContentMaxWidth,
         ) {
-            content()
+            Column(
+                Modifier.fillMaxSize()
+                    .onSizeChanged { scroll.viewportHeight = it.height }
+                    .verticalScroll(scroll.content, enabled = scroll.overflows)
+                    .wrapContentHeight(align = Alignment.Top)
+                    .onSizeChanged { scroll.contentHeight = it.height }
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp)
+            ) {
+                content()
+            }
         }
     }
 }

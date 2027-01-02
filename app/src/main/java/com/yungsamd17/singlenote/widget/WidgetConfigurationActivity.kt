@@ -194,7 +194,10 @@ class WidgetConfigurationActivity : ComponentActivity() {
                     // Scaffold's padding already accounts for the top bar;
                     // adding safeDrawingPadding here would inset the content
                     // twice and push the preview far below the toolbar.
-                    Column(Modifier.fillMaxSize().padding(padding)) {
+                    com.yungsamd17.singlenote.ui.LargeScreenContent(
+                        modifier = Modifier.padding(padding),
+                    ) {
+                    Column(Modifier.fillMaxSize()) {
                         Column(
                             Modifier.weight(1f)
                                 .verticalScroll(rememberScrollState())
@@ -227,6 +230,7 @@ class WidgetConfigurationActivity : ComponentActivity() {
                                 )
                             )
                         }
+                    }
                     }
                 }
             }

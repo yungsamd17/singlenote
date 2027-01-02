@@ -97,6 +97,22 @@ with the first frame from the flag alone: an install that predates the intro and
 already has notes sees it once, with Skip on the first page. There is no Settings
 replay entry.
 
+Portrait keeps the single 560 dp column. On a large screen in landscape the
+intro widens and each page splits into two columns — brand and features on
+the welcome page, header and preview beside the controls on the later pages —
+with the dots and Skip/Next still pinned in the footer. Each column scrolls
+when the height is short.
+
+## Large screens
+
+Windows 600 dp and wider keep the same screens and actions as phones. The
+editor, settings forms, backup, about, legal and license pages sit in a
+centered column no wider than 720 dp so lines stay readable. The archive
+shows the list beside a preview of the selected note. From 840 dp, Settings
+keeps the hub on the left and the open section on the right. Compact windows
+keep the phone layouts. Dialogs stay at their Material width; bottom sheets
+cap at 640 dp.
+
 ## Settings layout and scrolling
 
 The hub is grouped into General (Appearance, Typography, Language, Notifications), Data & updates (Backup & restore, then Updates) and About (About app, last). Each

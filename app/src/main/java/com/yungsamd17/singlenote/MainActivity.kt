@@ -53,6 +53,8 @@ import com.yungsamd17.singlenote.data.BackupRepository
 import com.yungsamd17.singlenote.data.NotePreferences
 import com.yungsamd17.singlenote.notify.PinNotification
 import com.yungsamd17.singlenote.ui.AboutScreen
+import com.yungsamd17.singlenote.ui.applySinglenoteOrientation
+import com.yungsamd17.singlenote.ui.isExpandedScreen
 import com.yungsamd17.singlenote.ui.AppMotion
 import com.yungsamd17.singlenote.ui.ArchiveScreen
 import com.yungsamd17.singlenote.ui.ArchiveViewModel
@@ -65,6 +67,7 @@ import com.yungsamd17.singlenote.ui.NoteViewModel
 import com.yungsamd17.singlenote.ui.OnboardingScreen
 import com.yungsamd17.singlenote.ui.PrivacyScreen
 import com.yungsamd17.singlenote.ui.SettingsScreen
+import com.yungsamd17.singlenote.ui.SettingsTwoPane
 import com.yungsamd17.singlenote.ui.SettingsViewModel
 import com.yungsamd17.singlenote.ui.TermsScreen
 import com.yungsamd17.singlenote.ui.UpdateDialog
@@ -214,6 +217,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
+        // Fold/unfold and freeform resize can cross the 600 dp threshold:
+        // phones stay portrait, large windows may rotate.
+        applySinglenoteOrientation()
         AppLanguage.finishTransition(this)
         // Shortcut labels are snapshots: republish so a language switch also
         // updates what the launcher shows under the app icon.
@@ -308,7 +314,11 @@ class MainActivity : ComponentActivity() {
                 removeOnce()
             }
         }
+        // Apply before the window is shown so a large screen is not
+        // letterboxed into a portrait phone frame on Android 10–15.
+        applySinglenoteOrientation()
         super.onCreate(savedInstanceState)
+        applySinglenoteOrientation()
         // Launcher shortcuts are published at runtime so their intents can
         // carry the per-install action token; republishing also refreshes the
         // labels after an app update. Off the main thread because the token
@@ -695,26 +705,88 @@ class MainActivity : ComponentActivity() {
                             )
                         }
                         composable("settings") {
-                            SettingsScreen(
-                                viewModel = settingsViewModel,
-                                onBack = { navController.popBackStack() },
-                                onOpenScreen = { navigateOnce("settings/$it") }
-                            )
+                            val hub: @androidx.compose.runtime.Composable () -> Unit = {
+                                SettingsScreen(
+                                    viewModel = settingsViewModel,
+                                    onBack = { navController.popBackStack() },
+                                    onOpenScreen = { navigateOnce("settings/$it") }
+                                )
+                            }
+                            if (isExpandedScreen()) {
+                                SettingsTwoPane(hub = hub) {
+                                    SettingsScreen(
+                                        settingsViewModel,
+                                        { navController.popBackStack() },
+                                        { navigateOnce("settings/$it") },
+                                        "appearance",
+                                    )
+                                }
+                            } else {
+                                hub()
+                            }
                         }
                         listOf("appearance", "typography", "language", "notifications").forEach { screen ->
                             composable("settings/$screen") {
-                                SettingsScreen(settingsViewModel, { navController.popBackStack() },
-                                    { navigateOnce("settings/$it") }, screen)
+                                val detail: @androidx.compose.runtime.Composable () -> Unit = {
+                                    SettingsScreen(settingsViewModel, { navController.popBackStack() },
+                                        { navigateOnce("settings/$it") }, screen)
+                                }
+                                if (isExpandedScreen()) {
+                                    SettingsTwoPane(
+                                        hub = {
+                                            SettingsScreen(
+                                                viewModel = settingsViewModel,
+                                                onBack = { navController.popBackStack() },
+                                                onOpenScreen = { navigateOnce("settings/$it") },
+                                            )
+                                        },
+                                        detail = detail,
+                                    )
+                                } else {
+                                    detail()
+                                }
                             }
                         }
                         composable("settings/updates") {
-                            UpdatesScreen(
-                                viewModel = settingsViewModel,
-                                onBack = { navController.popBackStack() },
-                            )
+                            val detail: @androidx.compose.runtime.Composable () -> Unit = {
+                                UpdatesScreen(
+                                    viewModel = settingsViewModel,
+                                    onBack = { navController.popBackStack() },
+                                )
+                            }
+                            if (isExpandedScreen()) {
+                                SettingsTwoPane(
+                                    hub = {
+                                        SettingsScreen(
+                                            viewModel = settingsViewModel,
+                                            onBack = { navController.popBackStack() },
+                                            onOpenScreen = { navigateOnce("settings/$it") },
+                                        )
+                                    },
+                                    detail = detail,
+                                )
+                            } else {
+                                detail()
+                            }
                         }
                         composable("settings/widget") {
-                            WidgetCustomizationScreen(onBack = { navController.popBackStack() })
+                            val detail: @androidx.compose.runtime.Composable () -> Unit = {
+                                WidgetCustomizationScreen(onBack = { navController.popBackStack() })
+                            }
+                            if (isExpandedScreen()) {
+                                SettingsTwoPane(
+                                    hub = {
+                                        SettingsScreen(
+                                            viewModel = settingsViewModel,
+                                            onBack = { navController.popBackStack() },
+                                            onOpenScreen = { navigateOnce("settings/$it") },
+                                        )
+                                    },
+                                    detail = detail,
+                                )
+                            } else {
+                                detail()
+                            }
                         }
                         composable("settings/backup") {
                             // Created when the screen opens: its initial load
@@ -736,30 +808,62 @@ class MainActivity : ComponentActivity() {
                                         autoBackup,
                                     )
                                 )
-                            BackupScreen(
-                                viewModel = backupViewModel,
-                                onBack = { navController.popBackStack() },
-                            )
+                            val detail: @androidx.compose.runtime.Composable () -> Unit = {
+                                BackupScreen(
+                                    viewModel = backupViewModel,
+                                    onBack = { navController.popBackStack() },
+                                )
+                            }
+                            if (isExpandedScreen()) {
+                                SettingsTwoPane(
+                                    hub = {
+                                        SettingsScreen(
+                                            viewModel = settingsViewModel,
+                                            onBack = { navController.popBackStack() },
+                                            onOpenScreen = { navigateOnce("settings/$it") },
+                                        )
+                                    },
+                                    detail = detail,
+                                )
+                            } else {
+                                detail()
+                            }
                         }
                         composable("settings/about") {
-                            AboutScreen(
-                                onBack = { navController.popBackStack() },
-                                onOpenTerms = { navigateOnce("terms") },
-                                onOpenPrivacy = { navigateOnce("privacy") },
-                                onOpenLicense = { navigateOnce("license") },
-                                onTestUpdate = {
-                                    navController.navigate("note") {
-                                        popUpTo("note") { inclusive = true }
-                                        launchSingleTop = true
-                                    }
-                                    testUpdateJob?.cancel()
-                                    testUpdateJob =
-                                        lifecycleScope.launch {
-                                            delay(3_000L)
-                                            updateRelease = testRelease(applicationContext)
+                            val detail: @androidx.compose.runtime.Composable () -> Unit = {
+                                AboutScreen(
+                                    onBack = { navController.popBackStack() },
+                                    onOpenTerms = { navigateOnce("terms") },
+                                    onOpenPrivacy = { navigateOnce("privacy") },
+                                    onOpenLicense = { navigateOnce("license") },
+                                    onTestUpdate = {
+                                        navController.navigate("note") {
+                                            popUpTo("note") { inclusive = true }
+                                            launchSingleTop = true
                                         }
-                                }
-                            )
+                                        testUpdateJob?.cancel()
+                                        testUpdateJob =
+                                            lifecycleScope.launch {
+                                                delay(3_000L)
+                                                updateRelease = testRelease(applicationContext)
+                                            }
+                                    }
+                                )
+                            }
+                            if (isExpandedScreen()) {
+                                SettingsTwoPane(
+                                    hub = {
+                                        SettingsScreen(
+                                            viewModel = settingsViewModel,
+                                            onBack = { navController.popBackStack() },
+                                            onOpenScreen = { navigateOnce("settings/$it") },
+                                        )
+                                    },
+                                    detail = detail,
+                                )
+                            } else {
+                                detail()
+                            }
                         }
                         composable("terms") {
                             TermsScreen(onBack = { navController.popBackStack() })

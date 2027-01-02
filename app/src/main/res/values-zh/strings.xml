@@ -19,6 +19,8 @@
     <string name="archive_search">搜索归档</string>
     <string name="archive_search_empty">没有匹配的笔记。</string>
     <string name="archive_empty_body">归档的笔记将显示在这里。</string>
+    <string name="archive_select_note">选择一条笔记</string>
+    <string name="archive_select_note_body">从列表中选择一条笔记即可在此预览。</string>
     <string name="archive_search_empty_body">试试其他词语，或清除搜索以查看全部内容。</string>
     <string name="archive_clear_search">清除搜索</string>
     <string name="archive_group_today">今天</string>

@@ -19,6 +19,8 @@
     <string name="archive_search">Rechercher dans les archives</string>
     <string name="archive_search_empty">Aucune note ne correspond à votre recherche.</string>
     <string name="archive_empty_body">Les notes archivées apparaîtront ici.</string>
+    <string name="archive_select_note">Sélectionnez une note</string>
+    <string name="archive_select_note_body">Choisissez une note dans la liste pour l’afficher ici.</string>
     <string name="archive_search_empty_body">Essayez d\'autres mots ou effacez la recherche pour tout voir.</string>
     <string name="archive_clear_search">Effacer la recherche</string>
     <string name="archive_group_today">Aujourd\'hui</string>
