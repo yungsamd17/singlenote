@@ -11,6 +11,8 @@
     <string name="cd_delete">Excluir permanentemente</string>
     <string name="action_restore">Restaurar</string>
     <string name="action_delete">Excluir</string>
+    <string name="action_deleted">Excluído</string>
+    <string name="action_restored">Restaurado</string>
     <string name="action_swap">Trocar</string>
     <string name="action_replace">Substituir</string>
     <string name="archive_empty">Nada arquivado ainda.</string>

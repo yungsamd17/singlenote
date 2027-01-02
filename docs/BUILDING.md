@@ -206,8 +206,9 @@ unavailable.
 
 ## Instrumented tests
 
-The end-to-end Compose UI test in `app/src/androidTest` drives the archive flow
-(write → archive → restore → delete → Undo) on the real screens:
+The end-to-end Compose UI tests in `app/src/androidTest` drive the archive
+flow (write → archive → restore → delete → Undo) and swipe-delete with Undo on
+the real screens:
 
 ```bash
 ./gradlew connectedDebugAndroidTest

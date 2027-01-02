@@ -72,9 +72,9 @@ trade-off:
 ## Closed (historical)
 
 - **Instrumented archive flow** — `app/src/androidTest/ArchiveFlowTest` drives
-  the real UI end to end (write → archive → restore → delete → Undo) and the
-  Instrumented tests workflow runs it on an emulator for PRs that touch the app
-  or test sources.
+  the real UI end to end (write → archive → restore → delete → Undo, plus
+  swipe-delete with Undo) and the Instrumented tests workflow runs it on an
+  emulator for PRs that touch the app or test sources.
 - **Baseline profile** — the `:baselineprofile` generator covers cold launch,
   archive and settings; the generated profile ships in the app (installed by
   `profileinstaller`), and the Baseline Profile workflow regenerates it on an
@@ -98,10 +98,14 @@ trade-off:
   Retry, labelled loading states, widget preview/localized fallback, tile
   TalkBack description, shared motion tokens and tooltips everywhere.
 - **Archive swipe actions** — capped, springy card swipes (right restores,
-  left deletes) with step haptics, a heavier buzz at the commit point and
-  the Undo snackbar, alongside the live diacritic-insensitive archive
-  search, date grouping and the read-only preview sheet. The card buttons
-  they replaced are gone; TalkBack keeps both actions on the card.
+  left deletes) with progress-faded, centred actions, free cross-centre
+  reversal before the commit point, a latched direction only after it,
+  step haptics, a heavier buzz at the latch and a brief full-card
+  Deleted/Restored completion state before the row collapses and the action
+  with its Undo snackbar runs. Undo re-entry expands cleanly without overlap
+  or ghosting, alongside the live diacritic-insensitive archive search, date
+  grouping and the read-only preview sheet. The card buttons they replaced
+  are gone; TalkBack keeps both actions on the card.
 - **Features shipped** — archive search with debounced filtering, full
   backup/restore with selectable categories and deduplication, notes-only
   import/export, and scheduled full backups to a user-picked folder with a
