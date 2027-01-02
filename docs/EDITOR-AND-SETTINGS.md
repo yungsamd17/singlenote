@@ -97,6 +97,12 @@ with the first frame from the flag alone: an install that predates the intro and
 already has notes sees it once, with Skip on the first page. There is no Settings
 replay entry.
 
+Portrait keeps the single 560 dp column. On a large screen in landscape the
+intro widens and each page splits into two columns — brand and features on
+the welcome page, header and preview beside the controls on the later pages —
+with the dots and Skip/Next still pinned in the footer. Each column scrolls
+when the height is short.
+
 ## Large screens
 
 Windows 600 dp and wider keep the same screens and actions as phones. The

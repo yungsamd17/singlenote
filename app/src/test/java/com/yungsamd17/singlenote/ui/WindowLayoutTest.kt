@@ -31,4 +31,13 @@ class WindowLayoutTest {
         assertTrue(isExpandedScreenWidth(1280))
         assertFalse(shouldLockPortrait(840))
     }
+
+    @Test
+    fun onboardingUsesTwoColumnsOnlyOnLargeLandscapeWindows() {
+        assertTrue(useOnboardingLandscapeLayout(1280, landscape = true))
+        assertTrue(useOnboardingLandscapeLayout(800, landscape = true))
+        assertFalse(useOnboardingLandscapeLayout(800, landscape = false))
+        assertFalse(useOnboardingLandscapeLayout(411, landscape = true))
+        assertFalse(useOnboardingLandscapeLayout(599, landscape = true))
+    }
 }

@@ -9,6 +9,7 @@ project follows [Semantic Versioning](https://semver.org/).
 ### Added
 
 - **Large-screen layouts.** Tablets, unfolded foldables and other windows 600 dp and wider now use layouts meant for that space: the editor keeps a readable column, the archive shows the list beside a note preview, and Settings opens as a hub plus detail on expanded widths. Phones stay portrait-locked; large screens may rotate, and fold, unfold and freeform resize keep the note being edited.
+- **Landscape onboarding.** On a large screen in landscape the first-launch intro uses two columns instead of a narrow centered strip, so the brand, features and controls stay reachable and each column scrolls if the height is short.
 
 ## [1.4.0] - 2027-01-01
 

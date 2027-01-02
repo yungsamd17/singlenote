@@ -101,6 +101,18 @@ fun isLandscapeWindow(): Boolean =
     LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
 /**
+ * Landscape onboarding on a large screen uses two columns so the intro is
+ * not a narrow strip with empty sides. Portrait, and any compact window,
+ * keep the existing single-column pages.
+ */
+fun useOnboardingLandscapeLayout(widthDp: Int, landscape: Boolean): Boolean =
+    landscape && isLargeScreenWidth(widthDp)
+
+@Composable
+fun useOnboardingLandscapeLayout(): Boolean =
+    useOnboardingLandscapeLayout(windowWidthDp(), isLandscapeWindow())
+
+/**
  * Centers [content] in a column no wider than [maxWidth] on large screens.
  * Compact windows keep the existing full-width phone layout.
  */
