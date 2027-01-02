@@ -937,19 +937,23 @@ private fun ArchivedNoteRow(
         commitForLabel(deleteLabel)
     }
     fun maxSlideFor(commit: Float): Float = maxOf(baseMaxSlidePx, commit + overDragPx)
-    fun commitDirectionFor(logical: Float): Int = when {
-        logical >= restoreCommitPx -> 1
-        logical <= -deleteCommitPx -> -1
-        else -> 0
-    }
+    fun rubberBandMagnitude(magnitude: Float, commit: Float): Float =
+        if (magnitude <= commit) {
+            magnitude
+        } else {
+            min(commit + (magnitude - commit) * ARCHIVE_SWIPE_RESISTANCE, maxSlideFor(commit))
+        }
     val offset = remember(note.id) { Animatable(0f) }
     var rawOffset by remember(note.id) { mutableFloatStateOf(0f) }
     var lastTickZone by remember(note.id) { mutableIntStateOf(0) }
-    // -1/0/+1: past the commit point on the delete/restore side, or not yet.
-    // Tracked so crossing that point gets its own heavier buzz the moment
-    // it happens — while the finger is still down — instead of only
-    // buzzing on release.
-    var commitDirection by remember(note.id) { mutableIntStateOf(0) }
+    // One gesture gets one direction. Once a swipe starts it latches to
+    // Restore or Delete; hitting that direction's threshold can only buzz
+    // once, and swiping back through the center transitions to Cancelled
+    // so the opposite action never arms until a new touch starts.
+    var swipeState by remember(note.id) { mutableStateOf<ArchiveSwipeState>(ArchiveSwipeState.Idle) }
+    // Once cancelled, the reveal may only retract toward neutral — dragging
+    // back out on the original side never re-extends it or re-arms the action.
+    var cancelMaxMagnitude by remember(note.id) { mutableFloatStateOf(0f) }
     // Measured row size, captured while idle: the exit phase animates the
     // card just past the row width, and the collapse phase shrinks the
     // row height from this full height to zero so the notes below slide
@@ -962,41 +966,78 @@ private fun ArchivedNoteRow(
     // captures freeze so the collapse keeps its original full height.
     var exiting by remember(note.id) { mutableStateOf(false) }
     val swipeScope = rememberCoroutineScope()
-    fun rubberBand(raw: Float): Float {
-        val commit = if (raw * dirSign < 0f) deleteCommitPx else restoreCommitPx
-        val magnitude = abs(raw)
-        val display = if (magnitude <= commit) {
-            magnitude
-        } else {
-            min(commit + (magnitude - commit) * ARCHIVE_SWIPE_RESISTANCE, maxSlideFor(commit))
-        }
-        return if (raw < 0f) -display else display
-    }
     val draggableState = rememberDraggableState { delta ->
         rawOffset += delta
-        val display = rubberBand(rawOffset)
-        swipeScope.launch { offset.snapTo(display) }
-        val logicalDisplay = display * dirSign
-        val newCommitDirection = commitDirectionFor(logicalDisplay)
-        if (newCommitDirection != commitDirection) {
-            // Crossing the commit point is the one moment that must be
-            // felt, not just seen: a heavier LongPress buzz as the card
-            // enters the "release now and it acts" zone, and a light tick
-            // falling back out of it. This replaces (not stacks on) the
-            // regular step tick for this move, so the buzz stays singular
-            // and unmistakable.
-            val entering = newCommitDirection != 0
-            commitDirection = newCommitDirection
-            haptics.performHapticFeedback(
-                if (entering) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove,
-            )
-            lastTickZone = (display / tickStepPx).toInt()
+        val logicalRaw = rawOffset * dirSign
+        if (swipeState is ArchiveSwipeState.Idle && logicalRaw != 0f) {
+            swipeState = ArchiveSwipeState.Swiping(if (logicalRaw > 0f) 1 else -1)
+        }
+        val state = swipeState
+        val direction = state.direction
+        if (direction == 0) {
+            swipeScope.launch { offset.snapTo(0f) }
         } else {
-            val zone = (display / tickStepPx).toInt()
-            if (zone != lastTickZone) {
-                lastTickZone = zone
-                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            val commit = if (direction > 0) restoreCommitPx else deleteCommitPx
+            val alongRaw = logicalRaw * direction
+            val projectedDisplay = rubberBandMagnitude(alongRaw.coerceAtLeast(0f), commit)
+            var displayMagnitude = 0f
+            var nextState: ArchiveSwipeState = state
+            var feedback: HapticFeedbackType? = null
+            when (state) {
+                is ArchiveSwipeState.Swiping -> {
+                    if (alongRaw < 0f) {
+                        // Crossed the center into the opposite side before
+                        // ever arming: cancel and stay neutral.
+                        nextState = ArchiveSwipeState.Cancelled(direction)
+                        cancelMaxMagnitude = 0f
+                        lastTickZone = 0
+                    } else if (projectedDisplay >= commit) {
+                        nextState = ArchiveSwipeState.ThresholdHit(direction)
+                        displayMagnitude = projectedDisplay
+                        lastTickZone = (projectedDisplay / tickStepPx).toInt()
+                        feedback = HapticFeedbackType.LongPress
+                    } else {
+                        displayMagnitude = projectedDisplay
+                        val zone = (projectedDisplay / tickStepPx).toInt()
+                        if (zone != lastTickZone) {
+                            lastTickZone = zone
+                            feedback = HapticFeedbackType.TextHandleMove
+                        }
+                    }
+                }
+                is ArchiveSwipeState.ThresholdHit -> {
+                    if (alongRaw <= 0f) {
+                        // Swiped back through the center: cancel for the rest
+                        // of this gesture, whichever side the finger is on.
+                        nextState = ArchiveSwipeState.Cancelled(direction)
+                        cancelMaxMagnitude = 0f
+                        lastTickZone = 0
+                    } else if (projectedDisplay < commit) {
+                        // Dropped back inside the threshold: the gesture is
+                        // cancelled for good even if it is pushed out again.
+                        nextState = ArchiveSwipeState.Cancelled(direction)
+                        cancelMaxMagnitude = projectedDisplay
+                        displayMagnitude = projectedDisplay
+                        lastTickZone = (projectedDisplay / tickStepPx).toInt()
+                    } else {
+                        displayMagnitude = projectedDisplay
+                        val zone = (projectedDisplay / tickStepPx).toInt()
+                        if (zone != lastTickZone) {
+                            lastTickZone = zone
+                            feedback = HapticFeedbackType.TextHandleMove
+                        }
+                    }
+                }
+                is ArchiveSwipeState.Cancelled -> {
+                    val limited = min(projectedDisplay, cancelMaxMagnitude)
+                    cancelMaxMagnitude = limited
+                    displayMagnitude = limited
+                }
+                ArchiveSwipeState.Idle -> Unit
             }
+            swipeState = nextState
+            swipeScope.launch { offset.snapTo(direction * displayMagnitude * dirSign) }
+            feedback?.let { haptics.performHapticFeedback(it) }
         }
     }
     Box(
@@ -1057,23 +1098,43 @@ private fun ArchivedNoteRow(
                 onDragStarted = {
                     swipeScope.launch { offset.stop() }
                     rawOffset = offset.value
-                    lastTickZone = (offset.value / tickStepPx).toInt()
-                    // Re-grabbing a card still past the commit point (caught
-                    // mid-spring) starts already committed, so no fresh
-                    // buzz fires until it actually crosses again.
-                    commitDirection = commitDirectionFor(offset.value * dirSign)
+                    lastTickZone = (abs(offset.value) / tickStepPx).toInt()
+                    // A new touch starts a fresh gesture: nothing is latched
+                    // or cancelled from the previous one.
+                    swipeState = ArchiveSwipeState.Idle
+                    cancelMaxMagnitude = 0f
                 },
                 onDragStopped = { velocity ->
+                    val state = swipeState
                     val logical = offset.value * dirSign
                     val logicalVelocity = velocity * dirSign
-                    val flicked = abs(logical) >= tickStepPx && abs(logicalVelocity) > ARCHIVE_SWIPE_FLICK_PX_PER_SEC
-                    val restore = logical >= restoreCommitPx || (flicked && logicalVelocity > 0f)
-                    val delete = logical <= -deleteCommitPx || (flicked && logicalVelocity < 0f)
+                    // Only the latched direction can ever commit, and only
+                    // from ThresholdHit (still past its commit point) or a
+                    // same-direction flick from Swiping. Cancelled never
+                    // commits, however fast the finger moves back.
+                    val restore = when {
+                        state is ArchiveSwipeState.ThresholdHit && state.direction == 1 ->
+                            logical >= restoreCommitPx
+                        state is ArchiveSwipeState.Swiping && state.direction == 1 ->
+                            abs(logical) >= tickStepPx && logicalVelocity > ARCHIVE_SWIPE_FLICK_PX_PER_SEC
+                        else -> false
+                    }
+                    val delete = when {
+                        state is ArchiveSwipeState.ThresholdHit && state.direction == -1 ->
+                            logical <= -deleteCommitPx
+                        state is ArchiveSwipeState.Swiping && state.direction == -1 ->
+                            abs(logical) >= tickStepPx && logicalVelocity < -ARCHIVE_SWIPE_FLICK_PX_PER_SEC
+                        else -> false
+                    }
+                    // Gesture over: reset the latch before the spring/exit so
+                    // the next touch starts from Idle.
+                    swipeState = ArchiveSwipeState.Idle
+                    cancelMaxMagnitude = 0f
                     if (restore || delete) {
                         // Already buzzed on crossing into the commit zone,
                         // so only a flick that commits without ever
                         // crossing it (velocity-only) buzzes here.
-                        if (commitDirection == 0) {
+                        if (state !is ArchiveSwipeState.ThresholdHit) {
                             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                         }
                         // Phase three: the finger is up, so the card
@@ -1124,12 +1185,14 @@ private fun ArchivedNoteRow(
                             exiting = false
                             rawOffset = 0f
                             lastTickZone = 0
-                            commitDirection = 0
+                            swipeState = ArchiveSwipeState.Idle
+                            cancelMaxMagnitude = 0f
                         }
                     } else {
                         rawOffset = 0f
                         lastTickZone = 0
-                        commitDirection = 0
+                        swipeState = ArchiveSwipeState.Idle
+                        cancelMaxMagnitude = 0f
                         swipeScope.launch {
                             if (reducedMotion) {
                                 offset.animateTo(0f, tween(AppMotion.FAST_MS))
@@ -1226,6 +1289,27 @@ private const val ARCHIVE_SWIPE_EXIT_MARGIN = 32
  * only then does the card come back.
  */
 private const val ARCHIVE_SWIPE_RETURN_DELAY_MS = 600L
+
+/**
+ * One swipe gesture gets one direction, latched on first movement. Crossing
+ * that direction's commit point moves into [ThresholdHit]; dragging back
+ * inside the threshold or through the center moves into [Cancelled], which
+ * keeps revealing only the original side as it retracts and can never arm
+ * the opposite action. [direction] is +1 for Restore and -1 for Delete.
+ */
+private sealed interface ArchiveSwipeState {
+    val direction: Int
+
+    data object Idle : ArchiveSwipeState {
+        override val direction: Int get() = 0
+    }
+
+    data class Swiping(override val direction: Int) : ArchiveSwipeState
+
+    data class ThresholdHit(override val direction: Int) : ArchiveSwipeState
+
+    data class Cancelled(override val direction: Int) : ArchiveSwipeState
+}
 
 /**
  * What a swipe reveals on an archived card: the primary surface with the
